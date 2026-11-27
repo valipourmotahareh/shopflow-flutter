@@ -24,6 +24,33 @@ void main() {
       expect(result.maxPrice, isNull);
     });
 
+    test('equal query values have equal hashes independently of identity', () {
+      final copy = query.copyWith();
+
+      expect(identical(copy, query), isFalse);
+      expect(copy, query);
+      expect(copy.hashCode, query.hashCode);
+      expect({query, copy}, hasLength(1));
+      expect(query, isNot('query'));
+    });
+
+    test('every query field participates in value equality', () {
+      for (final changed in [
+        query.copyWith(search: 'tablet'),
+        query.copyWith(categoryId: 'hair'),
+        query.copyWith(minPrice: 0),
+        query.copyWith(maxPrice: 600),
+        query.copyWith(sort: ProductSort.oldestFirst),
+        query.copyWith(page: 4),
+        query.copyWith(clearSearch: true),
+        query.copyWith(clearCategoryId: true),
+        query.copyWith(clearMinPrice: true),
+        query.copyWith(clearMaxPrice: true),
+      ]) {
+        expect(changed, isNot(query));
+      }
+    });
+
     test('copyWith updates one field and preserves all others', () {
       final result = query.copyWith(search: 'tablet');
 

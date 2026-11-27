@@ -19,6 +19,21 @@ final class ProductQuery {
   final ProductSort sort;
   final int page;
 
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProductQuery &&
+          search == other.search &&
+          categoryId == other.categoryId &&
+          minPrice == other.minPrice &&
+          maxPrice == other.maxPrice &&
+          sort == other.sort &&
+          page == other.page;
+
+  @override
+  int get hashCode =>
+      Object.hash(search, categoryId, minPrice, maxPrice, sort, page);
+
   // Clear flags take precedence over replacement values.
   ProductQuery copyWith({
     String? search,

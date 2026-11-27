@@ -1,30 +1,65 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shopflow/features/catalog/presentation/screens/catalog_screen.dart';
+import 'package:shopflow/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shopflow/main.dart';
 
+class _MissingAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == 'AssetManifest.bin') {
+      return const StandardMessageCodec().encodeMessage(<String, Object?>{}) ??
+          (throw StateError('Could not encode the empty test asset manifest'));
+    }
+    throw FlutterError('Asset intentionally unavailable in startup test: $key');
+  }
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App starts with the Catalog grid and product information', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      DefaultAssetBundle(bundle: _MissingAssetBundle(), child: const MyApp()),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(CatalogScreen), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'محصولات'), findsOneWidget);
+    final grid = tester.widget<SliverGrid>(find.byType(SliverGrid));
+    expect(grid.delegate, isA<SliverChildBuilderDelegate>());
+    expect(grid.delegate.estimatedChildCount, 20);
+    expect(
+      grid.gridDelegate,
+      isA<SliverGridDelegateWithFixedCrossAxisCount>().having(
+        (delegate) => delegate.crossAxisCount,
+        'column count',
+        2,
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final firstCard = find.byType(ProductCard).first;
+    final product = tester.widget<ProductCard>(firstCard).product;
+    expect(
+      find.descendant(of: firstCard, matching: find.text(product.name)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.textContaining(RegExp(r'^[۰-۹٬٫]+ تومان$')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: firstCard,
+        matching: find.text(product.isAvailable ? 'موجود' : 'ناموجود'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.image_outlined), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }
