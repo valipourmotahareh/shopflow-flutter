@@ -18,6 +18,7 @@ class _ProductGalleryState extends State<ProductGallery> {
   final _transformationController = TransformationController();
   int _selectedIndex = 0;
   bool _isZoomed = false;
+  int? _highResolutionIndex;
   int _pointerCount = 0;
 
   @override
@@ -28,7 +29,12 @@ class _ProductGalleryState extends State<ProductGallery> {
 
   void _updateZoom() {
     final zoomed = _transformationController.value.getMaxScaleOnAxis() > 1.01;
-    if (zoomed != _isZoomed) setState(() => _isZoomed = zoomed);
+    if (zoomed != _isZoomed) {
+      setState(() {
+        _isZoomed = zoomed;
+        if (!zoomed) _highResolutionIndex = null;
+      });
+    }
   }
 
   void _resetZoom() => _transformationController.value = Matrix4.identity();
@@ -84,6 +90,12 @@ class _ProductGalleryState extends State<ProductGallery> {
                     minScale: 1,
                     maxScale: 4,
                     panEnabled: _isZoomed,
+                    // Upgrade only the selected image, once the pinch settles.
+                    onInteractionEnd: (_) {
+                      if (_isZoomed && _highResolutionIndex != _selectedIndex) {
+                        setState(() => _highResolutionIndex = _selectedIndex);
+                      }
+                    },
                     child: PageView.builder(
                       controller: _pageController,
                       itemCount: widget.images.length,
@@ -105,8 +117,12 @@ class _ProductGalleryState extends State<ProductGallery> {
                             key: ValueKey(reference.id),
                             image: ResizeImage(
                               AssetImage(reference.assetPath),
-                              width: decodeEdge,
-                              height: decodeEdge,
+                              width: _highResolutionIndex == index
+                                  ? 1600
+                                  : decodeEdge,
+                              height: _highResolutionIndex == index
+                                  ? 1600
+                                  : decodeEdge,
                               policy: ResizeImagePolicy.fit,
                             ),
                             fit: BoxFit.contain,

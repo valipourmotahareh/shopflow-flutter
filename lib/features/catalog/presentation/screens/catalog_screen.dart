@@ -123,7 +123,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   final cardWidth = (constraints.maxWidth - 36) / 2;
                   final cardHeight =
                       cardWidth * 0.8 +
-                      MediaQuery.textScalerOf(context).scale(200) +
+                      // Reserve a scaled category line in addition to the name,
+                      // wrapped price, availability and existing cart action.
+                      MediaQuery.textScalerOf(context).scale(224) +
                       40;
                   return CustomScrollView(
                     controller: _scrollController,

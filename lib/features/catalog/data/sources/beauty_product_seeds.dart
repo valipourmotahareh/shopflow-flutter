@@ -1,10 +1,11 @@
 import '../../domain/entities/product.dart';
+import 'product_image_pool.dart';
 
 /// Curated beauty/personal-care products transcribed from liateam.ir/categories
 /// (pages 1-13; snapshot: 2026-11-26). Excludes promotional merchandise.
 /// Prices are consumer-listing snapshots converted from TOMAN to IRR (x10).
 /// Stock and createdAt are deterministic FICTIONAL demo data, not site facts.
-/// Images are placeholders/reference paths: actual assets must be supplied.
+/// Images are matched real Liateam photographs; authorization is owner-provided.
 /// Product IDs are stable IDs assigned to this snapshot, not official SKUs.
 /// No network requests are made by the application.
 final List<Product> beautyProductSeeds = List<Product>.unmodifiable(
@@ -17,7 +18,7 @@ final List<Product> beautyProductSeeds = List<Product>.unmodifiable(
       categoryId: item.categoryId,
       price: item.priceToman * 10,
       stock: index % 13 == 0 ? 0 : 1 + (index * 7) % 48,
-      thumbnailPath: 'assets/images/products/beauty-placeholder.webp',
+      thumbnailPath: productThumbnailPath(item.id, item.categoryId),
       createdAt: DateTime.utc(2026, 10, 1).add(Duration(minutes: index)),
     );
   }),

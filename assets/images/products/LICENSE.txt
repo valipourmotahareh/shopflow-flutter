@@ -1,0 +1,7 @@
+Real Liateam product images — ShopFlow assignment only.
+Authorization: owner-provided; NOT independently verified public licensing.
+See docs/LIATEAM_IMAGE_AUTHORIZATION.md and docs/liateam_image_permissions.json.
+Attribution: Liateam / respective product-image rights holders.
+Internal identifier: LicenseRef-LiateamOwnerProvidedAssignmentAuthorization.
+Source URLs, checksums and transformations: tool/product_image_manifest.json.
+The former synthetic-image CC0 notice does not apply to these photographs.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/models/product_category.dart';
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
 import '../../../favorites/presentation/widgets/favorite_button.dart';
 import '../formatters/format_toman.dart';
@@ -14,17 +16,6 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final placeholder = ColoredBox(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(
-          Icons.image_outlined,
-          size: 40,
-          color: theme.colorScheme.onSurfaceVariant,
-          semanticLabel: 'تصویر محصول در دسترس نیست',
-        ),
-      ),
-    );
 
     return Stack(
       fit: StackFit.expand,
@@ -39,21 +30,7 @@ class ProductCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 1.25,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => Image.asset(
-                      product.thumbnailPath,
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                      cacheWidth:
-                          (constraints.maxWidth *
-                                  MediaQuery.devicePixelRatioOf(context))
-                              .ceil(),
-                      frameBuilder:
-                          (context, child, frame, synchronouslyLoaded) =>
-                              frame == null ? placeholder : child,
-                      errorBuilder: (context, error, stackTrace) => placeholder,
-                    ),
-                  ),
+                  child: ProductThumbnail(assetPath: product.thumbnailPath),
                 ),
                 Expanded(
                   child: Padding(
@@ -66,6 +43,16 @@ class ProductCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          productCategoryLabel(product.categoryId),
+                          key: ValueKey('product-category-${product.id}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                         const Spacer(),
                         Text(

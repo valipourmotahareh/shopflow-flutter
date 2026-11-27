@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/catalog/data/repositories/mock_product_repository.dart';
 import 'package:shopflow/features/catalog/data/sources/mock_product_details_source.dart';
+import 'package:shopflow/features/catalog/data/sources/product_image_pool.dart';
 import 'package:shopflow/features/catalog/domain/entities/product.dart';
 import 'package:shopflow/features/catalog/domain/models/product_details.dart';
 import 'package:shopflow/features/catalog/domain/models/product_page.dart';
@@ -31,7 +32,7 @@ Product product(String id, {String categoryId = 'skincare'}) => Product(
   price: 1234567,
   categoryId: categoryId,
   stock: 3,
-  thumbnailPath: 'assets/$id.webp',
+  thumbnailPath: productThumbnailPath(id, categoryId),
   createdAt: DateTime.utc(2026),
 );
 
@@ -69,7 +70,7 @@ void main() {
   });
 
   test(
-    'reference counts include both 100 and 300 boundaries with stable ordering',
+    'gallery contains the available unique real source images in stable order',
     () async {
       final repository = LookupOnlyRepository([
         product('É'),
@@ -78,25 +79,23 @@ void main() {
       ]);
       final source = MockProductDetailsSource(productRepository: repository);
 
-      for (final entry in {'É': 100, 'È': 300, 'cream': null}.entries) {
-        final first = await source.getDetails(entry.key);
+      for (final id in ['É', 'È', 'cream']) {
+        final first = await source.getDetails(id);
         final second = await MockProductDetailsSource(
           productRepository: repository,
-        ).getDetails(entry.key);
+        ).getDetails(id);
         expect(first, isNotNull);
         if (first == null) continue;
-        expect(first.images.length, inInclusiveRange(100, 300));
-        if (entry.value != null) expect(first.images, hasLength(entry.value));
+        expect(first.images, isNotEmpty);
         expect(
           first.images.map((image) => image.id).toSet(),
           hasLength(first.images.length),
         );
-        expect(first.images.first.id, '${entry.key}-image-1');
-        expect(first.images[1].id, '${entry.key}-image-2');
-        expect(
-          first.images.last.id,
-          '${entry.key}-image-${first.images.length}',
-        );
+        expect(first.images.first.id, '$id-image-1');
+        if (first.images.length > 1) {
+          expect(first.images[1].id, '$id-image-2');
+        }
+        expect(first.images.last.id, '$id-image-${first.images.length}');
         expect(
           first.images.every(
             (image) =>
@@ -106,7 +105,7 @@ void main() {
         );
         expect(
           first.images.map((image) => image.assetPath).toSet().length,
-          lessThanOrEqualTo(4),
+          first.images.length,
         );
         expect(second, first);
         expect(second.hashCode, first.hashCode);
@@ -126,6 +125,7 @@ void main() {
         'haircare',
         'body-care',
         'fragrance',
+        'oral-care',
       ];
       final repository = LookupOnlyRepository([
         for (final category in categories)
@@ -139,7 +139,7 @@ void main() {
         if (details == null) continue;
         expect(details.categoryName, isNot(category));
         expect(details.specifications, isNotEmpty);
-        expect(details.images.length, inInclusiveRange(100, 300));
+        expect(details.images, isNotEmpty);
       }
     },
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../../domain/entities/cart_item.dart';
 
@@ -23,15 +24,6 @@ class CartItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final product = item.product;
     final theme = Theme.of(context);
-    final placeholder = ColoredBox(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: const Center(
-        child: Icon(
-          Icons.image_outlined,
-          semanticLabel: 'تصویر محصول در دسترس نیست',
-        ),
-      ),
-    );
     return Card(
       key: ValueKey('cart-item-${product.id}'),
       margin: EdgeInsets.zero,
@@ -47,17 +39,7 @@ class CartItemCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: SizedBox.square(
                     dimension: 72,
-                    child: Image.asset(
-                      product.thumbnailPath,
-                      fit: BoxFit.cover,
-                      excludeFromSemantics: true,
-                      cacheWidth: (72 * MediaQuery.devicePixelRatioOf(context))
-                          .ceil(),
-                      frameBuilder:
-                          (context, child, frame, synchronouslyLoaded) =>
-                              frame == null ? placeholder : child,
-                      errorBuilder: (context, error, stack) => placeholder,
-                    ),
+                    child: ProductThumbnail(assetPath: product.thumbnailPath),
                   ),
                 ),
                 const SizedBox(width: 12),

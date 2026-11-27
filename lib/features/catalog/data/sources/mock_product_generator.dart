@@ -1,8 +1,10 @@
 import '../../domain/entities/product.dart';
 import 'beauty_product_seeds.dart';
+import 'benchmark_product_images.dart';
+import 'product_image_pool.dart';
 
 /// Returns curated seeds first, followed by explicitly synthetic demo products.
-/// Prices are fictional integer IRR amounts. Thumbnail assets are not supplied.
+/// Prices are fictional integer IRR amounts. Synthetic products share relevant real product photographs.
 List<Product> generateMockProducts({int totalCount = 10020}) {
   if (totalCount < 0) {
     throw RangeError.range(totalCount, 0, null, 'totalCount');
@@ -22,15 +24,19 @@ List<Product> generateMockProducts({int totalCount = 10020}) {
                 (category.types.length * category.details.length)) %
             category.sizes.length];
 
+    final id = 'synthetic-beauty-${(index + 1).toString().padLeft(6, '0')}';
+    final name =
+        benchmarkProductNames[id] ??
+        '$type $detail، $size — نمونهٔ نمایشی ${index + 1}';
     products.add(
       Product(
         // This namespace is separate from the curated real-product seed IDs.
-        id: 'synthetic-beauty-${(index + 1).toString().padLeft(6, '0')}',
-        name: '$type $detail، $size — نمونهٔ نمایشی ${index + 1}',
+        id: id,
+        name: name,
         price: category.basePrice + ((index * 37) % 200) * 50000,
         categoryId: category.id,
         stock: (index * 17) % 61,
-        thumbnailPath: 'assets/images/products/demo-${category.id}.webp',
+        thumbnailPath: productThumbnailPath(id, category.id, productName: name),
         createdAt: firstCreatedAt.add(Duration(minutes: index)),
       ),
     );

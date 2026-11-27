@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/product_query.dart';
-import '../formatters/format_toman.dart';
+import '../../domain/models/product_category.dart';
 
-const catalogCategoryLabels = <String, String>{
-  'skincare': 'مراقبت پوست',
-  'sunscreen': 'ضدآفتاب',
-  'face-makeup': 'آرایش صورت',
-  'eye-makeup': 'آرایش چشم',
-  'lip-makeup': 'آرایش لب',
-  'haircare': 'مراقبت مو',
-  'body-care': 'مراقبت بدن',
-  'fragrance': 'عطر',
-};
+export '../../domain/models/product_category.dart' show catalogCategoryLabels;
+import '../formatters/format_toman.dart';
 
 const catalogSortLabels = <ProductSort, String>{
   ProductSort.priceAscending: 'ارزان‌ترین',
