@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/models/product_query.dart';
+import '../../../../core/navigation/app_navigation.dart';
+import '../../../../core/navigation/app_destination.dart';
 import '../cubit/catalog_cubit.dart';
 import '../cubit/catalog_state.dart';
 import '../widgets/catalog_controls.dart';
@@ -32,7 +34,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   void _searchChanged(String value) {
-    setState(() {});
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 350), () {
       if (mounted) _updateQuery(context.read<CatalogCubit>().state.query);
@@ -53,13 +54,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   void _clearSearch() {
-    setState(_searchController.clear);
+    _searchController.clear();
     _updateQuery(context.read<CatalogCubit>().state.query);
   }
 
   void _reset() {
     _searchDebounce?.cancel();
-    setState(_searchController.clear);
+    _searchController.clear();
     unawaited(context.read<CatalogCubit>().updateQuery(const ProductQuery()));
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
@@ -106,28 +107,54 @@ class _CatalogScreenState extends State<CatalogScreen> {
         title: const Text('محصولات'),
         actions: [
           IconButton(
-            tooltip: 'علاقه‌مندی‌ها',
-            onPressed: () => Navigator.of(context).pushNamed('/favorites'),
-            icon: const Icon(Icons.favorite_border),
+            key: const ValueKey('notifications-access'),
+            tooltip: 'اعلان‌ها',
+            onPressed: () {
+              final navigation = AppNavigation.maybeOf(context);
+              if (navigation != null) {
+                navigation.open(
+                  const SectionDestination(AppSection.notifications),
+                );
+              } else {
+                Navigator.of(context).pushNamed('/notifications');
+              }
+            },
+            icon: const Icon(Icons.notifications_outlined),
           ),
         ],
       ),
       body: SafeArea(
         top: false,
         child: BlocBuilder<CatalogCubit, CatalogState>(
+          buildWhen: (previous, current) =>
+              previous.status != current.status ||
+              previous.query != current.query ||
+              previous.totalCount != current.totalCount ||
+              previous.hasMore != current.hasMore ||
+              !identical(previous.products, current.products),
           builder: (context, state) => Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final cardWidth = (constraints.maxWidth - 36) / 2;
+                  final columns =
+                      constraints.maxWidth < 480 &&
+                          MediaQuery.textScalerOf(context).scale(14) > 19
+                      ? 1
+                      : 2;
+                  final cardWidth =
+                      (constraints.maxWidth - 24 - (columns - 1) * 12) /
+                      columns;
                   final cardHeight =
                       cardWidth * 0.8 +
                       // Reserve a scaled category line in addition to the name,
                       // wrapped price, availability and existing cart action.
-                      MediaQuery.textScalerOf(context).scale(224) +
-                      40;
+                      MediaQuery.textScalerOf(context).scale(120) +
+                      92;
                   return CustomScrollView(
+                    key: const PageStorageKey('catalog-scroll'),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     controller: _scrollController,
                     slivers: [
                       SliverToBoxAdapter(
@@ -142,13 +169,43 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           onQueryChanged: _updateQuery,
                         ),
                       ),
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: _ResultsHeader(
+                          extent:
+                              MediaQuery.textScalerOf(context).scale(16) + 24,
+                          child: ColoredBox(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  state.status is CatalogSuccess ||
+                                          state.status is CatalogEmpty
+                                      ? '${state.totalCount} نتیجه · ${state.products.length} نمایش داده شده'
+                                      : state.status is CatalogFailure
+                                      ? 'نتایج در دسترس نیست'
+                                      : 'در حال دریافت نتایج…',
+                                  key: const ValueKey('catalog-loaded-count'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       if (state.status is CatalogSuccess) ...[
                         SliverPadding(
                           padding: const EdgeInsets.all(12),
                           sliver: SliverGrid(
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
+                                  crossAxisCount: columns,
                                   mainAxisSpacing: 12,
                                   crossAxisSpacing: 12,
                                   mainAxisExtent: cardHeight,
@@ -157,9 +214,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               (context, index) => ProductCard(
                                 key: ValueKey(state.products[index].id),
                                 product: state.products[index],
-                                onTap: () => Navigator.of(context).pushNamed(
-                                  '/products/${Uri.encodeComponent(state.products[index].id)}',
-                                ),
+                                onTap: () {
+                                  final productId = state.products[index].id;
+                                  final navigation = AppNavigation.maybeOf(
+                                    context,
+                                  );
+                                  if (navigation != null) {
+                                    navigation.open(
+                                      ProductDestination(productId),
+                                    );
+                                  } else {
+                                    Navigator.of(context).pushNamed(
+                                      '/products/${Uri.encodeComponent(productId)}',
+                                    );
+                                  }
+                                },
                               ),
                               childCount: state.products.length,
                             ),
@@ -168,41 +237,55 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         SliverToBoxAdapter(
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                            child: switch (state.paginationStatus) {
-                              PaginationLoading() => const Center(
-                                child: CircularProgressIndicator(
-                                  semanticsLabel: 'بارگذاری محصولات بیشتر',
-                                ),
-                              ),
-                              PaginationFailure(:final message) => Column(
-                                children: [
-                                  Text(message, textAlign: TextAlign.center),
-                                  const SizedBox(height: 8),
-                                  OutlinedButton(
-                                    onPressed: context
-                                        .read<CatalogCubit>()
-                                        .loadMore,
-                                    child: const Text(
-                                      'تلاش دوباره برای محصولات بیشتر',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              PaginationIdle() =>
-                                state.hasMore
-                                    ? OutlinedButton(
-                                        onPressed: context
-                                            .read<CatalogCubit>()
-                                            .loadMore,
-                                        child: const Text(
-                                          'بارگذاری محصولات بیشتر',
+                            child:
+                                BlocSelector<
+                                  CatalogCubit,
+                                  CatalogState,
+                                  PaginationStatus
+                                >(
+                                  selector: (state) => state.paginationStatus,
+                                  builder: (context, pagination) =>
+                                      switch (pagination) {
+                                        PaginationLoading() => const Center(
+                                          child: CircularProgressIndicator(
+                                            semanticsLabel:
+                                                'بارگذاری محصولات بیشتر',
+                                          ),
                                         ),
-                                      )
-                                    : const Text(
-                                        'همهٔ محصولات نمایش داده شد.',
-                                        textAlign: TextAlign.center,
-                                      ),
-                            },
+                                        PaginationFailure(:final message) =>
+                                          Column(
+                                            children: [
+                                              Text(
+                                                message,
+                                                textAlign: TextAlign.center,
+                                              ),
+                                              const SizedBox(height: 8),
+                                              OutlinedButton(
+                                                onPressed: context
+                                                    .read<CatalogCubit>()
+                                                    .loadMore,
+                                                child: const Text(
+                                                  'تلاش دوباره برای محصولات بیشتر',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        PaginationIdle() =>
+                                          state.hasMore
+                                              ? OutlinedButton(
+                                                  onPressed: context
+                                                      .read<CatalogCubit>()
+                                                      .loadMore,
+                                                  child: const Text(
+                                                    'بارگذاری محصولات بیشتر',
+                                                  ),
+                                                )
+                                              : const Text(
+                                                  'همهٔ محصولات نمایش داده شد.',
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                      },
+                                ),
                           ),
                         ),
                       ] else
@@ -247,4 +330,23 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
     ),
   );
+}
+
+class _ResultsHeader extends SliverPersistentHeaderDelegate {
+  _ResultsHeader({required this.extent, required this.child});
+  final double extent;
+  final Widget child;
+  @override
+  double get minExtent => extent;
+  @override
+  double get maxExtent => extent;
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) => child;
+  @override
+  bool shouldRebuild(_ResultsHeader oldDelegate) =>
+      oldDelegate.extent != extent || oldDelegate.child != child;
 }

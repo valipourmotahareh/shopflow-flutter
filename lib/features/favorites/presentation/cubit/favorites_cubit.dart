@@ -8,24 +8,74 @@ import 'favorites_state.dart';
 
 final class FavoritesCubit extends Cubit<FavoritesState> {
   FavoritesCubit({
-    required FavoritesRepository favoritesRepository,
+    FavoritesRepository? favoritesRepository,
     required ProductRepository productRepository,
     Analytics analytics = const Analytics(),
+    String? initialUserId,
+    FavoritesRepository Function(String userId)? repositoryForUser,
   }) : _analytics = analytics,
-       _favoritesRepository = favoritesRepository,
+       _repositoryForUser =
+           repositoryForUser ??
+           (favoritesRepository == null
+               ? throw ArgumentError(
+                   'A favorites repository factory is required',
+                 )
+               : ((_) => favoritesRepository)),
+       _userId = initialUserId,
+       _activeRepository = initialUserId == null
+           ? null
+           : (repositoryForUser?.call(initialUserId) ?? favoritesRepository),
        _productRepository = productRepository,
-       super(FavoritesState());
+       super(
+         FavoritesState(
+           userId: initialUserId,
+           status: initialUserId == null
+               ? const FavoritesGuest()
+               : const FavoritesInitial(),
+         ),
+       );
 
-  final FavoritesRepository _favoritesRepository;
+  final FavoritesRepository Function(String userId) _repositoryForUser;
+  FavoritesRepository? _activeRepository;
+  String? _userId;
+  int _sessionVersion = 0;
+  Future<void> _binding = Future<void>.value();
+
+  Future<void> setUser(String? userId) {
+    if (_closing || isClosed) return Future<void>.value();
+    if (userId != null && userId.trim().isEmpty) {
+      throw ArgumentError.value(userId, 'userId');
+    }
+    if (userId == _userId) return _binding;
+    _userId = userId;
+    _sessionVersion++;
+    _restored = false;
+    _activeRepository = null;
+    emit(
+      FavoritesState(
+        userId: userId,
+        status: userId == null
+            ? const FavoritesGuest()
+            : const FavoritesInitial(),
+      ),
+    );
+    _binding = userId == null ? Future<void>.value() : restore();
+    return _binding;
+  }
+
   final ProductRepository _productRepository;
   final Analytics _analytics;
   Future<void> _pending = Future<void>.value();
   bool _restored = false;
   bool _closing = false;
 
-  Future<void> restore() => _enqueue(() async {
-    await _restore();
-  });
+  Future<void> restore() {
+    final version = _sessionVersion;
+    return _enqueue(() async {
+      if (version == _sessionVersion) await _restore();
+    });
+  }
+
   Future<void> add(String productId) => _change(productId, true);
   Future<void> remove(String productId) => _change(productId, false);
   Future<void> toggle(String productId) => _change(productId, null);
@@ -45,6 +95,9 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   Future<bool> _restore() async {
+    final userId = _userId;
+    final version = _sessionVersion;
+    if (userId == null) return false;
     _restored = false;
     emit(
       state.copyWith(
@@ -53,13 +106,16 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       ),
     );
     try {
-      final favorites = await _favoritesRepository.load();
+      final repository = _activeRepository ??= _repositoryForUser(userId);
+      final favorites = await repository.load();
+      if (version != _sessionVersion) return false;
       _restored = true;
       emit(
         state.copyWith(favorites: favorites, status: const FavoritesReady()),
       );
       return true;
     } catch (_) {
+      if (version != _sessionVersion) return false;
       emit(
         state.copyWith(
           status: const FavoritesFailure(
@@ -71,72 +127,96 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     }
   }
 
-  Future<void> _change(String productId, bool? shouldAdd) => _enqueue(() async {
-    if (!_restored && !await _restore()) return;
-    final adding = shouldAdd ?? !state.isFavorite(productId);
-    final operation = adding
-        ? FavoritesOperation.add
-        : FavoritesOperation.remove;
-    emit(
-      state.copyWith(
-        operationStatus: FavoritesOperationLoading(operation, productId),
-      ),
-    );
-    var persisting = false;
-    try {
-      final wasFavorite = state.isFavorite(productId);
-      var updated = state.favorites;
-      if (adding) {
-        final product = await _productRepository.getProductById(productId);
-        if (product == null) {
-          emit(
-            state.copyWith(
-              operationStatus: FavoritesOperationFailure(
-                operation,
-                productId,
-                'محصول پیدا نشد.',
-              ),
+  Future<void> _change(String productId, bool? shouldAdd) {
+    final version = _sessionVersion;
+    return _enqueue(() async {
+      if (version != _sessionVersion) return;
+      if (_userId == null) {
+        emit(
+          state.copyWith(
+            operationStatus: FavoritesOperationFailure(
+              shouldAdd == false
+                  ? FavoritesOperation.remove
+                  : FavoritesOperation.add,
+              productId,
+              'برای علاقه‌مندی‌ها وارد حساب شوید.',
             ),
-          );
-          return;
-        }
-        updated = updated.add(product);
-      } else {
-        updated = updated.remove(productId);
+          ),
+        );
+        return;
       }
-      if (updated != state.favorites) {
-        persisting = true;
-        await _favoritesRepository.save(updated);
-      }
+      if (!_restored && !await _restore()) return;
+      if (version != _sessionVersion) return;
+      final repository = _activeRepository;
+      if (repository == null) return;
+      final adding = shouldAdd ?? !state.isFavorite(productId);
+      final operation = adding
+          ? FavoritesOperation.add
+          : FavoritesOperation.remove;
       emit(
         state.copyWith(
-          favorites: updated,
-          operationStatus: FavoritesOperationSuccess(operation, productId),
+          operationStatus: FavoritesOperationLoading(operation, productId),
         ),
       );
-      if (wasFavorite != adding) {
-        _analytics.track(
-          adding ? AnalyticsEvent.favoriteAdd : AnalyticsEvent.favoriteRemove,
-          parameters: {'product_id': productId},
+      var persisting = false;
+      try {
+        final wasFavorite = state.isFavorite(productId);
+        var updated = state.favorites;
+        if (adding) {
+          final product = await _productRepository.getProductById(productId);
+          if (version != _sessionVersion) return;
+          if (product == null) {
+            emit(
+              state.copyWith(
+                operationStatus: FavoritesOperationFailure(
+                  operation,
+                  productId,
+                  'محصول پیدا نشد.',
+                ),
+              ),
+            );
+            return;
+          }
+          updated = updated.add(product);
+        } else {
+          updated = updated.remove(productId);
+        }
+        if (updated != state.favorites) {
+          persisting = true;
+          await repository.save(updated);
+        }
+        if (version != _sessionVersion) return;
+        emit(
+          state.copyWith(
+            favorites: updated,
+            operationStatus: FavoritesOperationSuccess(operation, productId),
+          ),
+        );
+        if (wasFavorite != adding) {
+          _analytics.track(
+            adding ? AnalyticsEvent.favoriteAdd : AnalyticsEvent.favoriteRemove,
+            parameters: {'product_id': productId},
+          );
+        }
+      } catch (_) {
+        if (version != _sessionVersion) return;
+        // Re-read before the next operation: a nontransactional write can fail
+        // after storage has already changed, so cached membership is uncertain.
+        _restored = false;
+        emit(
+          state.copyWith(
+            operationStatus: FavoritesOperationFailure(
+              operation,
+              productId,
+              persisting
+                  ? 'ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.'
+                  : 'دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.',
+            ),
+          ),
         );
       }
-    } catch (_) {
-      // Re-read before the next operation: a nontransactional write can fail
-      // after storage has already changed, so cached membership is uncertain.
-      _restored = false;
-      emit(
-        state.copyWith(
-          operationStatus: FavoritesOperationFailure(
-            operation,
-            productId,
-            persisting
-                ? 'ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.'
-                : 'دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.',
-          ),
-        ),
-      );
-    }
-  });
+    });
+  }
 
   @override
   Future<void> close() async {

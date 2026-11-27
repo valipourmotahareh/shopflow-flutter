@@ -66,13 +66,24 @@ final class CatalogState extends Equatable {
     this.query = const ProductQuery(),
     List<Product> products = const [],
     this.hasMore = false,
+    this.totalCount = 0,
   }) : products = List<Product>.unmodifiable(products);
+
+  const CatalogState._({
+    required this.status,
+    required this.paginationStatus,
+    required this.query,
+    required this.products,
+    required this.hasMore,
+    required this.totalCount,
+  });
 
   final CatalogStatus status;
   final PaginationStatus paginationStatus;
   final ProductQuery query;
   final List<Product> products;
   final bool hasMore;
+  final int totalCount;
 
   CatalogState copyWith({
     CatalogStatus? status,
@@ -80,12 +91,16 @@ final class CatalogState extends Equatable {
     ProductQuery? query,
     List<Product>? products,
     bool? hasMore,
-  }) => CatalogState(
+    int? totalCount,
+  }) => CatalogState._(
     status: status ?? this.status,
     paginationStatus: paginationStatus ?? this.paginationStatus,
     query: query ?? this.query,
-    products: products ?? this.products,
+    products: products == null
+        ? this.products
+        : List<Product>.unmodifiable(products),
     hasMore: hasMore ?? this.hasMore,
+    totalCount: totalCount ?? this.totalCount,
   );
 
   @override
@@ -106,5 +121,6 @@ final class CatalogState extends Equatable {
         product.createdAt,
       ),
     hasMore,
+    totalCount,
   ];
 }

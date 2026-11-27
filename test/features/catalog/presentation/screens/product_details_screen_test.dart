@@ -102,6 +102,7 @@ Widget screenApp(ProductDetailsCubit cubit) => withoutAssets(
       ),
       BlocProvider(
         create: (_) => FavoritesCubit(
+          initialUserId: 'test-user',
           favoritesRepository: EmptyFavoritesRepository(),
           productRepository: MockProductRepository(products: []),
         )..restore(),

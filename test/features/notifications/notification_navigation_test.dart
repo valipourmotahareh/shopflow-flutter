@@ -36,6 +36,7 @@ Widget app(MemoryPreferences preferences, MockProductRepository products) =>
       child: MyApp(
         productRepository: products,
         favoritesRepository: SharedPreferencesFavoritesRepository(
+          userId: 'test-user',
           preferences: preferences,
           productRepository: products,
         ),
@@ -75,7 +76,7 @@ void main() {
     products = MockProductRepository(
       products: [
         Product(
-          id: 'cerave-hydrating-cleanser',
+          id: 'liateam-p01-01',
           name: 'شویندهٔ نمایشی',
           price: 120000,
           categoryId: 'skincare',
@@ -117,37 +118,42 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('notifications-access')));
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets(3));
+    expect(find.byType(ListTile), findsNWidgets(2));
     await tester.tap(find.byKey(const ValueKey('demo-product-001')));
     await tester.pumpAndSettle();
     expect(
       tester
           .widget<ProductDetailsScreen>(find.byType(ProductDetailsScreen))
           .productId,
-      'cerave-hydrating-cleanser',
+      'liateam-p01-01',
     );
     expect(find.text('شویندهٔ نمایشی'), findsWidgets);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(NotificationsScreen), findsOneWidget);
     expect(find.byType(Navigator), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('account notification keeps intended profile after login', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(preferences, products));
-    await tester.pumpAndSettle();
-    await sendLink(tester, 'shopflow://notifications');
-    await tester.tap(find.byKey(const ValueKey('demo-account-001')));
-    await tester.pumpAndSettle();
-    expect(find.byType(LoginScreen), findsOneWidget);
-    await login(tester);
-    expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text(demoUser.name), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'account notifications are hidden for guests and route to their signed-in profile',
+    (tester) async {
+      await tester.pumpWidget(app(preferences, products));
+      await tester.pumpAndSettle();
+      await sendLink(tester, 'shopflow://notifications');
+      expect(find.byKey(const ValueKey('demo-account-001')), findsNothing);
+      await sendLink(tester, 'shopflow://profile');
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await login(tester);
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      await sendLink(tester, 'shopflow://notifications');
+      await tester.tap(find.byKey(const ValueKey('demo-account-001')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.text(demoUser.name), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('general notification returns to catalog', (tester) async {
     await tester.pumpWidget(app(preferences, products));
@@ -178,7 +184,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(app(preferences, products));
       await tester.pumpAndSettle();
-      await sendLink(tester, 'shopflow://products/cerave-hydrating-cleanser');
+      await sendLink(tester, 'shopflow://products/liateam-p01-01');
       expect(find.byType(ProductDetailsScreen), findsOneWidget);
       await sendLink(tester, 'shopflow://products/missing');
       expect(find.text('محصول پیدا نشد.'), findsOneWidget);
@@ -193,7 +199,7 @@ void main() {
   );
 
   for (final link in [
-    'shopflow://products/cerave-hydrating-cleanser',
+    'shopflow://products/liateam-p01-01',
     'shopflow://profile',
   ]) {
     testWidgets('cold start restores session before exposing $link', (
@@ -216,7 +222,7 @@ void main() {
       } else {
         expect(find.byType(ProductDetailsScreen), findsOneWidget);
       }
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(CatalogScreen), findsOneWidget);
       expect(tester.takeException(), isNull);

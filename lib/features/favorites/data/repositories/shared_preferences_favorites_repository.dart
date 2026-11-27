@@ -9,11 +9,20 @@ final class SharedPreferencesFavoritesRepository
     implements FavoritesRepository {
   SharedPreferencesFavoritesRepository({
     required ProductRepository productRepository,
+    required this.userId,
     SharedPreferencesAsync? preferences,
   }) : _productRepository = productRepository,
        _providedPreferences = preferences;
 
+  // Legacy unowned data is intentionally not assigned to any account.
   static const storageKey = 'shopflow.favorites.v1';
+  static String storageKeyForUser(String userId) {
+    if (userId.trim().isEmpty) throw ArgumentError.value(userId, 'userId');
+    return 'shopflow.favorites.v2.${Uri.encodeComponent(userId)}';
+  }
+
+  final String userId;
+  String get _storageKey => storageKeyForUser(userId);
   final ProductRepository _productRepository;
   final SharedPreferencesAsync? _providedPreferences;
   // Initialize during load/save so platform initialization errors become
@@ -23,7 +32,7 @@ final class SharedPreferencesFavoritesRepository
 
   @override
   Future<Favorites> load() async {
-    final ids = await _preferences.getStringList(storageKey);
+    final ids = await _preferences.getStringList(_storageKey);
     if (ids == null) return Favorites();
     final products = <Product>[];
     for (final id in ids.toSet()) {
@@ -39,7 +48,7 @@ final class SharedPreferencesFavoritesRepository
   @override
   Future<void> save(Favorites favorites) async {
     await _preferences.setStringList(
-      storageKey,
+      _storageKey,
       favorites.products.keys.toList(),
     );
   }

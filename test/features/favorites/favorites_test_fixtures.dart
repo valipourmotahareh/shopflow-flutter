@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shopflow/features/account/domain/demo_account.dart';
+import 'package:shopflow/features/account/domain/repositories/auth_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopflow/features/catalog/domain/entities/product.dart';
 import 'package:shopflow/features/catalog/domain/models/product_page.dart';
@@ -86,4 +88,16 @@ final class LookupOnlyProductRepository implements ProductRepository {
   @override
   Future<ProductPage> getProducts(ProductQuery query) =>
       throw StateError('Favorites must not query catalog pages');
+}
+
+class SignedInDemoRepository implements AuthRepository {
+  @override
+  Future<DemoUser?> restore() async => demoUser;
+  @override
+  Future<DemoUser> login({
+    required String email,
+    required String password,
+  }) async => authenticateDemoAccount(email: email, password: password);
+  @override
+  Future<void> logout() async {}
 }

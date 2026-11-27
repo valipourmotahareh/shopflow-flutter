@@ -65,10 +65,14 @@ class _CartScreenState extends State<CartScreen> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: Column(
                   children: [
-                    if (busy)
-                      const LinearProgressIndicator(
-                        semanticsLabel: 'در حال ذخیرهٔ سبد خرید',
-                      ),
+                    SizedBox(
+                      height: 4,
+                      child: busy
+                          ? const LinearProgressIndicator(
+                              semanticsLabel: 'در حال ذخیرهٔ سبد خرید',
+                            )
+                          : null,
+                    ),
                     Expanded(
                       child: CustomScrollView(
                         slivers: [

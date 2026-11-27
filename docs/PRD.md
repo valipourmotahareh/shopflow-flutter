@@ -43,7 +43,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** Product information and gallery are accessible; navigation among the available images and enlarged viewing work; add-to-favorites and add-to-cart actions operate on the selected product.
 
-**Unresolved:** How many products must demonstrate the maximum gallery size, and whether image assets may be reused in demo data.
+**Approved demo decision (TASK 28):** Three explicitly labeled synthetic benchmark entries expose 100/200/300 distinct existing local files. Real product galleries preserve available 2–9 images. This does not establish 100–300 photographs of every real product. See IMAGE_PERFORMANCE.md.
 
 ### FR-04 — Favorites
 
@@ -65,7 +65,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** A valid demo login exposes account information; logout updates session state; app restart restores the persisted account state as appropriate.
 
-**Unresolved:** Demo credential format, invalid-login response, and which screens require authentication.
+**Approved product decision (TASK 29):** Guest browsing/cart are public; favorites, account information and account notifications require authentication. Login is on demand; restore is immediate IO without artificial delay. See ADR-0003 for identity ownership and cancellation.
 
 ### FR-07 — Notifications and notification center
 
@@ -155,3 +155,20 @@ A feature is reported as complete only when its implemented behavior matches its
 ---
 
 **Document status:** Draft for engineering review. The assignment is the source of truth; this document makes explicit interpretations and testable criteria without silently converting assumptions into requirements.
+
+## TASK 29 — Approved product policy
+
+These are approved product decisions beyond the original assignment's unspecified
+access policy: public Catalog/Query/Details/Gallery/Cart and product/general
+notifications; authenticated favorites mutation/list, account information and
+recipient-specific account notifications. One app-scoped session restores on startup;
+login is never forced for browsing. A cancelled/failed login cannot resume a favorite
+mutation. Successful on-demand login resumes the captured add once, preserving context.
+
+Favorites persist by user ID; logout clears active membership but retains stored
+account data. Unowned legacy favorites are not assigned to a user automatically.
+Cart belongs to the device installation and remains the same across guest/login/logout
+and restart, with no merge or clear. NavigationBar has Catalog/Favorites/Cart/Account;
+query and scroll survive tab changes. Matching total comes from the full filtered
+repository result and is displayed separately from loaded items. Details/inbox use
+the same Navigator. See ADR-0003 and APP_PERFORMANCE.md for acceptance and evidence limits.

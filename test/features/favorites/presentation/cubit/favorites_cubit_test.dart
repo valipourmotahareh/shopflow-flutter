@@ -11,7 +11,9 @@ void main() {
   late MemoryPreferences preferences;
   late LookupOnlyProductRepository products;
   late FavoritesCubit cubit;
-  const key = SharedPreferencesFavoritesRepository.storageKey;
+  final key = SharedPreferencesFavoritesRepository.storageKeyForUser(
+    'test-user',
+  );
 
   setUp(() {
     preferences = MemoryPreferences();
@@ -20,7 +22,9 @@ void main() {
       favoriteProduct('shampoo'),
     ]);
     cubit = FavoritesCubit(
+      initialUserId: 'test-user',
       favoritesRepository: SharedPreferencesFavoritesRepository(
+        userId: 'test-user',
         preferences: preferences,
         productRepository: products,
       ),
@@ -231,7 +235,9 @@ void main() {
       favoriteProduct('cream', price: 999),
     ]);
     final restarted = FavoritesCubit(
+      initialUserId: 'test-user',
       favoritesRepository: SharedPreferencesFavoritesRepository(
+        userId: 'test-user',
         preferences: preferences,
         productRepository: current,
       ),

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/navigation/app_navigation.dart';
+import '../../../account/presentation/cubit/auth_cubit.dart';
 
 import '../../../../core/navigation/app_destination.dart';
 import '../../../../core/telemetry/analytics.dart';
@@ -15,7 +18,12 @@ class NotificationsScreen extends StatelessWidget {
   final Analytics analytics;
 
   void _open(BuildContext context, DemoNotification notification) {
-    if (notification.destination ==
+    final userId = context.read<AuthCubit?>()?.state.user?.id;
+    if (!notification.isVisibleTo(userId)) return;
+    final navigation = AppNavigation.maybeOf(context);
+    if (navigation != null) {
+      navigation.open(notification.destination);
+    } else if (notification.destination ==
         const SectionDestination(AppSection.catalog)) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
@@ -31,7 +39,18 @@ class NotificationsScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Directionality(
+  Widget build(BuildContext context) {
+    final userId = context.watch<AuthCubit?>()?.state.user?.id;
+    final visible = notifications
+        .where((n) => n.isVisibleTo(userId))
+        .toList(growable: false);
+    return _inbox(context, visible);
+  }
+
+  Widget _inbox(
+    BuildContext context,
+    List<DemoNotification> notifications,
+  ) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(title: const Text('اعلان‌های نمایشی')),

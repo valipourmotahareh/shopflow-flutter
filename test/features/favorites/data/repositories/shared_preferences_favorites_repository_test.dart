@@ -8,7 +8,9 @@ void main() {
   late MemoryPreferences preferences;
   late LookupOnlyProductRepository products;
   late SharedPreferencesFavoritesRepository repository;
-  const key = SharedPreferencesFavoritesRepository.storageKey;
+  final key = SharedPreferencesFavoritesRepository.storageKeyForUser(
+    'test-user',
+  );
 
   setUp(() {
     preferences = MemoryPreferences();
@@ -17,6 +19,7 @@ void main() {
       favoriteProduct('sold-out', stock: 0),
     ]);
     repository = SharedPreferencesFavoritesRepository(
+      userId: 'test-user',
       preferences: preferences,
       productRepository: products,
     );
@@ -62,6 +65,7 @@ void main() {
       await repository.save(Favorites(products: [favoriteProduct('cream')]));
       final updated = favoriteProduct('cream', price: 999, stock: 0);
       final restarted = SharedPreferencesFavoritesRepository(
+        userId: 'test-user',
         preferences: preferences,
         productRepository: LookupOnlyProductRepository([updated]),
       );

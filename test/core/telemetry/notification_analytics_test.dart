@@ -28,7 +28,9 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       expect(service.recorded, [
-        for (final notification in demoNotifications)
+        for (final notification in demoNotifications.where(
+          (n) => n.type.name != 'account',
+        ))
           {
             'name': 'notification_received',
             'parameters': {
@@ -42,7 +44,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('notifications-access')));
       await tester.pumpAndSettle();
       expect(find.byType(NotificationsScreen), findsOneWidget);
-      expect(service.events.length, 3);
+      expect(service.events.length, 2);
       service.fail = true;
       await tester.tap(find.byKey(const ValueKey('demo-product-001')));
       await tester.pumpAndSettle();
@@ -56,7 +58,7 @@ void main() {
       });
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      expect(service.events.length, 4);
+      expect(service.events.length, 3);
       expect(tester.takeException(), isNull);
     },
   );

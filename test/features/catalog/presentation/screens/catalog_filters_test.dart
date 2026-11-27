@@ -47,6 +47,7 @@ class RecordingProducts extends Fake implements ProductRepository {
             )
           : [],
       hasMore: paginated && query.page == 1,
+      totalCount: paginated ? 22 : 0,
     );
   }
 }
@@ -124,6 +125,7 @@ void main() {
         ),
         BlocProvider(
           create: (_) => FavoritesCubit(
+            initialUserId: 'test-user',
             favoritesRepository: EmptyFavoriteStorage(),
             productRepository: repository,
           )..restore(),
@@ -194,7 +196,7 @@ void main() {
         expect(find.byKey(ValueKey('catalog-active-$key')), findsOneWidget);
       }
       expect(find.text('محصولی پیدا نشد.'), findsOneWidget);
-      expect(find.text('محصولات بارگذاری‌شده: 0'), findsOneWidget);
+      expect(find.text('0 نتیجه · 0 نمایش داده شده'), findsOneWidget);
     },
   );
 
@@ -412,17 +414,17 @@ void main() {
   );
 
   testWidgets(
-    'loaded count is not a total and changing search resets page two',
+    'matching total stays stable while loaded count grows and query changes reset page two',
     (tester) async {
       repository.paginated = true;
       await cubit.loadInitial();
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      expect(find.text('محصولات بارگذاری‌شده: 20'), findsOneWidget);
+      expect(find.text('22 نتیجه · 20 نمایش داده شده'), findsOneWidget);
       await cubit.loadMore();
       await tester.pumpAndSettle();
       expect(cubit.state.query.page, 2);
-      expect(find.text('محصولات بارگذاری‌شده: 22'), findsOneWidget);
+      expect(find.text('22 نتیجه · 22 نمایش داده شده'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('catalog-search')),
         'cream',
@@ -431,7 +433,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.queries.last.page, 1);
       expect(cubit.state.products.length, 20);
-      expect(find.text('محصولات بارگذاری‌شده: 20'), findsOneWidget);
+      expect(find.text('22 نتیجه · 20 نمایش داده شده'), findsOneWidget);
     },
   );
 

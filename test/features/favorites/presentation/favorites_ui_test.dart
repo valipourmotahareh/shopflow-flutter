@@ -31,7 +31,9 @@ Widget app(MemoryPreferences preferences, MockProductRepository products) =>
       bundle: NoImageAssets(),
       child: MyApp(
         productRepository: products,
+        authRepository: SignedInDemoRepository(),
         favoritesRepository: SharedPreferencesFavoritesRepository(
+          userId: 'demo-user-001',
           preferences: preferences,
           productRepository: products,
         ),
@@ -43,7 +45,9 @@ Finder favorite(String id) => find.byKey(ValueKey('favorite-$id'));
 void main() {
   late MemoryPreferences preferences;
   late MockProductRepository products;
-  const key = SharedPreferencesFavoritesRepository.storageKey;
+  final key = SharedPreferencesFavoritesRepository.storageKeyForUser(
+    'demo-user-001',
+  );
 
   setUp(() {
     preferences = MemoryPreferences();
@@ -80,13 +84,13 @@ void main() {
       await tester.tap(favorite('cream'));
       await tester.pumpAndSettle();
       expect(tester.widget<IconButton>(favorite('cream')).isSelected, isFalse);
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(tester.widget<IconButton>(favorite('cream')).isSelected, isFalse);
 
       await tester.tap(favorite('cream'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('علاقه‌مندی‌ها'));
+      await tester.tap(find.byKey(const ValueKey('tab-favorites')));
       await tester.pumpAndSettle();
       expect(
         tester.element(find.byType(FavoritesScreen)).read<FavoritesCubit>(),
@@ -102,7 +106,7 @@ void main() {
             .read<FavoritesCubit>(),
         same(shared),
       );
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
       await tester.tap(favorite('cream'));
@@ -110,7 +114,7 @@ void main() {
       expect(find.text('هنوز علاقه‌مندی‌ای ندارید.'), findsOneWidget);
       expect(shared.state.favorites.products, isEmpty);
       expect(preferences.values[key], isEmpty);
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(tester.widget<IconButton>(favorite('cream')).isSelected, isFalse);
       expect(tester.takeException(), isNull);
@@ -146,7 +150,7 @@ void main() {
       expect(tester.widget<IconButton>(favorite('cream')).isSelected, isTrue);
       expect(restarted.state.favorites.products['cream']?.price, 999);
       expect(preferences.values[key], ['cream']);
-      await tester.tap(find.byTooltip('علاقه‌مندی‌ها'));
+      await tester.tap(find.byKey(const ValueKey('tab-favorites')));
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -189,7 +193,7 @@ void main() {
       preferences.control.failRead = true;
       await tester.pumpWidget(app(preferences, products));
       await tester.pump();
-      await tester.tap(find.byTooltip('علاقه‌مندی‌ها'));
+      await tester.tap(find.byKey(const ValueKey('tab-favorites')));
       await tester.pump();
       await tester.pump();
       expect(find.byType(FavoritesScreen), findsOneWidget);
@@ -216,7 +220,7 @@ void main() {
     preferences.values[key] = ['cream'];
     await tester.pumpWidget(app(preferences, products));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('علاقه‌مندی‌ها'));
+    await tester.tap(find.byKey(const ValueKey('tab-favorites')));
     await tester.pumpAndSettle();
     preferences.control.failedWritesRemaining = 1;
 

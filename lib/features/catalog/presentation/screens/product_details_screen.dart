@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
+import '../../../cart/presentation/widgets/cart_badge_button.dart';
+import '../../../../core/navigation/app_navigation.dart';
+import '../../../../core/navigation/app_destination.dart';
 import '../cubit/product_details_cubit.dart';
 import '../cubit/product_details_status.dart';
 import '../formatters/format_toman.dart';
@@ -21,7 +24,19 @@ class ProductDetailsScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('جزئیات محصول'),
-          actions: [FavoriteButton(productId: productId)],
+          actions: [
+            CartBadgeButton(
+              onPressed: () {
+                final navigation = AppNavigation.maybeOf(context);
+                if (navigation != null) {
+                  navigation.open(const SectionDestination(AppSection.cart));
+                } else {
+                  Navigator.of(context).pushNamed('/cart');
+                }
+              },
+            ),
+            FavoriteButton(productId: productId),
+          ],
         ),
         body: SafeArea(
           top: false,
@@ -79,12 +94,11 @@ class ProductDetailsScreen extends StatelessWidget {
                                 : 'ناموجود',
                           ),
                           const SizedBox(height: 16),
-                          AddToCartButton(product: details.product),
-                          const SizedBox(height: 16),
                           ProductGallery(
                             key: ValueKey(details.product.id),
                             images: details.images,
                           ),
+                          AddToCartButton(product: details.product),
                           const SizedBox(height: 24),
                           Text('توضیحات', style: textTheme.titleMedium),
                           const SizedBox(height: 8),

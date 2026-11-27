@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'app_navigation.dart';
+import 'app_destination.dart';
 
 class InvalidLinkScreen extends StatelessWidget {
   const InvalidLinkScreen({super.key});
@@ -22,8 +24,16 @@ class InvalidLinkScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((route) => route.isFirst),
+                onPressed: () {
+                  final navigation = AppNavigation.maybeOf(context);
+                  if (navigation != null) {
+                    navigation.open(
+                      const SectionDestination(AppSection.catalog),
+                    );
+                  } else {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
+                },
                 child: const Text('بازگشت به محصولات'),
               ),
             ],

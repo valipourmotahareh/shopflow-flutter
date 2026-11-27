@@ -9,6 +9,10 @@ sealed class FavoritesStatus extends Equatable {
   List<Object?> get props => const [];
 }
 
+final class FavoritesGuest extends FavoritesStatus {
+  const FavoritesGuest();
+}
+
 final class FavoritesInitial extends FavoritesStatus {
   const FavoritesInitial();
 }
@@ -77,10 +81,12 @@ final class FavoritesOperationFailure extends FavoritesOperationStatus {
 final class FavoritesState extends Equatable {
   FavoritesState({
     Favorites? favorites,
+    this.userId,
     this.status = const FavoritesInitial(),
     this.operationStatus = const FavoritesOperationIdle(),
   }) : favorites = favorites ?? Favorites();
 
+  final String? userId;
   final Favorites favorites;
   final FavoritesStatus status;
   final FavoritesOperationStatus operationStatus;
@@ -89,14 +95,17 @@ final class FavoritesState extends Equatable {
 
   FavoritesState copyWith({
     Favorites? favorites,
+    String? userId,
+    bool clearUserId = false,
     FavoritesStatus? status,
     FavoritesOperationStatus? operationStatus,
   }) => FavoritesState(
     favorites: favorites ?? this.favorites,
+    userId: clearUserId ? null : userId ?? this.userId,
     status: status ?? this.status,
     operationStatus: operationStatus ?? this.operationStatus,
   );
 
   @override
-  List<Object?> get props => [favorites, status, operationStatus];
+  List<Object?> get props => [userId, favorites, status, operationStatus];
 }

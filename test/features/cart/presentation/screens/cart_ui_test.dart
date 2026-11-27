@@ -89,6 +89,7 @@ void main() {
       cartRepository: storage,
       authRepository: SharedPreferencesAuthRepository(preferences: preferences),
       favoritesRepository: SharedPreferencesFavoritesRepository(
+        userId: 'test-user',
         preferences: preferences,
         productRepository: products,
       ),
@@ -126,7 +127,7 @@ void main() {
       // Finish the controlled read, rather than waiting for an arbitrary delay.
       storage.readGate?.complete();
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('سبد خرید، 2 کالا'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('سبد خرید، 2 کالا')), findsOneWidget);
       expect(find.text('تعداد: 2'), findsOneWidget);
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
@@ -162,7 +163,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('cart-add-cream')));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('سبد خرید، 2 کالا'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('سبد خرید، 2 کالا')), findsOneWidget);
       await openCart(tester);
       expect(
         tester.element(find.byType(CartScreen)).read<CartCubit>(),
@@ -197,7 +198,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('سقف موجودی'), findsOneWidget);
-      expect(find.bySemanticsLabel('سبد خرید، 3 کالا'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('سبد خرید، 3 کالا')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -228,7 +229,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('سبد خرید شما خالی است.'), findsOneWidget);
       expect(find.byKey(const ValueKey('cart-total')), findsNothing);
-      expect(find.bySemanticsLabel('سبد خرید، 0 کالا'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('سبد خرید، 0 کالا')), findsOneWidget);
       expect(storage.stored.items, isEmpty);
     },
   );
@@ -242,6 +243,8 @@ void main() {
       find.byKey(const ValueKey('cart-add-sold-out')),
     );
     expect(button().onPressed, isNull);
+    await tester.ensureVisible(find.text('محصول sold-out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('محصول sold-out'));
     await tester.pumpAndSettle();
     expect(button().onPressed, isNull);
@@ -340,7 +343,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('تعداد: 2'), findsOneWidget);
       expect(storage.writes, 1);
-      expect(find.bySemanticsLabel('سبد خرید، 2 کالا'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('سبد خرید، 2 کالا')), findsOneWidget);
     },
   );
 
@@ -409,6 +412,7 @@ void main() {
               preferences: preferences,
             ),
             favoritesRepository: SharedPreferencesFavoritesRepository(
+              userId: 'test-user',
               preferences: preferences,
               productRepository: products,
             ),

@@ -36,107 +36,108 @@ class CatalogControls extends StatelessWidget {
   final ValueChanged<ProductQuery> onQueryChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextField(
-          key: const ValueKey('catalog-search'),
-          controller: searchController,
-          onChanged: onSearchChanged,
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => onQueryChanged(query),
-          decoration: InputDecoration(
-            labelText: 'جست‌وجوی نام محصول',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: searchController.text.isEmpty
-                ? null
-                : IconButton(
-                    key: const ValueKey('catalog-search-clear'),
-                    tooltip: 'پاک کردن جست‌وجو',
-                    onPressed: onClearSearch,
-                    icon: const Icon(Icons.clear),
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: searchController,
+        builder: (context, value, child) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                key: const ValueKey('catalog-search'),
+                controller: searchController,
+                onChanged: onSearchChanged,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => onQueryChanged(query),
+                decoration: InputDecoration(
+                  labelText: 'جست‌وجوی نام محصول',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: searchController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          key: const ValueKey('catalog-search-clear'),
+                          tooltip: 'پاک کردن جست‌وجو',
+                          onPressed: onClearSearch,
+                          icon: const Icon(Icons.clear),
+                        ),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    key: const ValueKey('catalog-filters'),
+                    onPressed: onOpenFilters,
+                    icon: const Icon(Icons.tune),
+                    label: const Text('فیلتر و ترتیب'),
                   ),
-            border: const OutlineInputBorder(),
+                  TextButton(
+                    key: const ValueKey('catalog-reset'),
+                    onPressed:
+                        query == const ProductQuery() &&
+                            searchController.text.isEmpty
+                        ? null
+                        : onReset,
+                    child: const Text('حذف همه'),
+                  ),
+                ],
+              ),
+              Text(
+                'مرتب‌سازی: ${catalogSortLabels[query.sort]}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (query.search case final search? when search.isNotEmpty)
+                    InputChip(
+                      key: const ValueKey('catalog-active-search'),
+                      label: Text(
+                        'جست‌وجو: $search',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      onDeleted: onClearSearch,
+                    ),
+                  if (query.categoryId case final category?)
+                    InputChip(
+                      key: const ValueKey('catalog-active-category'),
+                      label: Text(catalogCategoryLabels[category] ?? category),
+                      onDeleted: () =>
+                          onQueryChanged(query.copyWith(clearCategoryId: true)),
+                    ),
+                  if (query.minPrice case final minimum?)
+                    InputChip(
+                      key: const ValueKey('catalog-active-min'),
+                      label: Text('از ${formatToman(minimum)}'),
+                      onDeleted: () =>
+                          onQueryChanged(query.copyWith(clearMinPrice: true)),
+                    ),
+                  if (query.maxPrice case final maximum?)
+                    InputChip(
+                      key: const ValueKey('catalog-active-max'),
+                      label: Text('تا ${formatToman(maximum)}'),
+                      onDeleted: () =>
+                          onQueryChanged(query.copyWith(clearMaxPrice: true)),
+                    ),
+                  if (query.sort != ProductSort.newestFirst)
+                    InputChip(
+                      key: const ValueKey('catalog-active-sort'),
+                      label: Text(catalogSortLabels[query.sort] ?? ''),
+                      onDeleted: () => onQueryChanged(
+                        query.copyWith(sort: ProductSort.newestFirst),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              key: const ValueKey('catalog-filters'),
-              onPressed: onOpenFilters,
-              icon: const Icon(Icons.tune),
-              label: const Text('فیلتر و ترتیب'),
-            ),
-            TextButton(
-              key: const ValueKey('catalog-reset'),
-              onPressed:
-                  query == const ProductQuery() && searchController.text.isEmpty
-                  ? null
-                  : onReset,
-              child: const Text('حذف همه'),
-            ),
-          ],
-        ),
-        Text(
-          'مرتب‌سازی: ${catalogSortLabels[query.sort]}',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        Text(
-          'محصولات بارگذاری‌شده: $loadedCount',
-          key: const ValueKey('catalog-loaded-count'),
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            if (query.search case final search? when search.isNotEmpty)
-              InputChip(
-                key: const ValueKey('catalog-active-search'),
-                label: Text(
-                  'جست‌وجو: $search',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onDeleted: onClearSearch,
-              ),
-            if (query.categoryId case final category?)
-              InputChip(
-                key: const ValueKey('catalog-active-category'),
-                label: Text(catalogCategoryLabels[category] ?? category),
-                onDeleted: () =>
-                    onQueryChanged(query.copyWith(clearCategoryId: true)),
-              ),
-            if (query.minPrice case final minimum?)
-              InputChip(
-                key: const ValueKey('catalog-active-min'),
-                label: Text('از ${formatToman(minimum)}'),
-                onDeleted: () =>
-                    onQueryChanged(query.copyWith(clearMinPrice: true)),
-              ),
-            if (query.maxPrice case final maximum?)
-              InputChip(
-                key: const ValueKey('catalog-active-max'),
-                label: Text('تا ${formatToman(maximum)}'),
-                onDeleted: () =>
-                    onQueryChanged(query.copyWith(clearMaxPrice: true)),
-              ),
-            if (query.sort != ProductSort.newestFirst)
-              InputChip(
-                key: const ValueKey('catalog-active-sort'),
-                label: Text(catalogSortLabels[query.sort] ?? ''),
-                onDeleted: () => onQueryChanged(
-                  query.copyWith(sort: ProductSort.newestFirst),
-                ),
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
+      );
 }

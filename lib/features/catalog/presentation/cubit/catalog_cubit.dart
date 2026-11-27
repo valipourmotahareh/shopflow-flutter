@@ -39,6 +39,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
               : const CatalogSuccess(),
           products: page.items,
           hasMore: page.hasMore,
+          totalCount: page.totalCount,
         ),
       );
       final search = firstPageQuery.search?.trim() ?? '';
@@ -46,7 +47,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
         // Never send raw user-entered search text, which may contain PII.
         _analytics.track(
           AnalyticsEvent.productSearch,
-          parameters: {'result_count': page.items.length},
+          parameters: {'result_count': page.totalCount},
         );
       }
     } catch (_) {
@@ -86,6 +87,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
           query: nextQuery,
           products: [...previous.products, ...page.items],
           hasMore: page.hasMore,
+          totalCount: page.totalCount,
         ),
       );
     } catch (_) {

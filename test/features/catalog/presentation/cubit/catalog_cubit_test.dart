@@ -73,6 +73,7 @@ void main() {
         status: const CatalogSuccess(),
         products: items,
         hasMore: true,
+        totalCount: 20,
       ),
     ]);
     expect(cubit.state.products, hasLength(20));

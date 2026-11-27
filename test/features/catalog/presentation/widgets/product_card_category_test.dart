@@ -65,6 +65,7 @@ void main() {
               ),
               BlocProvider(
                 create: (_) => FavoritesCubit(
+                  initialUserId: 'test-user',
                   favoritesRepository: EmptyFavoritesStorage(),
                   productRepository: products,
                 )..restore(),

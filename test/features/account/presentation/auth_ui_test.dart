@@ -39,6 +39,7 @@ Widget app(MemoryPreferences preferences, MockProductRepository products) =>
       child: MyApp(
         productRepository: products,
         favoritesRepository: SharedPreferencesFavoritesRepository(
+          userId: 'demo-user-001',
           preferences: preferences,
           productRepository: products,
         ),
@@ -153,7 +154,11 @@ void main() {
     'logout preserves Cart/Favorites and existing navigation and shared Cubits',
     (tester) async {
       preferences.values['shopflow.cart.v1'] = '{"cream":2}';
-      preferences.values['shopflow.favorites.v1'] = ['cream'];
+      preferences.values[SharedPreferencesFavoritesRepository.storageKeyForUser(
+        demoUser.id,
+      )] = [
+        'cream',
+      ];
       await tester.pumpWidget(app(preferences, products));
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(CatalogScreen));
@@ -167,11 +172,17 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(auth.state.session, const AuthAnonymous());
       expect(preferences.values['shopflow.cart.v1'], '{"cream":2}');
-      expect(preferences.values['shopflow.favorites.v1'], ['cream']);
-      expect(favorites.state.isFavorite('cream'), isTrue);
+      expect(
+        preferences
+            .values[SharedPreferencesFavoritesRepository.storageKeyForUser(
+          demoUser.id,
+        )],
+        ['cream'],
+      );
+      expect(favorites.state.isFavorite('cream'), isFalse);
       expect(preferences.values.containsKey(key), isFalse);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byType(ProductCard).first);
       await tester.pumpAndSettle();
@@ -180,9 +191,9 @@ void main() {
         tester.element(find.byType(ProductDetailsScreen)).read<AuthCubit>(),
         same(auth),
       );
-      await tester.tap(find.byType(BackButton));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('علاقه‌مندی‌ها'));
+      await tester.tap(find.byKey(const ValueKey('tab-favorites')));
       await tester.pumpAndSettle();
       expect(find.byType(FavoritesScreen), findsOneWidget);
       expect(

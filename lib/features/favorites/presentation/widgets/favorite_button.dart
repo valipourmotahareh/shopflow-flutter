@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/navigation/app_navigation.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
 
@@ -12,6 +13,23 @@ class FavoriteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<FavoritesCubit, FavoritesState>(
+      buildWhen: (previous, current) {
+        Object? relevantOperation(FavoritesState state) {
+          final operation = state.operationStatus;
+          return switch (operation) {
+            FavoritesOperationLoading(:final productId) ||
+            FavoritesOperationFailure(
+              :final productId,
+            ) => productId == this.productId ? operation : null,
+            _ => null,
+          };
+        }
+
+        return previous.userId != current.userId ||
+            previous.status != current.status ||
+            previous.isFavorite(productId) != current.isFavorite(productId) ||
+            relevantOperation(previous) != relevantOperation(current);
+      },
       listenWhen: (previous, current) =>
           current.operationStatus is FavoritesOperationFailure &&
           current.operationStatus != previous.operationStatus,
@@ -25,13 +43,15 @@ class FavoriteButton extends StatelessWidget {
           return;
         }
         final cubit = context.read<FavoritesCubit>();
+        final navigation = AppNavigation.maybeOf(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(failure.message),
             action: SnackBarAction(
               label: 'تلاش دوباره',
-              onPressed: () =>
-                  cubit.retryOperation(failure.operation, productId),
+              onPressed: () => navigation != null
+                  ? navigation.favorite(productId)
+                  : cubit.retryOperation(failure.operation, productId),
             ),
           ),
         );
@@ -63,10 +83,16 @@ class FavoriteButton extends StatelessWidget {
               : selected
               ? 'حذف از علاقه‌مندی‌ها'
               : 'افزودن به علاقه‌مندی‌ها',
-          onPressed: restoring
+          onPressed:
+              restoring ||
+                  (operationFailure is FavoritesOperationLoading &&
+                      operationFailure.productId == productId)
               ? null
               : () {
-                  if (restoreFailure is FavoritesFailure) {
+                  final navigation = AppNavigation.maybeOf(context);
+                  if (navigation != null) {
+                    navigation.favorite(productId);
+                  } else if (restoreFailure is FavoritesFailure) {
                     cubit.restore();
                   } else if (operationFailure is FavoritesOperationFailure &&
                       operationFailure.productId == productId) {

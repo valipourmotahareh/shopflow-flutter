@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,7 +21,9 @@ import 'features/cart/data/repositories/shared_preferences_cart_repository.dart'
 import 'features/cart/domain/repositories/cart_repository.dart';
 import 'features/cart/presentation/cubit/cart_cubit.dart';
 import 'features/cart/presentation/screens/cart_screen.dart';
-import 'features/cart/presentation/widgets/cart_badge_button.dart';
+import 'core/navigation/app_navigation.dart';
+import 'features/account/domain/demo_account.dart';
+import 'features/account/presentation/screens/login_screen.dart';
 import 'features/catalog/data/repositories/mock_product_repository.dart';
 import 'features/catalog/data/sources/mock_product_details_source.dart';
 import 'features/catalog/domain/repositories/product_repository.dart';
@@ -31,6 +34,7 @@ import 'features/catalog/presentation/screens/product_details_screen.dart';
 import 'features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
 import 'features/favorites/domain/repositories/favorites_repository.dart';
 import 'features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'features/favorites/presentation/cubit/favorites_state.dart';
 import 'features/favorites/presentation/screens/favorites_screen.dart';
 
 Future<void> main() async {
@@ -49,56 +53,90 @@ class MyApp extends StatefulWidget {
     this.favoritesRepository,
     this.authRepository,
     this.cartRepository,
+    this.favoritesRepositoryForUser,
     this.analytics = const Analytics(),
   });
-
   final ProductRepository? productRepository;
   final FavoritesRepository? favoritesRepository;
+  final FavoritesRepository Function(String userId)? favoritesRepositoryForUser;
   final AuthRepository? authRepository;
   final CartRepository? cartRepository;
   final Analytics analytics;
-
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
-  bool _accountRouteOpen = false;
-  bool _cartRouteOpen = false;
-
-  Future<void> _openCart() async {
-    final navigator = _navigatorKey.currentState;
-    if (navigator == null || _cartRouteOpen) return;
-    _cartRouteOpen = true;
-    try {
-      await navigator.pushNamed('/cart');
-    } finally {
-      _cartRouteOpen = false;
-    }
-  }
-
-  Future<void> _openAccount() async {
-    final navigator = _navigatorKey.currentState;
-    if (navigator == null || _accountRouteOpen) return;
-    _accountRouteOpen = true;
-    try {
-      await navigator.pushNamed('/account');
-    } finally {
-      _accountRouteOpen = false;
-    }
-  }
-
-  AppDestination? _pendingDestination;
+  final _routes = _RouteHistory();
+  final _receivedNotifications = <String>{};
+  final _favoriteActions = <String, Future<void>>{};
+  late final ProductRepository _products;
+  late final AuthCubit _auth;
+  late final FavoritesCubit _favorites;
+  late final CartCubit _cart;
+  late final CatalogCubit _catalog;
+  late final Future<void> _restoration;
+  late final StreamSubscription<String?> _sessionSubscription;
+  Future<bool>? _loginFuture;
+  final _selectedTab = ValueNotifier<int>(0);
+  int _navigationVersion = 0;
 
   @override
   void initState() {
     super.initState();
-    // Observe before WidgetsApp so custom URI hosts survive warm-link delivery.
     WidgetsBinding.instance.addObserver(this);
-    // Ingest deterministic local demo messages once per app session, not per
-    // inbox build. These are local demo arrivals, not Firebase push deliveries.
-    for (final notification in demoNotifications) {
+    _products = widget.productRepository ?? MockProductRepository();
+    _auth = AuthCubit(
+      repository: widget.authRepository ?? SharedPreferencesAuthRepository(),
+      analytics: widget.analytics,
+    );
+    FavoritesRepository repositoryForUser(String id) =>
+        widget.favoritesRepositoryForUser?.call(id) ??
+        (id == demoUser.id ? widget.favoritesRepository : null) ??
+        SharedPreferencesFavoritesRepository(
+          productRepository: _products,
+          userId: id,
+        );
+    _favorites = FavoritesCubit(
+      repositoryForUser: repositoryForUser,
+      productRepository: _products,
+      analytics: widget.analytics,
+    );
+    _cart = CartCubit(
+      cartRepository:
+          widget.cartRepository ??
+          SharedPreferencesCartRepository(productRepository: _products),
+      productRepository: _products,
+      analytics: widget.analytics,
+    )..restore();
+    _catalog = CatalogCubit(repository: _products, analytics: widget.analytics)
+      ..loadInitial();
+    _sessionSubscription = _auth.stream
+        .map((state) => state.user?.id)
+        .distinct()
+        .listen((id) {
+          unawaited(_favorites.setUser(id));
+          if (id != null) {
+            for (final notification in demoNotifications.where(
+              (n) => n.type.name == 'account' && n.isVisibleTo(id),
+            )) {
+              if (_receivedNotifications.add(notification.id)) {
+                widget.analytics.track(
+                  AnalyticsEvent.notificationReceived,
+                  parameters: {
+                    'notification_id': notification.id,
+                    'notification_type': notification.type.name,
+                  },
+                );
+              }
+            }
+          }
+        });
+    _restoration = _auth.restore();
+    for (final notification in demoNotifications.where(
+      (n) => n.type.name != 'account',
+    )) {
       widget.analytics.track(
         AnalyticsEvent.notificationReceived,
         parameters: {
@@ -109,242 +147,243 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     }
   }
 
+  Future<bool> _authenticate() async {
+    await _restoration;
+    if (!mounted) return false;
+    if (_auth.state.user != null) return true;
+    final pending = _loginFuture;
+    if (pending != null) return pending;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return false;
+    final future = navigator
+        .push<bool>(
+          MaterialPageRoute<bool>(
+            settings: const RouteSettings(name: '/login'),
+            builder: (_) => const LoginScreen(returnOnSuccess: true),
+          ),
+        )
+        .then((result) => result == true && _auth.state.user != null);
+    _loginFuture = future;
+    try {
+      return await future;
+    } finally {
+      _loginFuture = null;
+    }
+  }
+
+  Future<void> _favorite(String id) async {
+    final pending = _favoriteActions[id];
+    if (pending != null) return pending;
+    final action = _changeFavorite(id);
+    _favoriteActions[id] = action;
+    try {
+      await action;
+    } finally {
+      _favoriteActions.remove(id);
+    }
+  }
+
+  Future<void> _changeFavorite(String id) async {
+    final guest = _auth.state.user == null;
+    if (!await _authenticate() || !mounted) return;
+    final user = _auth.state.user;
+    if (user == null) return;
+    await _favorites.setUser(user.id);
+    if (!mounted || _auth.state.user?.id != user.id) return;
+    final state = _favorites.state;
+    final operation = state.operationStatus;
+    if (guest) {
+      await _favorites.add(id);
+    } else if (state.status is FavoritesFailure) {
+      await _favorites.restore();
+    } else if (operation is FavoritesOperationFailure &&
+        operation.productId == id) {
+      await _favorites.retryOperation(operation.operation, id);
+    } else {
+      await _favorites.toggle(id);
+    }
+  }
+
+  void _selectTab(int index) {
+    if (!mounted) return;
+    _selectedTab.value = index;
+  }
+
+  Future<void> _open(AppDestination destination) async {
+    final version = ++_navigationVersion;
+    await _restoration;
+    final protected =
+        destination is SectionDestination &&
+        {
+          AppSection.favorites,
+          AppSection.account,
+          AppSection.profile,
+          AppSection.login,
+        }.contains(destination.section);
+    if (!protected && _loginFuture != null) {
+      _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
+    if (protected && !await _authenticate()) return;
+    if (!mounted || version != _navigationVersion) return;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    if (destination == const SectionDestination(AppSection.cart) &&
+        (_routes.currentName?.startsWith('/products/') ?? false)) {
+      navigator.push<void>(_route(destination));
+    } else if (destination is SectionDestination &&
+        destination.section != AppSection.notifications) {
+      final index = switch (destination.section) {
+        AppSection.catalog => 0,
+        AppSection.favorites => 1,
+        AppSection.cart => 2,
+        _ => 3,
+      };
+      navigator.popUntil((route) => route.isFirst);
+      _selectTab(index);
+    } else if (_routes.currentName != destination.routeName) {
+      navigator.push<void>(_route(destination));
+    }
+  }
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    unawaited(_open(parseAppLink(information.uri.toString())));
+    return true;
+  }
+
+  Route<void> _route(AppDestination destination) => MaterialPageRoute<void>(
+    settings: RouteSettings(name: destination.routeName),
+    builder: (_) => switch (destination) {
+      ProductDestination(:final productId) => BlocProvider(
+        create: (_) => ProductDetailsCubit(
+          analytics: widget.analytics,
+          loadDetails: MockProductDetailsSource(
+            productRepository: _products,
+          ).getDetails,
+        )..load(productId),
+        child: ProductDetailsScreen(productId: productId),
+      ),
+      SectionDestination(section: AppSection.notifications) =>
+        NotificationsScreen(
+          notifications: demoNotifications,
+          analytics: widget.analytics,
+        ),
+      SectionDestination(section: AppSection.catalog) => const CatalogScreen(),
+      SectionDestination(section: AppSection.favorites) =>
+        const FavoritesScreen(),
+      SectionDestination(section: AppSection.cart) => const CartScreen(),
+      SectionDestination() => const AccountScreen(),
+      InvalidDestination() => const InvalidLinkScreen(),
+    },
+  );
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _selectedTab.dispose();
+    unawaited(_sessionSubscription.cancel());
+    unawaited(_catalog.close());
+    unawaited(_favorites.close());
+    unawaited(_cart.close());
+    unawaited(_auth.close());
     super.dispose();
   }
 
   @override
-  Future<bool> didPushRouteInformation(
-    RouteInformation routeInformation,
-  ) async {
-    _pendingDestination = parseAppLink(routeInformation.uri.toString());
-    _deliverPendingDestination();
-    return true;
-  }
-
-  void _deliverPendingDestination() {
-    if (!mounted) return;
-    final navigator = _navigatorKey.currentState;
-    if (navigator == null) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _deliverPendingDestination(),
-      );
-      return;
-    }
-    final destination = _pendingDestination;
-    _pendingDestination = null;
-    if (destination == null) return;
-    if (destination == const SectionDestination(AppSection.catalog)) {
-      navigator.popUntil((route) => route.isFirst);
-    } else {
-      navigator.pushNamedAndRemoveUntil(
-        destination.routeName,
-        (route) => route.isFirst,
-      );
-    }
-  }
-
-  Route<void> _createRoute(AppDestination destination) =>
-      MaterialPageRoute<void>(
-        settings: RouteSettings(name: destination.routeName),
-        builder: (context) => switch (destination) {
-          ProductDestination(:final productId) => BlocProvider(
-            create: (context) => ProductDetailsCubit(
-              analytics: widget.analytics,
-              loadDetails: MockProductDetailsSource(
-                productRepository: context.read<ProductRepository>(),
-              ).getDetails,
-            )..load(productId),
-            child: ProductDetailsScreen(productId: productId),
-          ),
-          SectionDestination(section: AppSection.catalog) => BlocProvider(
-            create: (context) => CatalogCubit(
-              repository: context.read<ProductRepository>(),
-              analytics: widget.analytics,
-            )..loadInitial(),
-            child: const CatalogScreen(),
-          ),
-          SectionDestination(section: AppSection.cart) => const CartScreen(),
-          SectionDestination(section: AppSection.favorites) =>
-            const FavoritesScreen(),
-          SectionDestination(section: AppSection.notifications) =>
-            NotificationsScreen(
-              notifications: demoNotifications,
-              analytics: widget.analytics,
-            ),
-          SectionDestination() => const AccountScreen(),
-          InvalidDestination() => const InvalidLinkScreen(),
-        },
-      );
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return RepositoryProvider<ProductRepository>(
-      create: (_) => widget.productRepository ?? MockProductRepository(),
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<CartCubit>(
-            lazy: false,
-            create: (context) => CartCubit(
-              analytics: widget.analytics,
-              cartRepository:
-                  widget.cartRepository ??
-                  SharedPreferencesCartRepository(
-                    productRepository: context.read<ProductRepository>(),
-                  ),
-              productRepository: context.read<ProductRepository>(),
-            )..restore(),
-          ),
-          BlocProvider<AuthCubit>(
-            lazy: false,
-            create: (_) => AuthCubit(
-              analytics: widget.analytics,
-              repository:
-                  widget.authRepository ?? SharedPreferencesAuthRepository(),
-            )..restore(),
-          ),
-          BlocProvider<FavoritesCubit>(
-            lazy: false,
-            create: (context) => FavoritesCubit(
-              analytics: widget.analytics,
-              favoritesRepository:
-                  widget.favoritesRepository ??
-                  SharedPreferencesFavoritesRepository(
-                    productRepository: context.read<ProductRepository>(),
-                  ),
-              productRepository: context.read<ProductRepository>(),
-            )..restore(),
-          ),
-        ],
-        child: MaterialApp(
-          navigatorKey: _navigatorKey,
-          builder: (context, child) => AuthAppShell(
-            onAccountPressed: _openAccount,
-            cartAction: CartBadgeButton(onPressed: _openCart),
-            onNotificationsPressed: () =>
-                _navigatorKey.currentState?.pushNamed('/notifications'),
+  Widget build(
+    BuildContext context,
+  ) => RepositoryProvider<ProductRepository>.value(
+    value: _products,
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _auth),
+        BlocProvider.value(value: _cart),
+        BlocProvider.value(value: _favorites),
+        BlocProvider.value(value: _catalog),
+      ],
+      child: MaterialApp(
+        navigatorKey: _navigatorKey,
+        navigatorObservers: [_routes],
+        title: 'ShopFlow',
+        builder: (context, child) => AppNavigation(
+          open: _open,
+          authenticate: _authenticate,
+          favorite: _favorite,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
             child: child ?? const SizedBox.shrink(),
           ),
-          title: 'ShopFlow',
-          theme: ThemeData(
-            // This is the theme of your application.
-            //
-            // TRY THIS: Try running your application with "flutter run". You'll see
-            // the application has a purple toolbar. Then, without quitting the app,
-            // try changing the seedColor in the colorScheme below to Colors.green
-            // and then invoke "hot reload" (save your changes or press the "hot
-            // reload" button in a Flutter-supported IDE, or press "r" if you used
-            // the command line to start the app).
-            //
-            // Notice that the counter didn't reset back to zero; the application
-            // state is not lost during the reload. To reset the state, use hot
-            // restart instead.
-            //
-            // This works for code too, not just values: Most code changes can be
-            // tested with just a hot reload.
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        ),
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4)),
+          scaffoldBackgroundColor: const Color(0xFFFAF9FC),
+          appBarTheme: const AppBarTheme(
+            centerTitle: false,
+            backgroundColor: Color(0xFFFAF9FC),
+            scrolledUnderElevation: 0,
           ),
-          onGenerateInitialRoutes: (initialRoute) {
-            final destination = parseAppLink(initialRoute);
-            return [
-              _createRoute(const SectionDestination(AppSection.catalog)),
-              if (destination != const SectionDestination(AppSection.catalog))
-                _createRoute(destination),
-            ];
-          },
-          onGenerateRoute: (settings) =>
-              _createRoute(parseAppLink(settings.name ?? '')),
-        ),
-      ),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+          cardTheme: CardThemeData(
+            elevation: 0,
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: Color(0xFFE8E4ED)),
             ),
-          ],
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
         ),
+        onGenerateInitialRoutes: (initial) {
+          final destination = parseAppLink(initial);
+          if (destination != const SectionDestination(AppSection.catalog)) {
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => unawaited(_open(destination)),
+            );
+          }
+          return [
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: '/'),
+              builder: (_) => ValueListenableBuilder<int>(
+                valueListenable: _selectedTab,
+                builder: (_, index, _) => AuthAppShell(
+                  selectedIndex: index,
+                  onDestinationSelected: _selectTab,
+                  children: const [
+                    CatalogScreen(),
+                    FavoritesScreen(),
+                    CartScreen(),
+                    AccountScreen(),
+                  ],
+                ),
+              ),
+            ),
+          ];
+        },
+        onGenerateRoute: (settings) =>
+            _route(parseAppLink(settings.name ?? '')),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
-    );
-  }
+    ),
+  );
+}
+
+class _RouteHistory extends NavigatorObserver {
+  final _routes = <Route<dynamic>>[];
+  String? get currentName => _routes.lastOrNull?.settings.name;
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _routes.add(route);
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _routes.remove(route);
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _routes.remove(route);
 }

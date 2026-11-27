@@ -6,22 +6,22 @@ import '../cubit/cart_state.dart';
 
 class CartBadgeButton extends StatelessWidget {
   const CartBadgeButton({super.key, required this.onPressed});
-
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<CartCubit, CartState>(
-    builder: (context, state) => Semantics(
-      label: 'سبد خرید، ${state.totalItemCount} کالا',
-      child: OutlinedButton.icon(
+  Widget build(BuildContext context) => BlocSelector<CartCubit, CartState, int>(
+    selector: (state) => state.totalItemCount,
+    builder: (context, count) => Semantics(
+      label: 'سبد خرید، $count کالا',
+      child: IconButton(
         key: const ValueKey('cart-access'),
+        tooltip: 'سبد خرید',
         onPressed: onPressed,
         icon: Badge.count(
-          count: state.totalItemCount,
-          isLabelVisible: state.totalItemCount > 0,
-          child: const Icon(Icons.shopping_cart_outlined),
+          count: count,
+          isLabelVisible: count > 0,
+          child: const Icon(Icons.shopping_bag_outlined),
         ),
-        label: const Text('سبد خرید'),
       ),
     ),
   );

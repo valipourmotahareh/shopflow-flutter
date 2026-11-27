@@ -47,12 +47,17 @@ final class MockProductRepository implements ProductRepository {
 
     final start = (query.page - 1) * ProductQuery.pageSize;
     if (start >= filtered.length) {
-      return ProductPage(items: const [], hasMore: false);
+      return ProductPage(
+        items: const [],
+        hasMore: false,
+        totalCount: filtered.length,
+      );
     }
 
     return ProductPage(
       items: filtered.skip(start).take(ProductQuery.pageSize).toList(),
       hasMore: start + ProductQuery.pageSize < filtered.length,
+      totalCount: filtered.length,
     );
   }
 }

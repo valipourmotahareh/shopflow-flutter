@@ -152,6 +152,7 @@ void main() {
     () async {
       final storage = MemoryFavorites()..gate = Completer<void>();
       final cubit = FavoritesCubit(
+        initialUserId: 'test-user',
         favoritesRepository: storage,
         productRepository: products,
         analytics: analytics,

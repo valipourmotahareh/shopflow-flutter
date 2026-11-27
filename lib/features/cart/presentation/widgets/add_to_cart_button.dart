@@ -6,9 +6,14 @@ import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 
 class AddToCartButton extends StatefulWidget {
-  const AddToCartButton({super.key, required this.product});
+  const AddToCartButton({
+    super.key,
+    required this.product,
+    this.compact = false,
+  });
 
   final Product product;
+  final bool compact;
 
   @override
   State<AddToCartButton> createState() => _AddToCartButtonState();
@@ -17,10 +22,19 @@ class AddToCartButton extends StatefulWidget {
 class _AddToCartButtonState extends State<AddToCartButton> {
   bool _pending = false;
 
+  int _quantity(CartState state) =>
+      state.items
+          .where((item) => item.product.id == widget.product.id)
+          .firstOrNull
+          ?.quantity ??
+      0;
+
   Future<void> _submit({required bool restoring}) async {
     final cubit = context.read<CartCubit>();
     if (_pending ||
-        cubit.state.operationStatus is CartOperationLoading ||
+        (cubit.state.operationStatus is CartOperationLoading &&
+            (cubit.state.operationStatus as CartOperationLoading).productId ==
+                widget.product.id) ||
         cubit.state.status is CartLoading) {
       return;
     }
@@ -40,6 +54,19 @@ class _AddToCartButtonState extends State<AddToCartButton> {
 
   @override
   Widget build(BuildContext context) => BlocConsumer<CartCubit, CartState>(
+    buildWhen: (previous, current) {
+      Object selected(CartState state) => (
+        _quantity(state),
+        state.status,
+        state.operationStatus is CartOperationLoading &&
+            (state.operationStatus as CartOperationLoading).productId ==
+                widget.product.id,
+        state.operationStatus is CartOperationFailure &&
+            (state.operationStatus as CartOperationFailure).productId ==
+                widget.product.id,
+      );
+      return selected(previous) != selected(current);
+    },
     listenWhen: (previous, current) =>
         previous.operationStatus != current.operationStatus,
     listener: (context, state) {
@@ -54,18 +81,28 @@ class _AddToCartButtonState extends State<AddToCartButton> {
       }
     },
     builder: (context, state) {
-      final quantity = state.cart.quantities[widget.product.id] ?? 0;
+      final quantity = _quantity(state);
       final restoring =
           state.status is CartFailure ||
-          state.operationStatus is CartOperationFailure;
+          state.operationStatus is CartOperationFailure &&
+              (state.operationStatus as CartOperationFailure).productId ==
+                  widget.product.id;
       final busy =
           _pending ||
           state.status is CartInitial ||
           state.status is CartLoading ||
-          state.operationStatus is CartOperationLoading;
+          state.operationStatus is CartOperationLoading &&
+              (state.operationStatus as CartOperationLoading).productId ==
+                  widget.product.id;
       final atLimit = quantity >= widget.product.stock;
       return FilledButton.tonalIcon(
         key: ValueKey('cart-add-${widget.product.id}'),
+        style: widget.compact
+            ? FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 48),
+              )
+            : null,
         onPressed:
             !busy && (restoring || (widget.product.isAvailable && !atLimit))
             ? () => _submit(restoring: restoring)
@@ -83,11 +120,13 @@ class _AddToCartButtonState extends State<AddToCartButton> {
           restoring
               ? 'بازیابی سبد'
               : !widget.product.isAvailable
-              ? 'افزودن ممکن نیست'
+              ? (widget.compact ? 'ناموجود' : 'افزودن ممکن نیست')
               : atLimit
               ? 'سقف موجودی'
               : quantity > 0
               ? 'افزودن ($quantity)'
+              : widget.compact
+              ? 'افزودن'
               : 'افزودن به سبد',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

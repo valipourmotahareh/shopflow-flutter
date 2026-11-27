@@ -73,7 +73,10 @@ class ProductCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         SizedBox(
                           width: double.infinity,
-                          child: AddToCartButton(product: product),
+                          child: AddToCartButton(
+                            product: product,
+                            compact: true,
+                          ),
                         ),
                       ],
                     ),
