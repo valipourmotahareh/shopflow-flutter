@@ -3,10 +3,10 @@ import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import '../widgets/cart_item_card.dart';
+import '../widgets/cart_summary.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -82,38 +82,11 @@ class _CartScreenState extends State<CartScreen> {
                       child: CustomScrollView(
                         slivers: [
                           if (message != null)
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      message,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      context.l10n.cartRestoreHint,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    TextButton.icon(
-                                      key: const ValueKey('cart-restore'),
-                                      onPressed: busy
-                                          ? null
-                                          : () => _run(
-                                              (cubit) => cubit.restore(),
-                                            ),
-                                      icon: const Icon(Icons.refresh),
-                                      label: Text(context.l10n.cartRestore),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                            _CartFailureNotice(
+                              message: message,
+                              onRetry: busy
+                                  ? null
+                                  : () => _run((cubit) => cubit.restore()),
                             ),
                           if (state.items.isEmpty)
                             SliverFillRemaining(
@@ -173,35 +146,47 @@ class _CartScreenState extends State<CartScreen> {
                         ],
                       ),
                     ),
-                    if (state.items.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(
-                              context.l10n.cartTotalCount(state.totalItemCount),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              context.l10n.cartTotalAmount(
-                                formatToman(
-                                  state.totalAmount,
-                                  l10n: context.l10n,
-                                ),
-                              ),
-                              key: const ValueKey('cart-total'),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
-                      ),
+                    if (state.items.isNotEmpty) CartSummary(state: state),
                   ],
                 ),
               ),
             );
           },
         ),
+      ),
+    ),
+  );
+}
+
+class _CartFailureNotice extends StatelessWidget {
+  const _CartFailureNotice({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.cartRestoreHint,
+            textAlign: TextAlign.center,
+          ),
+          TextButton.icon(
+            key: const ValueKey('cart-restore'),
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: Text(context.l10n.cartRestore),
+          ),
+        ],
       ),
     ),
   );

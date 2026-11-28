@@ -19,7 +19,6 @@ class CatalogControls extends StatelessWidget {
     super.key,
     required this.searchController,
     required this.query,
-    required this.loadedCount,
     required this.onSearchChanged,
     required this.onClearSearch,
     required this.onOpenFilters,
@@ -29,7 +28,6 @@ class CatalogControls extends StatelessWidget {
 
   final TextEditingController searchController;
   final ProductQuery query;
-  final int loadedCount;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearSearch;
   final VoidCallback onOpenFilters;

@@ -64,22 +64,22 @@ class FavoriteButton extends StatelessWidget {
         final restoring =
             state.status is FavoritesInitial ||
             state.status is FavoritesLoading;
-        final restoreFailure = state.status;
-        final operationFailure = state.operationStatus;
+        final status = state.status;
+        final operation = state.operationStatus;
         return IconButton(
           key: ValueKey('favorite-$productId'),
           isSelected: selected,
           icon: Icon(
-            restoreFailure is FavoritesFailure
+            status is FavoritesFailure
                 ? Icons.refresh
                 : Icons.favorite_border,
           ),
           selectedIcon: Icon(
-            restoreFailure is FavoritesFailure ? Icons.refresh : Icons.favorite,
+            status is FavoritesFailure ? Icons.refresh : Icons.favorite,
           ),
           color: selected ? Theme.of(context).colorScheme.primary : null,
-          tooltip: restoreFailure is FavoritesFailure
-              ? localizeMessage(context.l10n, restoreFailure.code)
+          tooltip: status is FavoritesFailure
+              ? localizeMessage(context.l10n, status.code)
               : restoring
               ? context.l10n.favoritesRestoring
               : selected
@@ -87,18 +87,18 @@ class FavoriteButton extends StatelessWidget {
               : context.l10n.favoritesAdd,
           onPressed:
               restoring ||
-                  (operationFailure is FavoritesOperationLoading &&
-                      operationFailure.productId == productId)
+                  (operation is FavoritesOperationLoading &&
+                      operation.productId == productId)
               ? null
               : () {
                   final navigation = AppNavigation.maybeOf(context);
                   if (navigation != null) {
                     navigation.favorite(productId);
-                  } else if (restoreFailure is FavoritesFailure) {
+                  } else if (status is FavoritesFailure) {
                     cubit.restore();
-                  } else if (operationFailure is FavoritesOperationFailure &&
-                      operationFailure.productId == productId) {
-                    cubit.retryOperation(operationFailure.operation, productId);
+                  } else if (operation is FavoritesOperationFailure &&
+                      operation.productId == productId) {
+                    cubit.retryOperation(operation.operation, productId);
                   } else {
                     cubit.toggle(productId);
                   }

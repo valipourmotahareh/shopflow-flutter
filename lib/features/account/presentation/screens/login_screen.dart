@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
+import '../widgets/demo_account_panel.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.returnOnSuccess = false});
@@ -29,6 +30,11 @@ class _LoginScreenState extends State<LoginScreen> {
       FocusScope.of(context).unfocus();
       cubit.login(email: _email.text, password: _password.text);
     }
+  }
+
+  void _fillDemoCredentials() {
+    _email.text = demoEmail;
+    _password.text = demoPassword;
   }
 
   @override
@@ -75,29 +81,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                context.l10n.accountDemoAccountTitle,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(context.l10n.accountDemoAccountDescription),
-                              const SizedBox(height: 8),
-                              SelectableText(
-                                context.l10n.accountDemoCredentials(
-                                  demoEmail,
-                                  demoPassword,
-                                ),
-                                textDirection: TextDirection.ltr,
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _email.text = demoEmail;
-                                        _password.text = demoPassword;
-                                      },
-                                icon: const Icon(Icons.science_outlined),
-                                label: Text(context.l10n.accountUseDemoAccount),
+                              DemoAccountPanel(
+                                onUseDemo: busy ? null : _fillDemoCredentials,
                               ),
                               const SizedBox(height: 24),
                               TextFormField(

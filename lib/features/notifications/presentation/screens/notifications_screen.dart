@@ -8,6 +8,7 @@ import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
+import '../widgets/notification_card.dart';
 import '../widgets/notification_demo_controls.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -132,61 +133,9 @@ class NotificationsScreen extends StatelessWidget {
                           separatorBuilder: (_, _) => const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final notification = state.items[index];
-                            final colors = Theme.of(context).colorScheme;
-                            return Card(
-                              key: ValueKey(notification.id),
-                              margin: EdgeInsets.zero,
-                              color: notification.isRead
-                                  ? colors.surface
-                                  : colors.surfaceContainerLow,
-                              child: ListTile(
-                                contentPadding: const EdgeInsets.all(16),
-                                leading: Icon(switch (notification.type) {
-                                  DemoNotificationType.product =>
-                                    Icons.inventory_2_outlined,
-                                  DemoNotificationType.general =>
-                                    Icons.campaign_outlined,
-                                  DemoNotificationType.account =>
-                                    Icons.person_outline,
-                                }),
-                                trailing: notification.isRead
-                                    ? Icon(
-                                        Icons.done,
-                                        semanticLabel:
-                                            context.l10n.notificationRead,
-                                      )
-                                    : Icon(
-                                        Icons.circle,
-                                        size: 12,
-                                        color: colors.primary,
-                                        semanticLabel:
-                                            context.l10n.notificationUnread,
-                                      ),
-                                title: Text(
-                                  notification.title,
-                                  style: Theme.of(context).textTheme.titleSmall
-                                      ?.copyWith(
-                                        fontWeight: notification.isRead
-                                            ? FontWeight.w500
-                                            : FontWeight.w700,
-                                      ),
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 6),
-                                    Text(notification.message),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      _formatTimestamp(notification.timestamp),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall,
-                                    ),
-                                  ],
-                                ),
-                                onTap: () => _open(context, notification),
-                              ),
+                            return NotificationCard(
+                              notification: notification,
+                              onTap: () => _open(context, notification),
                             );
                           },
                         ),
@@ -198,10 +147,4 @@ class NotificationsScreen extends StatelessWidget {
       ),
     ),
   );
-}
-
-String _formatTimestamp(DateTime timestamp) {
-  final date = timestamp.toLocal();
-  String twoDigits(int value) => value.toString().padLeft(2, '0');
-  return '${date.year}/${twoDigits(date.month)}/${twoDigits(date.day)} — ${twoDigits(date.hour)}:${twoDigits(date.minute)}';
 }
