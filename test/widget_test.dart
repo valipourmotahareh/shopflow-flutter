@@ -21,7 +21,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      DefaultAssetBundle(bundle: _MissingAssetBundle(), child: const MyApp()),
+      DefaultAssetBundle(bundle: _MissingAssetBundle(), child: const ShopFlowApp()),
     );
     await tester.pumpAndSettle();
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../cart/presentation/cubit/cart_cubit.dart';
-import '../../../cart/presentation/cubit/cart_state.dart';
-import '../cubit/auth_cubit.dart';
-import '../cubit/auth_state.dart';
+import '../features/cart/presentation/cubit/cart_cubit.dart';
+import '../features/cart/presentation/cubit/cart_state.dart';
+import '../features/account/presentation/cubit/auth_cubit.dart';
+import '../features/account/presentation/cubit/auth_state.dart';
 
-class AuthAppShell extends StatelessWidget {
-  const AuthAppShell({
+class AppShell extends StatelessWidget {
+  const AppShell({
     super.key,
     required this.children,
     required this.selectedIndex,

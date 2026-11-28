@@ -84,7 +84,7 @@ void main() {
 
   Widget app() => DefaultAssetBundle(
     bundle: MissingImages(),
-    child: MyApp(
+    child: ShopFlowApp(
       productRepository: products,
       cartRepository: storage,
       authRepository: SharedPreferencesAuthRepository(preferences: preferences),
@@ -405,7 +405,7 @@ void main() {
       await tester.pumpWidget(
         DefaultAssetBundle(
           bundle: MissingImages(),
-          child: MyApp(
+          child: ShopFlowApp(
             productRepository: products,
             cartRepository: repository,
             authRepository: SharedPreferencesAuthRepository(

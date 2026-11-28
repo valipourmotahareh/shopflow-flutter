@@ -4,7 +4,7 @@ import 'app/shop_flow_app.dart';
 import 'core/telemetry/error_reporting.dart';
 import 'core/telemetry/firebase_telemetry.dart';
 
-export 'app/shop_flow_app.dart' show MyApp;
+export 'app/shop_flow_app.dart' show ShopFlowApp;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,5 +12,5 @@ Future<void> main() async {
   if (telemetry.crashReportingAvailable) {
     installErrorReporting(telemetry.errorReporter);
   }
-  runApp(MyApp(analytics: telemetry.analytics));
+  runApp(ShopFlowApp(analytics: telemetry.analytics));
 }

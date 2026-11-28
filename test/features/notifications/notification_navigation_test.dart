@@ -41,7 +41,7 @@ Widget app(
   FakeSystemNotifications? gateway,
 }) => DefaultAssetBundle(
   bundle: NoImages(),
-  child: MyApp(
+  child: ShopFlowApp(
     notificationRepository: SharedPreferencesNotificationRepository(
       preferences: preferences,
     ),
@@ -239,6 +239,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(CatalogScreen), findsOneWidget);
       expect(find.byType(Navigator), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a pending cold tap cannot navigate after app disposal',
+    (tester) async {
+      preferences.control.readGate = Completer<void>();
+      final gateway = FakeSystemNotifications()
+        ..launchTap = const NotificationTap(id: 'demo-product-001');
+      await tester.pumpWidget(app(preferences, products, gateway: gateway));
+      await tester.pump();
+      expect(find.text('در حال بازیابی نشست آزمایشی…'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      preferences.control.readGate?.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProductDetailsScreen), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 

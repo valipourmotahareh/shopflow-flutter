@@ -469,7 +469,7 @@ void main() {
   testWidgets(
     'Catalog card opens its details using the same repository and preserves Catalog on back',
     (tester) async {
-      await tester.pumpWidget(withoutAssets(const MyApp()));
+      await tester.pumpWidget(withoutAssets(const ShopFlowApp()));
       await tester.pumpAndSettle();
       final catalogContext = tester.element(find.byType(CatalogScreen));
       final repository = catalogContext.read<ProductRepository>();

@@ -91,7 +91,7 @@ void main() {
       ),
     );
   });
-  Widget app() => MyApp(
+  Widget app() => ShopFlowApp(
     notificationRepository: SharedPreferencesNotificationRepository(
       preferences: preferences,
     ),
