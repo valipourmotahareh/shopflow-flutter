@@ -175,6 +175,10 @@ void main() {
     await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
     await tester.pumpAndSettle();
     expect(find.byType(FullscreenProductGallery), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.byType(FullscreenProductGallery))),
+      TextDirection.rtl,
+    );
     expect(find.text('2 / 300'), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(280, 0));
     await tester.pumpAndSettle();

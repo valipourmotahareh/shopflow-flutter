@@ -34,11 +34,15 @@ class _ProductGalleryState extends State<ProductGallery> {
   }
 
   Future<void> _openFullscreen() async {
+    final textDirection = Directionality.of(context);
     final index = await Navigator.of(context).push<int>(
       MaterialPageRoute<int>(
-        builder: (_) => FullscreenProductGallery(
-          images: widget.images,
-          initialIndex: _selectedIndex,
+        builder: (_) => Directionality(
+          textDirection: textDirection,
+          child: FullscreenProductGallery(
+            images: widget.images,
+            initialIndex: _selectedIndex,
+          ),
         ),
       ),
     );
