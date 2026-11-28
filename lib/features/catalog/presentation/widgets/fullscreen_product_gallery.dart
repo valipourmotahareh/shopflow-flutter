@@ -104,7 +104,9 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
               });
             },
             itemBuilder: (context, index) => _ZoomableGalleryImage(
-              key: ValueKey('zoom-page-${widget.images[index].id}:${widget.images[index].assetPath}'),
+              key: ValueKey(
+                'zoom-page-${widget.images[index].id}:${widget.images[index].assetPath}',
+              ),
               reference: widget.images[index],
               active: index == _selectedIndex,
               resetGeneration: _resetGeneration,
@@ -304,11 +306,11 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
                   excludeFromSemantics: true,
                   frameBuilder: (context, child, frame, synchronouslyLoaded) =>
                       frame == null
-                          ? ColoredBox(
-                              color: colorScheme.surfaceContainerLow,
-                              child: child,
-                            )
-                          : child,
+                      ? ColoredBox(
+                          color: colorScheme.surfaceContainerLow,
+                          child: child,
+                        )
+                      : child,
                   errorBuilder: (context, error, stackTrace) => placeholder,
                 ),
               ),

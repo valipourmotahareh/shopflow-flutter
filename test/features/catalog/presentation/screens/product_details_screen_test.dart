@@ -139,7 +139,10 @@ void main() {
 
       expect(find.text('1 / 300'), findsOneWidget);
       expect(find.byType(InteractiveViewer), findsNothing);
-      expect(tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling, isTrue);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling,
+        isTrue,
+      );
       expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
       expect(find.byKey(const ValueKey('image-300')), findsNothing);
       expect(find.byIcon(Icons.image_outlined), findsWidgets);
@@ -188,7 +191,9 @@ void main() {
   testWidgets('rapid paging displays only the selected image', (tester) async {
     await tester.pumpWidget(galleryApp(details(imageCount: 300)));
     await tester.pumpAndSettle();
-    final controller = tester.widget<PageView>(find.byType(PageView)).controller!;
+    final controller = tester
+        .widget<PageView>(find.byType(PageView))
+        .controller!;
     for (final index in [150, 299, 0, 1]) {
       controller.jumpToPage(index);
       await tester.pumpAndSettle();
