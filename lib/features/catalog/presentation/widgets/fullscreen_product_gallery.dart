@@ -184,11 +184,13 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
     }
     const scale = 2.5;
     _transformationController.value = Matrix4.identity()
-      ..translate(
+      ..translateByDouble(
         -_doubleTapPosition.dx * (scale - 1),
         -_doubleTapPosition.dy * (scale - 1),
+        0,
+        1,
       )
-      ..scale(scale);
+      ..scaleByDouble(scale, scale, 1, 1);
     setState(() => _highResolution = true);
   }
 
