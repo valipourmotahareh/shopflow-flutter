@@ -74,8 +74,9 @@ class ProductDetailsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              ProductDetailsSuccess(:final details) =>
-                ProductDetailsContent(details: details),
+              ProductDetailsSuccess(:final details) => ProductDetailsContent(
+                details: details,
+              ),
             },
           ),
         ),

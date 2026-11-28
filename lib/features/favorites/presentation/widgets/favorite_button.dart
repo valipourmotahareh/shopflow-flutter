@@ -70,9 +70,7 @@ class FavoriteButton extends StatelessWidget {
           key: ValueKey('favorite-$productId'),
           isSelected: selected,
           icon: Icon(
-            status is FavoritesFailure
-                ? Icons.refresh
-                : Icons.favorite_border,
+            status is FavoritesFailure ? Icons.refresh : Icons.favorite_border,
           ),
           selectedIcon: Icon(
             status is FavoritesFailure ? Icons.refresh : Icons.favorite,

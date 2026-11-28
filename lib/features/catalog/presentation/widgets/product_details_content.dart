@@ -45,9 +45,7 @@ class ProductDetailsContent extends StatelessWidget {
                     ),
                     Text(
                       details.product.isAvailable
-                          ? context.l10n.catalogStock(
-                              details.product.stock,
-                            )
+                          ? context.l10n.catalogStock(details.product.stock)
                           : context.l10n.appUnavailable,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: details.product.isAvailable
@@ -59,10 +57,7 @@ class ProductDetailsContent extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  formatToman(
-                    details.product.price,
-                    l10n: context.l10n,
-                  ),
+                  formatToman(details.product.price, l10n: context.l10n),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w700,
@@ -74,18 +69,14 @@ class ProductDetailsContent extends StatelessWidget {
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  details.description,
-                  style: theme.textTheme.bodyLarge,
-                ),
+                Text(details.description, style: theme.textTheme.bodyLarge),
                 const SizedBox(height: 28),
                 Text(
                   context.l10n.catalogSpecifications,
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
-                for (final specification
-                    in details.specifications.entries)
+                for (final specification in details.specifications.entries)
                   _SpecificationRow(
                     label: specification.key,
                     value: specification.value,

@@ -176,10 +176,7 @@ class _CartFailureNotice extends StatelessWidget {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
           const SizedBox(height: 8),
-          Text(
-            context.l10n.cartRestoreHint,
-            textAlign: TextAlign.center,
-          ),
+          Text(context.l10n.cartRestoreHint, textAlign: TextAlign.center),
           TextButton.icon(
             key: const ValueKey('cart-restore'),
             onPressed: onRetry,

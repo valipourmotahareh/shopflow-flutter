@@ -19,40 +19,27 @@ class NotificationCard extends StatelessWidget {
     return Card(
       key: ValueKey(notification.id),
       margin: EdgeInsets.zero,
-      color: notification.isRead
-          ? colors.surface
-          : colors.surfaceContainerLow,
+      color: notification.isRead ? colors.surface : colors.surfaceContainerLow,
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
         leading: Icon(switch (notification.type) {
-          DemoNotificationType.product =>
-            Icons.inventory_2_outlined,
-          DemoNotificationType.general =>
-            Icons.campaign_outlined,
-          DemoNotificationType.account =>
-            Icons.person_outline,
+          DemoNotificationType.product => Icons.inventory_2_outlined,
+          DemoNotificationType.general => Icons.campaign_outlined,
+          DemoNotificationType.account => Icons.person_outline,
         }),
         trailing: notification.isRead
-            ? Icon(
-                Icons.done,
-                semanticLabel:
-                    context.l10n.notificationRead,
-              )
+            ? Icon(Icons.done, semanticLabel: context.l10n.notificationRead)
             : Icon(
                 Icons.circle,
                 size: 12,
                 color: colors.primary,
-                semanticLabel:
-                    context.l10n.notificationUnread,
+                semanticLabel: context.l10n.notificationUnread,
               ),
         title: Text(
           notification.title,
-          style: Theme.of(context).textTheme.titleSmall
-              ?.copyWith(
-                fontWeight: notification.isRead
-                    ? FontWeight.w500
-                    : FontWeight.w700,
-              ),
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: notification.isRead ? FontWeight.w500 : FontWeight.w700,
+          ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,9 +49,7 @@ class NotificationCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               _formatTimestamp(notification.timestamp),
-              style: Theme.of(
-                context,
-              ).textTheme.labelSmall,
+              style: Theme.of(context).textTheme.labelSmall,
             ),
           ],
         ),

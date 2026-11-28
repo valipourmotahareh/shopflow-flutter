@@ -76,15 +76,16 @@ class CatalogPaginationFooter extends StatelessWidget {
               ),
             ],
           ),
-          PaginationIdle() => hasMore
-              ? OutlinedButton(
-                  onPressed: context.read<CatalogCubit>().loadMore,
-                  child: Text(context.l10n.catalogLoadMore),
-                )
-              : Text(
-                  context.l10n.catalogAllLoaded,
-                  textAlign: TextAlign.center,
-                ),
+          PaginationIdle() =>
+            hasMore
+                ? OutlinedButton(
+                    onPressed: context.read<CatalogCubit>().loadMore,
+                    child: Text(context.l10n.catalogLoadMore),
+                  )
+                : Text(
+                    context.l10n.catalogAllLoaded,
+                    textAlign: TextAlign.center,
+                  ),
         },
       ),
     ),

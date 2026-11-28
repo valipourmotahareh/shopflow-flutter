@@ -23,6 +23,9 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
+  static const _paginationThreshold = 400.0;
+  static const _searchDelay = Duration(milliseconds: 350);
+
   final _scrollController = ScrollController();
   late final TextEditingController _searchController;
   Timer? _searchDebounce;
@@ -38,7 +41,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _searchChanged(String _) {
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+    _searchDebounce = Timer(_searchDelay, () {
       if (mounted) _updateQuery(context.read<CatalogCubit>().state.query);
     });
   }
@@ -83,7 +86,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _loadNearEnd() {
     if (!_scrollController.hasClients ||
-        _scrollController.position.extentAfter > 400) {
+        _scrollController.position.extentAfter > _paginationThreshold) {
       return;
     }
     final cubit = context.read<CatalogCubit>();

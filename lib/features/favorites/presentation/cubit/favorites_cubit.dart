@@ -77,8 +77,10 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     });
   }
 
-  Future<void> add(String productId) => _change(productId, true);
-  Future<void> remove(String productId) => _change(productId, false);
+  Future<void> add(String productId) =>
+      _change(productId, FavoritesOperation.add);
+  Future<void> remove(String productId) =>
+      _change(productId, FavoritesOperation.remove);
   Future<void> toggle(String productId) => _change(productId, null);
 
   Future<void> retryOperation(FavoritesOperation operation, String productId) =>
@@ -126,7 +128,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     }
   }
 
-  Future<void> _change(String productId, bool? shouldAdd) {
+  Future<void> _change(String productId, FavoritesOperation? requested) {
     final version = _sessionVersion;
     return _enqueue(() async {
       if (version != _sessionVersion) return;
@@ -134,9 +136,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
         emit(
           state.copyWith(
             operationStatus: FavoritesOperationFailure(
-              shouldAdd == false
-                  ? FavoritesOperation.remove
-                  : FavoritesOperation.add,
+              requested ?? FavoritesOperation.add,
               productId,
               AppMessageCode.favoritesSignInRequired,
             ),
@@ -148,10 +148,12 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       if (version != _sessionVersion) return;
       final repository = _activeRepository;
       if (repository == null) return;
-      final adding = shouldAdd ?? !state.isFavorite(productId);
-      final operation = adding
-          ? FavoritesOperation.add
-          : FavoritesOperation.remove;
+      final operation =
+          requested ??
+          (state.isFavorite(productId)
+              ? FavoritesOperation.remove
+              : FavoritesOperation.add);
+      final adding = operation == FavoritesOperation.add;
       emit(
         state.copyWith(
           operationStatus: FavoritesOperationLoading(operation, productId),
