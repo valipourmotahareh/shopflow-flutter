@@ -290,64 +290,63 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => RepositoryProvider<ProductRepository>.value(
-    value: _products,
-    child: MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: _auth),
-        BlocProvider.value(value: _cart),
-        BlocProvider.value(value: _favorites),
-        BlocProvider.value(value: _catalog),
-        BlocProvider.value(value: _notifications),
-      ],
-      child: MaterialApp(
-        navigatorKey: _navigatorKey,
-        navigatorObservers: [_routes],
-        title: 'ShopFlow',
-        builder: (context, child) => AppNavigation(
-          open: _open,
-          authenticate: _authenticate,
-          favorite: _favorite,
-          openNotification: _openNotification,
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: child ?? const SizedBox.shrink(),
-          ),
-        ),
-        theme: buildShopFlowTheme(),
-        onGenerateInitialRoutes: (initial) {
-          final destination = parseAppLink(initial);
-          if (destination != const SectionDestination(AppSection.catalog)) {
-            WidgetsBinding.instance.addPostFrameCallback(
-              (_) => unawaited(_open(destination)),
-            );
-          }
-          return [
-            MaterialPageRoute<void>(
-              settings: const RouteSettings(name: '/'),
-              builder: (_) => ValueListenableBuilder<int>(
-                valueListenable: _selectedTab,
-                builder: (_, index, _) => AuthAppShell(
-                  selectedIndex: index,
-                  onDestinationSelected: _selectTab,
-                  children: const [
-                    CatalogScreen(),
-                    FavoritesScreen(),
-                    CartScreen(),
-                    AccountScreen(),
-                  ],
-                ),
+  Widget build(BuildContext context) =>
+      RepositoryProvider<ProductRepository>.value(
+        value: _products,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: _auth),
+            BlocProvider.value(value: _cart),
+            BlocProvider.value(value: _favorites),
+            BlocProvider.value(value: _catalog),
+            BlocProvider.value(value: _notifications),
+          ],
+          child: MaterialApp(
+            navigatorKey: _navigatorKey,
+            navigatorObservers: [_routes],
+            title: 'ShopFlow',
+            builder: (context, child) => AppNavigation(
+              open: _open,
+              authenticate: _authenticate,
+              favorite: _favorite,
+              openNotification: _openNotification,
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: child ?? const SizedBox.shrink(),
               ),
             ),
-          ];
-        },
-        onGenerateRoute: (settings) =>
-            _route(parseAppLink(settings.name ?? '')),
-      ),
-    ),
-  );
+            theme: buildShopFlowTheme(),
+            onGenerateInitialRoutes: (initial) {
+              final destination = parseAppLink(initial);
+              if (destination != const SectionDestination(AppSection.catalog)) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => unawaited(_open(destination)),
+                );
+              }
+              return [
+                MaterialPageRoute<void>(
+                  settings: const RouteSettings(name: '/'),
+                  builder: (_) => ValueListenableBuilder<int>(
+                    valueListenable: _selectedTab,
+                    builder: (_, index, _) => AuthAppShell(
+                      selectedIndex: index,
+                      onDestinationSelected: _selectTab,
+                      children: const [
+                        CatalogScreen(),
+                        FavoritesScreen(),
+                        CartScreen(),
+                        AccountScreen(),
+                      ],
+                    ),
+                  ),
+                ),
+              ];
+            },
+            onGenerateRoute: (settings) =>
+                _route(parseAppLink(settings.name ?? '')),
+          ),
+        ),
+      );
 }
 
 class _RouteHistory extends NavigatorObserver {
