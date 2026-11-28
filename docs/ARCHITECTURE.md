@@ -1,97 +1,52 @@
-# معماری ShopFlow
+# معماری و تصمیم‌های مهندسی
 
-**وضعیت:** Accepted — مبنای شروع پیاده‌سازی  
-**تاریخ:** ۱۴۰۵/۰۹/۰۵  
-**مرجع:** `PRD.md`، `NFR.md` و صورت‌مسئله اصلی شرکت
+## ساختار و مرزها
 
-## ۱. اصول و محرک‌ها
+```text
+lib/
+  main.dart             # bootstrap + telemetry
+  app/                  # application composition/navigation
+  core/                 # DI, navigation, telemetry, theme
+  features/             # account, cart, catalog, favorites, notifications
+    .../domain/          # entities, contracts, business rules
+    .../data/            # mock sources, repositories, persistence adapters
+    .../presentation/    # Cubits, states, screens, widgets
+```
 
-- بیش از ۱۰٬۰۰۰ محصول؛ فهرست ۲۰تایی، جست‌وجو، فیلتر ترکیبی و مرتب‌سازی روی **کل مجموعه داده**.
-- سه benchmark صریح با ۱۰۰/۲۰۰/۳۰۰ تصویر موجود؛ گالری واقعی محصولات ۲–۹ تصویر دارد. مدیریت حافظه و ساخت Lazy ویجت‌ها حفظ می‌شود؛ انطباق cardinality همهٔ محصولات ادعا نمی‌شود.
-- حفظ سبد خرید، علاقه‌مندی‌ها و نشست آزمایشی پس از اجرای مجدد.
-- ورود به مقصد صحیح با اعلان و Deep Link، شامل Cold Start.
-- تمام داده‌ها و سرویس‌ها آزمایشی و داخل پروژه؛ بدون وابستگی الزامی به API خارجی.
-- قابلیت‌های مرتبط با Firebase باید در کد حضور داشته باشند؛ فعال‌سازی واقعی بدون تنظیمات Firebase نباید ادعا شود.
-- محدودیت ۷۲ ساعت یک **قید تحویل** است، نه دلیل اصلی سبک معماری.
+معماری Feature-first با مرزهای عملی Clean Architecture انتخاب شده است؛ UI و Data به قرارداد Domain وابسته‌اند. تزریق پیاده‌سازی در composition root انجام می‌شود. Use Case یا abstraction مستقل فقط در صورت وجود مسئولیت واقعی لازم است. این رویکرد نسبت به Page-centric تست‌پذیرتر است و نسبت به لایه‌بندی برای هر عملیات، پیچیدگی کمتری دارد.
 
-## ۲. سبک معماری
+## وضعیت و تزریق وابستگی
 
-**Feature-first + تفکیک مسئولیت‌های Presentation / Domain / Data (Pragmatic Clean Architecture).**
+- Cubit برای جریان‌های فرمان/وضعیت، stateهای immutable و Equatable برای مقایسه مقادیر. BlocSelector/buildWhen در نقاط مرتبط برای محدود کردن rebuild.
+- `AppDependencies` از `GetIt.asNewInstance()` استفاده می‌کند؛ instance مستقل برای هر اپ، constructor injection در Featureها، singleton/lazy singleton برای وابستگی مشترک و factory پارامتردار برای ProductDetailsCubit.
+- Composition root مالک Cubitهای app-scoped است و هنگام dispose آن‌ها را می‌بندد؛ Cubit جزئیات route-scoped است. تست DI جداسازی instanceها و close را بررسی می‌کند.
 
-- **Presentation:** صفحه‌ها، ویجت‌ها، `Cubit`/`Bloc` و نمایش خطا/بارگذاری.
-- **Domain:** مدل‌های مستقل، قوانین محاسبه مبلغ و موجودی، قراردادهای Repository.
-- **Data:** پیاده‌سازی Repository، منبع داده آزمایشی، ذخیره‌سازی محلی و Adapterهای سرویس.
+## کاتالوگ و کارایی
 
-جهت وابستگی در کد: `Presentation → Domain ← Data`؛ اتصال پیاده‌سازی‌ها در Composition Root با `get_it` انجام می‌شود. هر app instance یک container مستقل می‌سازد؛ فقط Composition Root از locator resolve می‌کند و Cubitها/Featureها وابستگی را از Constructor می‌گیرند. UseCase فقط برای قانون یا گردش‌کار معنادار و قابل تست ایجاد می‌شود؛ نه برای هر Getter.
+`MockProductRepository` کاتالوگ قطعی ۱۰٬۰۲۰ محصول را یک‌بار تولید می‌کند. lookup شناسه با Map؛ فیلتر و sort روی مجموعه کامل با tie-breaker شناسه، سپس pagination بیست‌تایی. cache فقط آخرین معیار Query را بدون شماره صفحه نگه می‌دارد تا صفحات بعدی همان filter/sort را تکرار نکنند. تغییر معیار cache را جایگزین می‌کند. totalCount مستقل از تعداد loaded است.
 
-Featureها: `catalog`، `cart`، `favorites`، `account`، `notifications`. بخش `core` شامل Router، DI، خدمات Analytics/Crash و اجزای واقعاً مشترک خواهد بود.
+CatalogCubit با query version پاسخ قدیمی را رد می‌کند؛ بارگذاری هم‌زمان صفحه بعد، صفحه تکراری و append به Query قبلی کنترل می‌شوند. خطای pagination داده قبلی را حفظ می‌کند. جست‌وجو debounce و Grid lazy دارد. هزینه اولین filter/sort همچنان روی main isolate است؛ بدون شواهد profiling، isolate یا دیتابیس اضافه نشده است.
 
-## ۳. تصمیم‌های فناوری
+## تصاویر و حافظه
 
-| موضوع | تصمیم | دلیل |
-|---|---|---|
-| State Management | `flutter_bloc`؛ غالباً `Cubit`، و `Bloc` در صورت نیاز به مدیریت Event | مدیریت وضعیت روشن، تست‌پذیری، تناسب با جریان‌ها و تجربه تیم |
-| Navigation | یک `Navigator` موجود + Material NavigationBar، طبق ADR-0003 | تب‌های پایدار، مقصد نوع‌دار و login قابل‌لغو؛ dependency تازه لازم نیست |
-| فهرست و جزئیات محصولات | `MockProductDataSource` پشت قرارداد `ProductRepository` | شبیه‌سازی سرویس فهرست و جزئیات بدون Backend؛ امکان جایگزینی با Remote Data Source |
-| داده کاتالوگ | حداقل ۱۰٬۰۰۱ محصول ساختگی، تولید قطعی و یک‌بار در هر اجرای برنامه | پوشش حجم داده؛ عدم ورود دستی و عدم نیاز به دیتابیس برای داده فقط‌خواندنی آزمایشی |
-| Query | Search/Filter/Sort روی کل داده در Data Source؛ سپس Pagination بیست‌تایی | حفظ صحت نتایج همانند قرارداد Backend |
-| داده‌های قابل تغییر کاربر | `shared_preferences` با API غیرکش‌شده `SharedPreferencesAsync`، برای داده‌های کوچک و آزمایشی | ماندگاری محدود Favorites، Cart و Session بدون دیتابیس دوم |
-| تصاویر | ۷۳۳ WebP محلی SHA-256؛ گالری واقعی و سه benchmark متمایز | بدون شبکه runtime؛ شمار واقعی عکس‌ها و محدودیت‌ها مستند است |
-| Analytics/Crash | قراردادهای قابل تست + پیاده‌سازی Firebase در سورس با راه‌اندازی مشروط و Demo Adapter | امکان بررسی مسیر ثبت رویداد بدون ادعای سرویس عملیاتی یا Credentials واقعی |
-| Local relational DB | **در نسخه آزمون استفاده نمی‌شود** (`SQLite`، `Drift`، `Hive` حذف از Stack) | نیاز صریح به Offline Catalog و Query دیتابیس وجود ندارد؛ Mock Data Source قرارداد داده را پوشش می‌دهد |
+تصاویر محلی WebP با سقف ضلع ۱۶۰۰ پیکسل، SHA-256 و dedup ذخیره شده‌اند؛ metadata کامل گالری از منبع جزئیات می‌آید، نه همه bitmapها. PageView.builder و ResizeImage برای Decode متناسب، allowImplicitScrolling برای آماده‌سازی محدود صفحات مجاور و Cache Key پایه یکسان در دو نمایش استفاده می‌شوند. هیچ Precache صریح یا Cache Manager اختصاصی وجود ندارد. Zoom فقط در نمایشگر مستقل؛ پس از بزرگ‌نمایی معنادار یا Double Tap کیفیت تا سقف ۱۶۰۰ ارتقا می‌یابد و gaplessPlayback فریم همان تصویر را حفظ می‌کند. اندازه Decode پایه بر اساس عرض صفحه/DPR تا ۱۲۰۰ است و ممکن است برای گالری داخلی کمی بیش از نیاز باشد. ImageCache می‌تواند صفحات قبلی را نگه دارد؛ تعداد ویجت‌ها معادل سقف حافظه نیست. نتیجه واقعی در دستگاه هنوز نیازمند profiling است.
 
-**قید ذخیره محلی:** داده آزمایشی کوچک است؛ عملیات تغییر سبد به‌صورت ترتیبی مدیریت و Snapshot پس از تغییر ذخیره می‌شود. `SharedPreferencesAsync` تراکنشی یا مکان امن برای Credential واقعی نیست. رمز عبور یا Token واقعی در آن ذخیره نمی‌کنیم.
+## ذخیره‌سازی و مالکیت
 
-## ۴. قرارداد رفتار داده
+Mock repository جایگزین Backend است؛ SQLite/Drift/Hive برای این داده ثابت و وضعیت کوچک کاربر ضروری نیستند. SharedPreferencesAsync برای cart/session/favorites/notifications استفاده می‌شود؛ غیرتراکنشی و نامناسب برای رمز یا secrets واقعی. مبلغ با عدد صحیح ریال، موجودی سقف quantity است.
 
-ورودی صفحه محصولات، یک Query شامل `search`، `category`، `minPrice`، `maxPrice`، `sort`، `page` و `pageSize=20` است. خروجی شامل اقلام، اطلاعات پایان فهرست و (در صورت نیاز) شمار کل نتایج است. این قرارداد نباید به ساختار UI یا شیوه Mock وابسته باشد.
+Catalog/Details/Cart عمومی‌اند؛ Favorites و حساب نیازمند ورود. Favorites بر اساس شناسه کاربر جداست؛ logout داده ذخیره را حذف نمی‌کند و state فعال را پاک می‌کند. داده legacy بدون مالک خودکار واگذار نمی‌شود. Favorite مهمان فقط پس از login موفق به‌صورت idempotent ادامه می‌یابد؛ لغو یا شکست login بدون mutation. Cart متعلق به نصب دستگاه است و هنگام login/logout merge یا clear نمی‌شود. پاسخ قدیمی حساب نباید به state مالک جدید وارد شود.
 
-ترتیب عملیات: **جست‌وجو ← فیلتر ← مرتب‌سازی پایدار با شناسه دوم ← برش صفحه**. تغییر هر شرط، فهرست را از صفحه اول بازآغاز می‌کند. درخواست‌های قبلی نباید نتایج شرایط جدید را بازنویسی کنند (نسخه Query/لغو یا نادیده‌گرفتن پاسخ کهنه). برای ورودی جست‌وجو Debounce اعمال می‌شود.
+## ناوبری و اعلان‌ها
 
-برای داده‌های آزمایشی، محصولات سبک در حافظه نگهداری می‌شوند؛ اما تنها نتایج صفحه جاری/صفحات دیده‌شده وارد State می‌شوند. پردازش Query از نظر زمان و افت فریم روی دستگاه سنجیده می‌شود؛ انتقال به Isolate تنها در صورت مشاهده نیاز.
+یک Material Navigator با AppDestination و parser برای scheme shopflow؛ IndexedStack وضعیت چهار تب Catalog/Favorites/Cart/Account را حفظ می‌کند. Details و Inbox روی همان stack؛ بازگشت از Cart بازشده از Details به محصول. انتخاب Navigator موجود به جای افزودن router جدید، متناسب با اندازه پروژه است.
 
-## ۵. قوانین و تجربه کاربری
+اعلان‌های محلی از سه template محصول/عمومی/حساب تولید می‌شوند؛ repository تاریخچه، unread و sequence را ذخیره می‌کند. SystemNotificationGateway وابستگی Native را از Domain جدا می‌کند. Payload فقط شناسه و hint مالک دارد؛ مقصد از رکورد مجاز resolve می‌شود. متن خصوصی حساب در tray نمایش داده نمی‌شود؛ logout اعلان خصوصی نامرتبط را لغو می‌کند. رد مجوز نمایش سیستم، تاریخچه داخلی را حذف نمی‌کند. اعلان تازه در حالت بسته بودن اپ یا Push سرور پیاده نشده؛ tap اعلان قبلی مسیر cold launch دارد که نیازمند تست Native است. SharedPreferences تضمین exactly-once بین storage، analytics و سیستم‌عامل نمی‌دهد؛ تاریخچه کوچک دمو سقف پاک‌سازی خودکار ندارد.
 
-- `CartItem` شامل شناسه محصول و تعداد است. مقدار بین ۱ و موجودی محصول؛ decrement در یک، آیتم را حذف می‌کند. سبد متعلق به نصب دستگاه است و با login/logout پاک یا منتقل نمی‌شود.
-- مبلغ با عدد صحیح در کوچک‌ترین واحد پول انتخابی نمایش داده می‌شود؛ از `double` برای محاسبات پولی استفاده نمی‌شود.
-- Favorites و Cart پس از اجرای مجدد حفظ و در همه صفحه‌ها همگام می‌شوند.
-- Detail تمام metadata گالری موجود را یکجا می‌دهد؛ فقط سه benchmark تعداد ۱۰۰–۳۰۰ دارند. Decode فقط هنگام نیاز و zoom محدود است.
-- لینک و اعلان به مقصدهای نوع‌دار مانند `product(id)` و `account` نگاشت می‌شوند؛ Cold Start، لینک نامعتبر و وضعیت ورود بررسی می‌شوند.
-- حالت‌های Loading، Empty، Error و Retry از ابتدا برای Featureهای لازم پیش‌بینی می‌شوند.
+## مشاهده‌پذیری
 
-## ۶. تست و اثبات تصمیم‌ها
+Analytics و Crashlytics پشت adapterهای قابل تزریق‌اند؛ demo بدون Credential اجرا می‌شود. شکست telemetry عملیات کسب‌وکار را مختل نمی‌کند. رویداد search شمار کل نتایج پذیرفته‌شده را ارسال می‌کند، نه متن جست‌وجو. رویداد دریافت اعلان پس از ذخیره دریافت جدید و open پس از تعامل و ثبت موفق خواندن است. نام رزروشده notification_open در adapter Firebase به demo_notification_open تبدیل می‌شود. رویدادها best effort هستند؛ هیچ تضمین ارسال هنگام termination وجود ندارد. اطلاعات حساب، متن اعلان و رمز ارسال نمی‌شوند؛ stack خطا ممکن است داده حساس داشته باشد و باید از درج آن در exception اجتناب کرد.
 
-- Unit: صحت Query ترکیبی و ترتیب فیلتر/مرتب‌سازی/صفحه‌بندی؛ موجودی و مبلغ؛ تبدیل لینک به مقصد.
-- State/Widget: بارگذاری، خطا، نتیجه خالی، پاسخ کهنه، تغییر فیلتر، همگام‌سازی Favorites/Cart.
-- Integration/Manual: باز و بسته شدن اپ، ۱۰٬۰۰۱ محصول، فهرست طولانی، گالری ۳۰۰ تصویری، اعلان و Cold Start؛ APK نهایی.
-- Performance: اندازه‌گیری مدت Query و روانی Scroll روی دستگاه؛ بدون ادعای عملکرد اثبات‌نشده.
-- Firebase: مسیر تولید رویداد و خطا از طریق Adapter تست می‌شود؛ در نبود Credentials، ارسال موفق به Console قابل اثبات نیست و صریح گزارش می‌شود.
+## اعتبارسنجی و Trade-offها
 
-## ۷. محدودیت‌های پذیرفته‌شده
-
-- این طرح Backend واقعی یا حالت Offline-first با کاتالوگ دائماً همگام را پیاده‌سازی نمی‌کند.
-- Mock in-memory برای این آزمون با بیش از ۱۰ هزار رکورد سبک انتخاب شده است، نه یک قاعده برای فروشگاه‌های Production.
-- تصاویر نمایشی ممکن است تکراری باشند؛ هدف آزمون، رفتار گالری بزرگ و مدیریت منابع است.
-- نیازمندی‌های مبهم مانند روش اعلان و قالب Deep Link با فرضیه ثبت‌شده پیاده‌سازی و در README اعلام خواهند شد.
-
-**تصمیم بسته شد؛ تغییر معماری فقط با مشاهده نقص یا نتیجه تست توجیه می‌شود.**
-
-## سیاست مرور مهمان و حساب
-
-ADR-0003 سیاست قدیمیِ نامشخص احراز هویت و ردیف اولیهٔ navigation را جایگزین می‌کند.
-مرور و سبد عمومی، Favorites و account خصوصی‌اند. FavoritesCubit هویت/نسل درخواست
-و repository مالک‌دار دارد؛ تغییر حساب state را فوری پاک می‌کند. کلید v2 شامل
-user ID است و legacy بدون مالک خودکار migrate نمی‌شود. یک AuthCubit، CartCubit،
-FavoritesCubit و CatalogCubit در composition root ساخته و dispose می‌شوند.
-IndexedStack controller/query/scroll تب‌ها را حفظ می‌کند. شمار total پیش از pagination
-محاسبه و همراه ProductPage برمی‌گردد. هیچ isolate/cache/بستهٔ routing تازه اضافه نشده؛
-performance دستگاه طبق TEST_REPORT.md هنوز تأییدنشده است.
-
-## اعلان‌های محلی
-
-یک NotificationsCubit مشترک، تاریخچهٔ immutable و وضعیت‌های مستقل restore/operation/platform
-را ارائه می‌کند. Data مسئول mock source، SharedPreferencesAsync، مالکیت رکوردها و adapter
-flutter_local_notifications است؛ Domain به plugin وابسته نیست. دریافت فقط trigger صریح است؛
-restore پیام تازه یا analytics دریافت تولید نمی‌کند. AppNavigation موجود مسیر inbox/system tap
-را یکسان resolve می‌کند؛ Navigator تازه اضافه نشده است. جزئیات permission، حفاظت محتوا در tray،
-محدودیت‌های local delivery و پذیرش دستی در [NOTIFICATIONS.md](NOTIFICATIONS.md) آمده است.
+تست‌های repository/entity/Cubit/widget و adapter، DI isolation، مالکیت و مرزهای داده را بررسی می‌کنند. CI از lockfile، format، analyzer، تست و APK محافظت می‌کند. این شواهد جای profiling دستگاه، iOS build یا اتصال واقعی Firebase نیستند. جزئیات در [TEST_REPORT.md](TEST_REPORT.md).
