@@ -175,9 +175,7 @@ void main() {
     await cubit.deliver(DemoNotificationType.account);
     final item = cubit.state.items.single;
     platform.cancelGate = Completer<void>();
-    final opening = cubit.open(
-      NotificationTap(id: item.id, ownerId: 'alice'),
-    );
+    final opening = cubit.open(NotificationTap(id: item.id, ownerId: 'alice'));
     await platform.cancelStarted.future;
     final logout = cubit.setUser(null);
     platform.cancelGate!.complete();
