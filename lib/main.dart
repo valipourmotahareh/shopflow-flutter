@@ -8,7 +8,12 @@ import 'core/telemetry/firebase_telemetry.dart';
 import 'core/navigation/app_destination.dart';
 import 'core/navigation/app_link_parser.dart';
 import 'core/navigation/invalid_link_screen.dart';
-import 'features/notifications/data/sources/demo_notifications.dart';
+import 'features/notifications/data/repositories/shared_preferences_notification_repository.dart';
+import 'features/notifications/data/platform/flutter_system_notification_gateway.dart';
+import 'features/notifications/domain/entities/notification_tap.dart';
+import 'features/notifications/domain/repositories/notification_repository.dart';
+import 'features/notifications/domain/services/system_notification_gateway.dart';
+import 'features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'features/notifications/presentation/screens/notifications_screen.dart';
 
 import 'features/account/data/repositories/shared_preferences_auth_repository.dart';
@@ -55,6 +60,8 @@ class MyApp extends StatefulWidget {
     this.cartRepository,
     this.favoritesRepositoryForUser,
     this.analytics = const Analytics(),
+    this.notificationRepository,
+    this.notificationGateway,
   });
   final ProductRepository? productRepository;
   final FavoritesRepository? favoritesRepository;
@@ -62,6 +69,8 @@ class MyApp extends StatefulWidget {
   final AuthRepository? authRepository;
   final CartRepository? cartRepository;
   final Analytics analytics;
+  final NotificationRepository? notificationRepository;
+  final SystemNotificationGateway? notificationGateway;
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -69,13 +78,14 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _routes = _RouteHistory();
-  final _receivedNotifications = <String>{};
+  final _notificationActions = <String, Future<void>>{};
   final _favoriteActions = <String, Future<void>>{};
   late final ProductRepository _products;
   late final AuthCubit _auth;
   late final FavoritesCubit _favorites;
   late final CartCubit _cart;
   late final CatalogCubit _catalog;
+  late final NotificationsCubit _notifications;
   late final Future<void> _restoration;
   late final StreamSubscription<String?> _sessionSubscription;
   Future<bool>? _loginFuture;
@@ -112,38 +122,71 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     )..restore();
     _catalog = CatalogCubit(repository: _products, analytics: widget.analytics)
       ..loadInitial();
+    _notifications = NotificationsCubit(
+      repository:
+          widget.notificationRepository ??
+          SharedPreferencesNotificationRepository(),
+      platform:
+          widget.notificationGateway ?? FlutterSystemNotificationGateway(),
+      analytics: widget.analytics,
+    );
+    unawaited(_notifications.initialize(_systemNotificationTapped));
     _sessionSubscription = _auth.stream
         .map((state) => state.user?.id)
         .distinct()
         .listen((id) {
           unawaited(_favorites.setUser(id));
-          if (id != null) {
-            for (final notification in demoNotifications.where(
-              (n) => n.type.name == 'account' && n.isVisibleTo(id),
-            )) {
-              if (_receivedNotifications.add(notification.id)) {
-                widget.analytics.track(
-                  AnalyticsEvent.notificationReceived,
-                  parameters: {
-                    'notification_id': notification.id,
-                    'notification_type': notification.type.name,
-                  },
-                );
-              }
-            }
-          }
+          unawaited(_notifications.setUser(id));
         });
     _restoration = _auth.restore();
-    for (final notification in demoNotifications.where(
-      (n) => n.type.name != 'account',
-    )) {
-      widget.analytics.track(
-        AnalyticsEvent.notificationReceived,
-        parameters: {
-          'notification_id': notification.id,
-          'notification_type': notification.type.name,
-        },
-      );
+  }
+
+  void _systemNotificationTapped(NotificationTap tap) {
+    // The native launch callback can arrive before Navigator/session restore.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_openNotification(tap));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  Future<void> _openNotification(NotificationTap tap) async {
+    final pending = _notificationActions[tap.id];
+    if (pending != null) return pending;
+    final action = _resolveNotification(tap);
+    _notificationActions[tap.id] = action;
+    try {
+      await action;
+    } finally {
+      _notificationActions.remove(tap.id);
+    }
+  }
+
+  Future<void> _resolveNotification(NotificationTap tap) async {
+    await _restoration;
+    if (!mounted) return;
+    if (tap.ownerId != null) {
+      if (!await _authenticate() || !mounted) return;
+      if (_auth.state.user?.id != tap.ownerId) {
+        _notificationMessage('این اعلان در حساب فعلی در دسترس نیست.');
+        return;
+      }
+    }
+    await _notifications.setUser(_auth.state.user?.id);
+    final notification = await _notifications.open(tap);
+    if (!mounted) return;
+    if (notification == null) {
+      _notificationMessage('اعلان در دسترس نیست یا ثبت خواندن آن انجام نشد.');
+      return;
+    }
+    await _open(notification.destination);
+  }
+
+  void _notificationMessage(String message) {
+    final context = _navigatorKey.currentContext;
+    if (context != null) {
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -264,10 +307,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         child: ProductDetailsScreen(productId: productId),
       ),
       SectionDestination(section: AppSection.notifications) =>
-        NotificationsScreen(
-          notifications: demoNotifications,
-          analytics: widget.analytics,
-        ),
+        const NotificationsScreen(),
       SectionDestination(section: AppSection.catalog) => const CatalogScreen(),
       SectionDestination(section: AppSection.favorites) =>
         const FavoritesScreen(),
@@ -283,6 +323,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     _selectedTab.dispose();
     unawaited(_sessionSubscription.cancel());
     unawaited(_catalog.close());
+    unawaited(_notifications.close());
     unawaited(_favorites.close());
     unawaited(_cart.close());
     unawaited(_auth.close());
@@ -300,6 +341,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         BlocProvider.value(value: _cart),
         BlocProvider.value(value: _favorites),
         BlocProvider.value(value: _catalog),
+        BlocProvider.value(value: _notifications),
       ],
       child: MaterialApp(
         navigatorKey: _navigatorKey,
@@ -309,6 +351,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           open: _open,
           authenticate: _authenticate,
           favorite: _favorite,
+          openNotification: _openNotification,
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: child ?? const SizedBox.shrink(),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app_destination.dart';
+import '../../features/notifications/domain/entities/notification_tap.dart';
 
 /// App-owned orchestration, shared by tabs and routes in the same Navigator.
 class AppNavigation extends InheritedWidget {
@@ -9,12 +10,14 @@ class AppNavigation extends InheritedWidget {
     required this.open,
     required this.authenticate,
     required this.favorite,
+    this.openNotification,
     required super.child,
   });
 
   final Future<void> Function(AppDestination destination) open;
   final Future<bool> Function() authenticate;
   final Future<void> Function(String productId) favorite;
+  final Future<void> Function(NotificationTap tap)? openNotification;
 
   static AppNavigation? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppNavigation>();

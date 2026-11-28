@@ -86,3 +86,12 @@ FavoritesCubit و CatalogCubit در composition root ساخته و dispose می�
 IndexedStack controller/query/scroll تب‌ها را حفظ می‌کند. شمار total پیش از pagination
 محاسبه و همراه ProductPage برمی‌گردد. هیچ isolate/cache/بستهٔ routing تازه اضافه نشده؛
 performance دستگاه طبق APP_PERFORMANCE.md هنوز تأییدنشده است.
+
+## اعلان‌های محلی — مصوبهٔ TASK 30
+
+یک NotificationsCubit مشترک، تاریخچهٔ immutable و وضعیت‌های مستقل restore/operation/platform
+را ارائه می‌کند. Data مسئول mock source، SharedPreferencesAsync، مالکیت رکوردها و adapter
+flutter_local_notifications است؛ Domain به plugin وابسته نیست. دریافت فقط trigger صریح است؛
+restore پیام تازه یا analytics دریافت تولید نمی‌کند. AppNavigation موجود مسیر inbox/system tap
+را یکسان resolve می‌کند؛ Navigator تازه اضافه نشده است. جزئیات permission، حفاظت محتوا در tray،
+محدودیت‌های local delivery و پذیرش دستی در [NOTIFICATIONS.md](NOTIFICATIONS.md) آمده است.

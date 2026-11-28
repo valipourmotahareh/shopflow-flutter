@@ -2,6 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopflow/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:shopflow/features/notifications/data/repositories/shared_preferences_notification_repository.dart';
+import 'notification_test_fixtures.dart';
+import 'package:shopflow/features/notifications/domain/entities/notification_tap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/account/domain/demo_account.dart';
 import 'package:shopflow/features/account/presentation/screens/login_screen.dart';
@@ -30,21 +35,26 @@ class NoImages extends CachingAssetBundle {
   }
 }
 
-Widget app(MemoryPreferences preferences, MockProductRepository products) =>
-    DefaultAssetBundle(
-      bundle: NoImages(),
-      child: MyApp(
-        productRepository: products,
-        favoritesRepository: SharedPreferencesFavoritesRepository(
-          userId: 'test-user',
-          preferences: preferences,
-          productRepository: products,
-        ),
-        authRepository: SharedPreferencesAuthRepository(
-          preferences: preferences,
-        ),
-      ),
-    );
+Widget app(
+  MemoryPreferences preferences,
+  MockProductRepository products, {
+  FakeSystemNotifications? gateway,
+}) => DefaultAssetBundle(
+  bundle: NoImages(),
+  child: MyApp(
+    notificationRepository: SharedPreferencesNotificationRepository(
+      preferences: preferences,
+    ),
+    notificationGateway: gateway ?? FakeSystemNotifications(),
+    productRepository: products,
+    favoritesRepository: SharedPreferencesFavoritesRepository(
+      userId: 'test-user',
+      preferences: preferences,
+      productRepository: products,
+    ),
+    authRepository: SharedPreferencesAuthRepository(preferences: preferences),
+  ),
+);
 
 Future<void> login(WidgetTester tester) async {
   await tester.enterText(find.byKey(const ValueKey('login-email')), demoEmail);
@@ -71,8 +81,9 @@ Future<void> sendLink(WidgetTester tester, String link) async {
 void main() {
   late MemoryPreferences preferences;
   late MockProductRepository products;
-  setUp(() {
+  setUp(() async {
     preferences = MemoryPreferences();
+    await seedNotificationHistory(preferences);
     products = MockProductRepository(
       products: [
         Product(
@@ -104,11 +115,24 @@ void main() {
   );
 
   testWidgets('inbox has a stable empty state', (tester) async {
+    final cubit = NotificationsCubit(
+      repository: SharedPreferencesNotificationRepository(
+        preferences: MemoryPreferences(),
+      ),
+      platform: FakeSystemNotifications(),
+    );
+    await cubit.initialize((_) {});
+    await cubit.setUser(null);
     await tester.pumpWidget(
-      MaterialApp(home: NotificationsScreen(notifications: const [])),
+      BlocProvider.value(
+        value: cubit,
+        child: const MaterialApp(home: NotificationsScreen()),
+      ),
     );
     expect(find.text('اعلانی برای نمایش وجود ندارد.'), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await cubit.close();
   });
 
   testWidgets('product notification opens details and back restores inbox', (
@@ -165,19 +189,108 @@ void main() {
     expect(find.byType(CatalogScreen), findsOneWidget);
   });
 
-  testWidgets('sample notification action opens product details', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app(preferences, products));
-    await tester.pumpAndSettle();
-    await sendLink(tester, 'shopflow://notifications');
-    await tester.tap(find.byKey(const ValueKey('notification-preview')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('مشاهده'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ProductDetailsScreen), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'demo controls deliver independently without opening a destination',
+    (tester) async {
+      await tester.pumpWidget(app(preferences, products));
+      await tester.pumpAndSettle();
+      await sendLink(tester, 'shopflow://notifications');
+      await tester.tap(
+        find.byKey(const ValueKey('notification-demo-controls')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('deliver-account')),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byKey(const ValueKey('deliver-general')));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('demo-general-004')), findsOneWidget);
+      expect(find.byType(ProductDetailsScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'cold system product tap waits for restore, marks read and opens only one route',
+    (tester) async {
+      final gateway = FakeSystemNotifications()
+        ..launchTap = const NotificationTap(id: 'demo-product-001');
+      await tester.pumpWidget(app(preferences, products, gateway: gateway));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductDetailsScreen), findsOneWidget);
+      expect(
+        (await SharedPreferencesNotificationRepository(
+          preferences: preferences,
+        ).load(null)).where((n) => n.id == 'demo-product-001').single.isRead,
+        isTrue,
+      );
+      gateway.onTap?.call(const NotificationTap(id: 'demo-product-001'));
+      gateway.onTap?.call(const NotificationTap(id: 'demo-product-001'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProductDetailsScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(CatalogScreen), findsOneWidget);
+      expect(find.byType(Navigator), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'private system tap resumes after login and refuses another owner',
+    (tester) async {
+      final gateway = FakeSystemNotifications()
+        ..launchTap = const NotificationTap(
+          id: 'demo-account-001',
+          ownerId: 'demo-user-001',
+        );
+      await tester.pumpWidget(app(preferences, products, gateway: gateway));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await login(tester);
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      gateway.onTap?.call(
+        const NotificationTap(id: 'demo-account-001', ownerId: 'other-user'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('این اعلان در حساب فعلی در دسترس نیست.'),
+        findsOneWidget,
+      );
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'warm general tap and unread badge use the shared persisted inbox',
+    (tester) async {
+      final gateway = FakeSystemNotifications();
+      await tester.pumpWidget(app(preferences, products, gateway: gateway));
+      await tester.pumpAndSettle();
+      expect(find.text('2'), findsOneWidget);
+      await sendLink(tester, 'shopflow://notifications');
+      expect(find.text('2 اعلان · 2 خوانده‌نشده'), findsOneWidget);
+      gateway.onTap?.call(const NotificationTap(id: 'demo-general-001'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CatalogScreen), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      await sendLink(tester, 'shopflow://notifications');
+      expect(find.text('2 اعلان · 1 خوانده‌نشده'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Icon && widget.semanticLabel == 'خوانده‌شده',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     'warm links preserve custom URI hosts and safely handle missing or invalid targets',

@@ -73,7 +73,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** All three notification categories can be demonstrated and route to the appropriate destinations; received demo notifications appear in the notification center.
 
-**Unresolved:** Local versus push notification delivery, payload structure, and expected background/terminated-app behavior.
+**Approved delivery decision (TASK 30):** Dynamic local demo delivery with persisted, owner-scoped history/read status and Android/iOS system notifications. No remote push or new delivery while terminated. See [notification architecture and manual acceptance steps](NOTIFICATIONS.md) for payload, permissions and tap behavior.
 
 ### FR-08 — Incoming links
 

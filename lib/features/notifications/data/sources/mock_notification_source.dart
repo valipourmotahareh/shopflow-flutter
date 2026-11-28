@@ -6,7 +6,8 @@ import 'demo_notifications.dart';
 final class MockNotificationSource {
   const MockNotificationSource();
 
-  DemoNotification create(DemoNotificationType type, {
+  DemoNotification create(
+    DemoNotificationType type, {
     required int sequence,
     required DateTime receivedAt,
     String? userId,
@@ -14,8 +15,12 @@ final class MockNotificationSource {
     final template = demoNotifications.singleWhere((item) => item.type == type);
     final notification = DemoNotification(
       id: 'demo-${type.name}-${sequence.toString().padLeft(3, '0')}',
-      systemId: sequence, type: type, title: template.title, message: template.message,
-      timestamp: receivedAt.toUtc(), destination: template.destination,
+      systemId: sequence,
+      type: type,
+      title: template.title,
+      message: template.message,
+      timestamp: receivedAt.toUtc(),
+      destination: template.destination,
       recipientUserId: type == DemoNotificationType.account ? userId : null,
     );
     notification.validateDelivery();

@@ -11,6 +11,7 @@ import '../cubit/catalog_state.dart';
 import '../widgets/catalog_controls.dart';
 import '../widgets/catalog_filter_sheet.dart';
 import '../widgets/product_card.dart';
+import '../../../notifications/presentation/widgets/notification_inbox_button.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -106,9 +107,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       appBar: AppBar(
         title: const Text('محصولات'),
         actions: [
-          IconButton(
-            key: const ValueKey('notifications-access'),
-            tooltip: 'اعلان‌ها',
+          NotificationInboxButton(
             onPressed: () {
               final navigation = AppNavigation.maybeOf(context);
               if (navigation != null) {
@@ -119,7 +118,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 Navigator.of(context).pushNamed('/notifications');
               }
             },
-            icon: const Icon(Icons.notifications_outlined),
           ),
         ],
       ),

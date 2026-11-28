@@ -1,129 +1,203 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/navigation/app_navigation.dart';
-import '../../../account/presentation/cubit/auth_cubit.dart';
 
-import '../../../../core/navigation/app_destination.dart';
-import '../../../../core/telemetry/analytics.dart';
+import '../../../../core/navigation/app_navigation.dart';
 import '../../domain/entities/demo_notification.dart';
+import '../../domain/entities/notification_tap.dart';
+import '../cubit/notifications_cubit.dart';
+import '../cubit/notifications_state.dart';
+import '../widgets/notification_demo_controls.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  NotificationsScreen({
-    super.key,
-    required List<DemoNotification> notifications,
-    this.analytics = const Analytics(),
-  }) : notifications = List<DemoNotification>.unmodifiable(notifications);
+  const NotificationsScreen({super.key});
 
-  final List<DemoNotification> notifications;
-  final Analytics analytics;
-
-  void _open(BuildContext context, DemoNotification notification) {
-    final userId = context.read<AuthCubit?>()?.state.user?.id;
-    if (!notification.isVisibleTo(userId)) return;
+  Future<void> _open(
+    BuildContext context,
+    DemoNotification notification,
+  ) async {
     final navigation = AppNavigation.maybeOf(context);
-    if (navigation != null) {
-      navigation.open(notification.destination);
-    } else if (notification.destination ==
-        const SectionDestination(AppSection.catalog)) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    } else {
-      Navigator.of(context).pushNamed(notification.destination.routeName);
-    }
-    analytics.track(
-      AnalyticsEvent.notificationOpen,
-      parameters: {
-        'notification_id': notification.id,
-        'notification_type': notification.type.name,
-      },
+    final tap = NotificationTap(
+      id: notification.id,
+      ownerId: notification.recipientUserId,
     );
+    if (navigation?.openNotification case final open?) {
+      await open(tap);
+    } else {
+      final item = await context.read<NotificationsCubit>().open(tap);
+      if (item != null && context.mounted) {
+        if (navigation != null) {
+          await navigation.open(item.destination);
+        } else {
+          await Navigator.of(context).pushNamed(item.destination.routeName);
+        }
+      }
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final userId = context.watch<AuthCubit?>()?.state.user?.id;
-    final visible = notifications
-        .where((n) => n.isVisibleTo(userId))
-        .toList(growable: false);
-    return _inbox(context, visible);
-  }
-
-  Widget _inbox(
-    BuildContext context,
-    List<DemoNotification> notifications,
-  ) => Directionality(
+  Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('اعلان‌های نمایشی')),
+      appBar: AppBar(
+        title: const Text('اعلان‌های نمایشی'),
+        actions: [
+          IconButton(
+            key: const ValueKey('notification-demo-controls'),
+            tooltip: 'ابزار اعلان نمایشی',
+            icon: const Icon(Icons.science_outlined),
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (_) => BlocProvider.value(
+                value: context.read<NotificationsCubit>(),
+                child: const Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: NotificationDemoControls(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
-        child: notifications.isEmpty
-            ? const Center(child: Text('اعلانی برای نمایش وجود ندارد.'))
-            : Column(
-                children: [
+        child: BlocBuilder<NotificationsCubit, NotificationsState>(
+          builder: (context, state) {
+            final cubit = context.read<NotificationsCubit>();
+            if ((state.status is NotificationsInitial ||
+                    state.status is NotificationsLoading) &&
+                state.items.isEmpty) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: 'بازیابی اعلان‌ها',
+                ),
+              );
+            }
+            return Column(
+              children: [
+                if (state.status case NotificationsFailure(:final message))
+                  MaterialBanner(
+                    content: Text(message),
+                    actions: [
+                      TextButton(
+                        onPressed: cubit.restore,
+                        child: const Text('تلاش دوباره'),
+                      ),
+                    ],
+                  ),
+                if (state.operation case NotificationOperationFailure(
+                  :final message,
+                ))
                   Padding(
                     padding: const EdgeInsets.all(12),
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('notification-preview'),
-                      icon: const Icon(Icons.notifications_active_outlined),
-                      label: const Text('نمایش اعلان نمونه'),
-                      onPressed: () {
-                        final notification = notifications.first;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${notification.title}\n${notification.message}',
-                            ),
-                            action: SnackBarAction(
-                              label: 'مشاهده',
-                              onPressed: () => _open(context, notification),
-                            ),
-                          ),
-                        );
-                      },
+                    child: Text(
+                      message,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
-                  Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      itemCount: notifications.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final notification = notifications[index];
-                        return Card(
-                          key: ValueKey(notification.id),
-                          margin: EdgeInsets.zero,
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.all(16),
-                            leading: Icon(switch (notification.type) {
-                              DemoNotificationType.product =>
-                                Icons.inventory_2_outlined,
-                              DemoNotificationType.general =>
-                                Icons.campaign_outlined,
-                              DemoNotificationType.account =>
-                                Icons.person_outline,
-                            }),
-                            title: Text(notification.title),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const SizedBox(height: 8),
-                                Text(notification.message),
-                                const SizedBox(height: 12),
-                                Text(
-                                  _formatTimestamp(notification.timestamp),
-                                  style: Theme.of(context).textTheme.labelSmall,
+                if (state.platform is NotificationPermissionDenied)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text(
+                      'مجوز اعلان دستگاه داده نشده؛ تاریخچه و دریافت داخل برنامه فعال است.',
+                    ),
+                  ),
+                if (state.platform case NotificationPlatformUnavailable(
+                  :final message,
+                ))
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(message),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      '${state.items.length} اعلان · ${state.unreadCount} خوانده‌نشده',
+                      key: const ValueKey('notification-unread-count'),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: state.items.isEmpty
+                      ? const Center(
+                          child: Text('اعلانی برای نمایش وجود ندارد.'),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          itemCount: state.items.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final notification = state.items[index];
+                            final colors = Theme.of(context).colorScheme;
+                            return Card(
+                              key: ValueKey(notification.id),
+                              margin: EdgeInsets.zero,
+                              color: notification.isRead
+                                  ? colors.surface
+                                  : colors.surfaceContainerLow,
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.all(16),
+                                leading: Icon(switch (notification.type) {
+                                  DemoNotificationType.product =>
+                                    Icons.inventory_2_outlined,
+                                  DemoNotificationType.general =>
+                                    Icons.campaign_outlined,
+                                  DemoNotificationType.account =>
+                                    Icons.person_outline,
+                                }),
+                                trailing: notification.isRead
+                                    ? const Icon(
+                                        Icons.done,
+                                        semanticLabel: 'خوانده‌شده',
+                                      )
+                                    : Icon(
+                                        Icons.circle,
+                                        size: 12,
+                                        color: colors.primary,
+                                        semanticLabel: 'خوانده‌نشده',
+                                      ),
+                                title: Text(
+                                  notification.title,
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(
+                                        fontWeight: notification.isRead
+                                            ? FontWeight.w500
+                                            : FontWeight.w700,
+                                      ),
                                 ),
-                              ],
-                            ),
-                            onTap: () => _open(context, notification),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 6),
+                                    Text(notification.message),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      _formatTimestamp(notification.timestamp),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelSmall,
+                                    ),
+                                  ],
+                                ),
+                                onTap: () => _open(context, notification),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     ),
   );

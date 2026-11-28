@@ -24,6 +24,8 @@ import 'package:shopflow/features/favorites/presentation/cubit/favorites_cubit.d
 import 'package:shopflow/main.dart';
 import 'package:shopflow/core/telemetry/analytics.dart';
 import 'package:shopflow/features/notifications/data/sources/demo_notifications.dart';
+import 'package:shopflow/features/notifications/data/repositories/shared_preferences_notification_repository.dart';
+import 'features/notifications/notification_test_fixtures.dart';
 
 import 'core/telemetry/telemetry_test_fixtures.dart'
     show MemoryAuth, RecordingAnalytics;
@@ -90,6 +92,10 @@ void main() {
     );
   });
   Widget app() => MyApp(
+    notificationRepository: SharedPreferencesNotificationRepository(
+      preferences: preferences,
+    ),
+    notificationGateway: FakeSystemNotifications(),
     analytics: Analytics(analytics),
     productRepository: products,
     authRepository: auth,
@@ -297,6 +303,7 @@ void main() {
         hasLength(2),
       );
       auth.user = demoUser;
+      await seedNotificationHistory(preferences);
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
       await link(tester, 'shopflow://notifications');
