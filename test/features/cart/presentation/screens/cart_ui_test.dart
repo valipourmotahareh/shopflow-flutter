@@ -192,7 +192,10 @@ void main() {
             .onPressed,
         isNull,
       );
-      expect(ModalRoute.of(tester.element(find.byType(CartScreen)))?.isFirst, isFalse);
+      expect(
+        ModalRoute.of(tester.element(find.byType(CartScreen)))?.isFirst,
+        isFalse,
+      );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('سقف موجودی'), findsOneWidget);
