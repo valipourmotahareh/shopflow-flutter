@@ -242,24 +242,23 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a pending cold tap cannot navigate after app disposal',
-    (tester) async {
-      preferences.control.readGate = Completer<void>();
-      final gateway = FakeSystemNotifications()
-        ..launchTap = const NotificationTap(id: 'demo-product-001');
-      await tester.pumpWidget(app(preferences, products, gateway: gateway));
-      await tester.pump();
-      expect(find.text('در حال بازیابی نشست آزمایشی…'), findsOneWidget);
+  testWidgets('a pending cold tap cannot navigate after app disposal', (
+    tester,
+  ) async {
+    preferences.control.readGate = Completer<void>();
+    final gateway = FakeSystemNotifications()
+      ..launchTap = const NotificationTap(id: 'demo-product-001');
+    await tester.pumpWidget(app(preferences, products, gateway: gateway));
+    await tester.pump();
+    expect(find.text('در حال بازیابی نشست آزمایشی…'), findsOneWidget);
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      preferences.control.readGate?.complete();
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    preferences.control.readGate?.complete();
+    await tester.pumpAndSettle();
 
-      expect(find.byType(ProductDetailsScreen), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.byType(ProductDetailsScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'private system tap resumes after login and refuses another owner',
