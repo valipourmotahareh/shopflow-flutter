@@ -37,9 +37,10 @@ final class AppSession {
 
   Future<void> dispose() async {
     _disposed = true;
-    final accountChanges = _accountChanges;
-    if (accountChanges != null) await accountChanges.cancel();
-    await _dependencies.dispose();
+    final cancellation = _accountChanges?.cancel();
+    final disposal = _dependencies.dispose();
+    if (cancellation != null) await cancellation;
+    await disposal;
   }
 }
 
