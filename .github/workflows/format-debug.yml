@@ -1,0 +1,20 @@
+name: Temporary formatter output
+
+on:
+  push:
+    branches:
+      - fix/final-quality-review
+
+jobs:
+  show-formatted-file:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/final-quality-review
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.1
+          channel: stable
+      - name: Print canonical Dart formatting
+        run: dart format --output=show lib/app/shop_flow_app.dart
