@@ -108,18 +108,7 @@ final class CatalogState extends Equatable {
     status,
     paginationStatus,
     query,
-    // Product has identity equality; compare its immutable values here without
-    // changing the domain entity's equality contract.
-    for (final product in products)
-      (
-        product.id,
-        product.name,
-        product.price,
-        product.categoryId,
-        product.stock,
-        product.thumbnailPath,
-        product.createdAt,
-      ),
+    products,
     hasMore,
     totalCount,
   ];
