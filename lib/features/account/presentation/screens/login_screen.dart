@@ -113,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
-                                    validateDemoEmail(value ?? ''),
+                                    validateDemoEmail(value ?? '') case final code? ? localizeMessage(context.l10n, code) : null,
                               ),
                               const SizedBox(height: 16),
                               TextFormField(
@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
-                                    validateDemoPassword(value ?? ''),
+                                    validateDemoPassword(value ?? '') case final code? ? localizeMessage(context.l10n, code) : null,
                                 onFieldSubmitted: (_) => _submit(),
                               ),
                               const SizedBox(height: 16),
