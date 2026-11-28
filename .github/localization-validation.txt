@@ -1,6 +1,6 @@
 Result: failure
-Run: 46161064870
-Commit: ffcc4c499b600a6a1dbe9f278f6cd15783284911
+Run: 46161377703
+Commit: 9e15ebef6927ab6688a52b9d12f397f3bdc75480
 === /tmp/l10n-analyze.log ===
 Resolving dependencies...
 Downloading packages...
@@ -45,255 +45,58 @@ Got dependencies!
 37 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 Analyzing shopflow-flutter...                                   
-No issues found! (ran in 13.6s)
+No issues found! (ran in 13.0s)
 === /tmp/l10n-tests.log ===
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository combines search, category, and both price limits
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository ProductSort.priceAscending orders primary values and breaks ties by ID ascending
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository ProductSort.priceDescending orders primary values and breaks ties by ID ascending
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository ProductSort.newestFirst orders primary values and breaks ties by ID ascending
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository ProductSort.oldestFirst orders primary values and breaks ties by ID ascending
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository returns an empty page when no products match
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository rejects page 0 with ArgumentError
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository rejects page -1 with ArgumentError
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository changes to the injected list do not change repository results
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository pagination sorts before pagination and returns 20, 20, then 5 items
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository pagination hasMore is false on a full final page
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository pagination filters before pagination and derives hasMore from matching count
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/repositories/mock_product_repository_test.dart: MockProductRepository pagination returns an empty page beyond the final page
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/benchmark_product_images_test.dart: benchmarks replace three existing synthetic entries, not real products or IDs
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/mock_product_details_source_test.dart: lookup maps the existing product without replacing or querying the catalog
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/mock_product_details_source_test.dart: missing products return null after a single ID lookup
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/mock_product_details_source_test.dart: gallery contains the available unique real source images in stable order
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/mock_product_details_source_test.dart: every supported category has deterministic readable mock specifications
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/mock_product_details_source_test.dart: details defensively copy collections and compare reference metadata by value
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category skincare without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category sunscreen without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category face-makeup without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category eye-makeup without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category lip-makeup without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category haircare without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category body-care without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category fragrance without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category oral-care without overflow or losing actions
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_card_category_test.dart: card shows Persian category unknown without overflow or losing actions
-::group::❌ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart: real 100-image benchmark decodes and pages lazily (failed)
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/cubit/cart_state_test.dart: copyWith clears an operation failure while preserving loaded products
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/cubit/cart_state_test.dart: typed failures compare messages, operation and product ID
+::group::❌ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: catalog, details and cart share additions, stock cap and badge updates (failed)
 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following StateError was thrown running a test:
-Bad state: No element
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TypeWidgetFinder:<Found 0 widgets with type "CupertinoNavigationBarBackButton": []>
+   Which: means none were found but one was expected
+One back button expected on screen
 
 When the exception was thrown, this was the stack:
-#0      Iterable.single (dart:core/iterable.dart:694:25)
-#1      WidgetController.widget (package:flutter_test/src/controller.dart:804:30)
-#2      expectDecodedFrame (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:39:25)
-#3      main.<anonymous closure> (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:110:15)
+#0      fail (package:matcher/src/expect/expect.dart:149:31)
+#1      _expect (package:matcher/src/expect/expect.dart:144:3)
+#2      expect (package:matcher/src/expect/expect.dart:56:3)
+#3      expectSync (package:flutter_test/src/widget_tester.dart:486:18)
+#4      WidgetTester.pageBack.<anonymous closure> (package:flutter_test/src/widget_tester.dart:1177:7)
+#7      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#8      WidgetTester.pageBack (package:flutter_test/src/widget_tester.dart:1171:27)
+#9      main.<anonymous closure> (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart:195:20)
 <asynchronous suspension>
-#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
 <asynchronous suspension>
-#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
 <asynchronous suspension>
 <asynchronous suspension>
-(elided one frame from package:stack_trace)
+(elided 3 frames from dart:async and package:stack_trace)
 
 The test description was:
-  real 100-image benchmark decodes and pages lazily
+  catalog, details and cart share additions, stock cap and badge updates
 ════════════════════════════════════════════════════════════════════════════════════════════════════
 Test failed. See exception logs above.
-The test description was: real 100-image benchmark decodes and pages lazily
+The test description was: catalog, details and cart share additions, stock cap and badge updates
 
 ::endgroup::
-::group::❌ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart: real 200-image benchmark decodes and pages lazily (failed)
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following StateError was thrown running a test:
-Bad state: No element
-
-When the exception was thrown, this was the stack:
-#0      Iterable.single (dart:core/iterable.dart:694:25)
-#1      WidgetController.widget (package:flutter_test/src/controller.dart:804:30)
-#2      expectDecodedFrame (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:39:25)
-#3      main.<anonymous closure> (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:110:15)
-<asynchronous suspension>
-#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-The test description was:
-  real 200-image benchmark decodes and pages lazily
-════════════════════════════════════════════════════════════════════════════════════════════════════
-Test failed. See exception logs above.
-The test description was: real 200-image benchmark decodes and pages lazily
-
-::endgroup::
-::group::❌ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart: real 300-image benchmark decodes and pages lazily (failed)
-══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
-The following StateError was thrown running a test:
-Bad state: No element
-
-When the exception was thrown, this was the stack:
-#0      Iterable.single (dart:core/iterable.dart:694:25)
-#1      WidgetController.widget (package:flutter_test/src/controller.dart:804:30)
-#2      expectDecodedFrame (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:39:25)
-#3      main.<anonymous closure> (file:///home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart:110:15)
-<asynchronous suspension>
-#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
-<asynchronous suspension>
-#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1059:5)
-<asynchronous suspension>
-<asynchronous suspension>
-(elided one frame from package:stack_trace)
-
-The test description was:
-  real 300-image benchmark decodes and pages lazily
-════════════════════════════════════════════════════════════════════════════════════════════════════
-Test failed. See exception logs above.
-The test description was: real 300-image benchmark decodes and pages lazily
-
-::endgroup::
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart: benchmark uses the normal Details screen with explicit labeling
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/widgets/product_gallery_assets_test.dart: shared thumbnail contains the real packshot and respects layout bounds
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: search waits 350ms after the latest keystroke and clear cancels pending input
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/product_assets_test.dart: every real WebP is bundled, valid, unique and accounted for by owner authorization
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/product_assets_test.dart: all 10020 products resolve locally; every seed matches its own source and synthetic donors stay relevant
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: combined category price and sort filters preserve the latest search
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/product_assets_test.dart: synthetic photo selection prefers the same product type when it is available
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/data/sources/product_assets_test.dart: demo specifications preserve explicit sizes and avoid invented manufacturer claims
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: all four existing sort modes update the query
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: invalid prices and reversed ranges do not dispatch queries
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: reset clears filters sort and pending search, including form controllers
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: removing active filter chips clears only their selected nullable fields
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: rapid requests ignore stale results and disposal cancels the debounce
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: matching total stays stable while loaded count grows and query changes reset page two
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/catalog_filters_test.dart: filter form fits narrow RTL phones and dismissing drafts changes nothing
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: inline gallery builds only nearby contained images and has no zoom
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: empty and single-image galleries keep their boundaries
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: rapid paging displays only the selected image
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: RTL paging and full-screen close preserve the selected image
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: zoom and pan stay in full screen and reset before changing page
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: vertical drag on inline gallery scrolls the details content
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: details show loading then product information, description and specifications
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: fixed cart action remains visible with long text and larger fonts
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: load transitions from initial through loading to successful details
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: null lookup emits explicit not-found status
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: failure exposes a typed message and retry can succeed
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: a stale success cannot overwrite the current product
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: completion after close ignores success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: a stale failure cannot overwrite the current product
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/product_details_cubit_test.dart: completion after close ignores failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: missing product is explicit and does not show a gallery
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: details failure can retry the same ID and show an out-of-stock product
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/screens/product_details_screen_test.dart: Catalog card opens its details using the same repository and preserves Catalog on back
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: initial loading emits loading then success for page one
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: empty results emit empty with idle pagination and cannot load more
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: initial failure has a typed message and loadInitial retries page one
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: pagination preserves products, rejects duplicates, appends once and stops
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: pagination failure preserves success and retry requests the same page
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: query changes reset products, page and pagination and forward all criteria
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: rapid queries ignore stale initial success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: stale pagination success cannot clear a newer request
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: closure ignores pending initial success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: closure ignores pending pagination success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: rapid queries ignore stale initial failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: stale pagination failure cannot clear a newer request
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: closure ignores pending initial failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_cubit_test.dart: closure ignores pending pagination failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: defaults to initial catalog and idle pagination
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: equal states compare product values and independent query instances
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: every composite state field participates in equality
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: every product field and product ordering participate in equality
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: status types and typed failure messages participate in equality
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: constructor and copyWith defensively copy and freeze product lists
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: copyWith preserves omitted fields and supports false and empty values
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: copyWith clears failures by replacing typed status payloads
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/catalog/presentation/cubit/catalog_state_test.dart: copyWith can replace a query with independently cleared nullable filters
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: fresh preferences restore an anonymous session without writing
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: valid fictional credentials persist only the non-sensitive user ID
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 0 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 1 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 2 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 3 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 4 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 5 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: invalid input case 6 produces a clear error without persisting
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: a new repository restores a previously persisted session
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: logout removes only the session and preserves Cart/Favorites preferences
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: unknown stored IDs are discarded rather than accepted as authenticated
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: read and unknown-ID cleanup failures do not return a successful restore
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/data/repositories/shared_preferences_auth_repository_test.dart: failed login write and logout removal propagate without claiming success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: restore transitions initial/restoring/authenticated with no credentials in state
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: login and logout change session only after their writes succeed
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: empty and invalid credentials report validation errors without writing
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: failed login persistence preserves anonymous status and retry can succeed
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: failed logout preserves the authenticated user and retries the removal
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: failed restoration remains unknown, blocks mutation and can retry
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: conflicting rapid login/logout operations are serialized in request order
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: a queued restore cannot overwrite a more recent logout
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: ambiguous writes report failure and re-read storage before the next action
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: closing finishes accepted persistence and refuses new operations
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/cubit/auth_cubit_test.dart: state value equality and copyWith include session and operation and can clear the user
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: startup displays splash until the session restoration completes
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: login validates empty inputs and invalid credentials then shows profile
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/di/app_composition_root_test.dart: each app gets isolated dependencies and disposes its Cubits
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: logout preserves Cart/Favorites and existing navigation and shared Cubits
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: a new app instance restores the persisted session and opens profile directly
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: failed login persistence stays on login and a retry can succeed
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: failed logout keeps the profile visible until removal succeeds
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/localization/app_localizations_test.dart: localizes messages and direction for fa
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/localization/app_localizations_test.dart: localizes messages and direction for en
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/account/presentation/auth_ui_test.dart: restore failure remains explicit while public browsing and retry stay available
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/firebase_adapters_test.dart: Firebase adapter forwards exact event name and parameters without a user identifier
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/firebase_adapters_test.dart: Firebase adapter aliases notification_open without changing its contract
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/firebase_adapters_test.dart: Firebase error adapter forwards stack and fatality
-::group::✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/firebase_adapters_test.dart: real SDK bootstrap without native configuration safely falls back
-Firebase telemetry unavailable; continuing in disabled mode.
-::endgroup::
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: disabled bootstrap never initializes Firebase or installs handlers
-::group::✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: failed Firebase configuration falls back without blocking startup
-Firebase telemetry unavailable; continuing in disabled mode.
-::endgroup::
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: bootstrap waits for initialization before exposing initialized services
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: all event names match the contract and parameters are immutable snapshots
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: sync and async adapter errors are isolated
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/telemetry_test.dart: global handlers preserve normal handling and isolate reporter failures
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/notification_analytics_test.dart: receipt requires delivery; explicit product tap survives analytics failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: details logs only accepted successful view, never missing/stale/closed responses
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: search logs accepted page one only without raw query text or PII
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: favorites logs real membership changes only after persistence succeeds
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: cart_add follows persisted additions including increments, excluding stock and storage failures
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: login/logout record only persisted success, never credentials or restore
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/event_dispatch_test.dart: slow or failed analytics cannot delay or fail successful business operations
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/telemetry/notification_analytics_test.dart: receipt requires delivery; explicit general tap survives analytics failure
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: internal and external links resolve all supported sections
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: product IDs are decoded once and round trip safely
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link 
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link not-a-link
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link https://products/cream
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link //profile
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link shopflow://unknown
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/id/extra
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%FF
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%2F
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/../profile
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%2e%2e/profile
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link shopflow://user@profile
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link shopflow://profile:80
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /profile?redirect=https://example.com
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /profile#fragment
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%00
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/%5c
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/core/navigation/app_link_parser_test.dart: rejects unsafe or unsupported link /products/ id
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: guest startup, cancelled and failed login never change favorites; success resumes once
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: details favorite returns to the same product and protected links resume or cancel safely
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: guest cart survives login logout and restart, while active favorites are cleared
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: tabs preserve catalog query, scroll position and shared Cubits
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: unrelated cart and favorite operations do not rebuild other product controls
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: account notifications are owner-scoped and disappear on logout
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: RTL shell and login remain usable at width 320.0 with large text and keyboard
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: RTL shell and login remain usable at width 360.0 with large text and keyboard
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: RTL shell and login remain usable at width 414.0 with large text and keyboard
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/app_experience_test.dart: typing before debounce and pagination status do not rebuild the grid; duplicate pagination is rejected
-
-::error::306 tests passed, 4 failed.
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: no stored IDs returns empty without lookups or writes
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: save persists only unique IDs without touching other preferences
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: restore ignores missing/empty IDs, deduplicates and keeps out-of-stock favorites
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: a new repository restores current products from persisted IDs after restart
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: an empty snapshot removes saved IDs on subsequent restore
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: read and write errors propagate instead of returning success
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: lookup failure does not erase persisted IDs
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: failed cleanup is reported rather than silently accepting an unsaved normalized list
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: quantity controls, remove and decrement at one respect existing rules
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: sold out products cannot be added from catalog or details
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: rapid catalog taps and quantity taps enqueue only one pending mutation
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: restore failure has an explicit retry and returns to empty state
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: failed write retains confirmed contents and retry reconciles without replaying increment
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: phone layout supports large text and missing images without overflow
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: persistence error and recovery remain reachable on a narrow phone with large text
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: default storage initialization errors reach the cart failure UI
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: membership is unique, immutable and independent from input mutation
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: value equality includes current product data and every state dimension
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: copyWith resets errors through typed statuses while preserving favorites
