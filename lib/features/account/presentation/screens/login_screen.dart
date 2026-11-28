@@ -114,7 +114,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 validator: (value) {
                                   final code = validateDemoEmail(value ?? '');
-                                  return code == null ? null : localizeMessage(context.l10n, code);
+                                  return code == null
+                                      ? null
+                                      : localizeMessage(context.l10n, code);
                                 },
                               ),
                               const SizedBox(height: 16),
@@ -146,8 +148,12 @@ class _LoginScreenState extends State<LoginScreen> {
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) {
-                                  final code = validateDemoPassword(value ?? '');
-                                  return code == null ? null : localizeMessage(context.l10n, code);
+                                  final code = validateDemoPassword(
+                                    value ?? '',
+                                  );
+                                  return code == null
+                                      ? null
+                                      : localizeMessage(context.l10n, code);
                                 },
                                 onFieldSubmitted: (_) => _submit(),
                               ),
