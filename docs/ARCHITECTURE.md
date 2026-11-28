@@ -18,8 +18,8 @@ lib/
 ## وضعیت و تزریق وابستگی
 
 - Cubit برای جریان‌های فرمان/وضعیت، stateهای immutable و Equatable برای مقایسه مقادیر. BlocSelector/buildWhen در نقاط مرتبط برای محدود کردن rebuild.
-- `AppDependencies` از `GetIt.asNewInstance()` استفاده می‌کند؛ instance مستقل برای هر اپ، constructor injection در Featureها، singleton/lazy singleton برای وابستگی مشترک و factory پارامتردار برای ProductDetailsCubit.
-- AppSession راه‌اندازی و binding حساب را مدیریت می‌کند و در dispose پس از لغو subscription، AppDependencies و Cubitهای app-scoped را می‌بندد؛ Cubit جزئیات route-scoped است. AppRouter مالک Navigator اصلی، route history و انتخاب تب‌هاست؛ FavoriteAction و NotificationAction جریان‌های ورود و تعامل اختصاصی خود را هماهنگ می‌کنند. تست DI جداسازی instanceها و close را بررسی می‌کند.
+- `AppCompositionRoot` از `GetIt.asNewInstance()` استفاده می‌کند؛ instance مستقل برای هر اپ، constructor injection در Featureها، singleton/lazy singleton برای وابستگی مشترک و factory پارامتردار برای ProductDetailsCubit.
+- AppSession راه‌اندازی و binding حساب را مدیریت می‌کند و در dispose پس از لغو subscription، AppCompositionRoot و Cubitهای app-scoped را می‌بندد؛ Cubit جزئیات route-scoped است. AppRouter مالک Navigator اصلی، route history و انتخاب تب‌هاست؛ FavoriteAction و NotificationAction جریان‌های ورود و تعامل اختصاصی خود را هماهنگ می‌کنند. تست DI جداسازی instanceها و close را بررسی می‌کند.
 
 ## کاتالوگ و کارایی
 

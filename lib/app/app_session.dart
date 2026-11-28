@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/di/app_dependencies.dart';
+import '../core/di/app_composition_root.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
 import '../features/account/presentation/screens/login_screen.dart';
 import '../features/notifications/domain/entities/notification_tap.dart';
 
 /// Owns app-scoped initialization and the account-scoped feature bindings.
 final class AppSession {
-  AppSession(this._dependencies);
+  AppSession(this._compositionRoot);
 
-  final AppDependencies _dependencies;
+  final AppCompositionRoot _compositionRoot;
   StreamSubscription<String?>? _accountChanges;
   late final Future<void> restoration;
   bool _disposed = false;
@@ -19,26 +19,26 @@ final class AppSession {
   bool get isActive => !_disposed;
 
   void start() {
-    unawaited(_dependencies.cart.restore());
-    unawaited(_dependencies.catalog.loadInitial());
-    _accountChanges = _dependencies.auth.stream
+    unawaited(_compositionRoot.cart.restore());
+    unawaited(_compositionRoot.catalog.loadInitial());
+    _accountChanges = _compositionRoot.auth.stream
         .map((state) => state.user?.id)
         .distinct()
         .listen((id) {
-          unawaited(_dependencies.favorites.setUser(id));
-          unawaited(_dependencies.notifications.setUser(id));
+          unawaited(_compositionRoot.favorites.setUser(id));
+          unawaited(_compositionRoot.notifications.setUser(id));
         });
-    restoration = _dependencies.auth.restore();
+    restoration = _compositionRoot.auth.restore();
   }
 
   void initializeNotifications(void Function(NotificationTap) onTap) {
-    unawaited(_dependencies.notifications.initialize(onTap));
+    unawaited(_compositionRoot.notifications.initialize(onTap));
   }
 
   Future<void> dispose() async {
     _disposed = true;
     final cancellation = _accountChanges?.cancel();
-    final disposal = _dependencies.dispose();
+    final disposal = _compositionRoot.dispose();
     if (cancellation != null) await cancellation;
     await disposal;
   }

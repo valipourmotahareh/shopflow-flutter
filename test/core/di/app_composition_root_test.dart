@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopflow/core/di/app_dependencies.dart';
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/features/catalog/data/repositories/mock_product_repository.dart';
 
 void main() {
   test('each app gets isolated dependencies and disposes its Cubits', () async {
     final firstRepository = MockProductRepository(products: const []);
     final secondRepository = MockProductRepository(products: const []);
-    final first = AppDependencies(productRepository: firstRepository);
-    final second = AppDependencies(productRepository: secondRepository);
+    final first = AppCompositionRoot(productRepository: firstRepository);
+    final second = AppCompositionRoot(productRepository: secondRepository);
     final firstCatalog = first.catalog;
     final secondCatalog = second.catalog;
 

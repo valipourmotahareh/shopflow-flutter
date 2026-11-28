@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../core/di/app_dependencies.dart';
+import '../core/di/app_composition_root.dart';
 import '../core/navigation/app_navigation.dart';
 import '../core/telemetry/analytics.dart';
 import '../core/theme/app_theme.dart';
@@ -45,7 +45,7 @@ class ShopFlowApp extends StatefulWidget {
 
 class _ShopFlowAppState extends State<ShopFlowApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late final AppDependencies _dependencies;
+  late final AppCompositionRoot _compositionRoot;
   late final AppSession _session;
   late final AppAuthentication _authentication;
   late final AppRouter _router;
@@ -55,7 +55,7 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
   @override
   void initState() {
     super.initState();
-    _dependencies = AppDependencies(
+    _compositionRoot = AppCompositionRoot(
       productRepository: widget.productRepository,
       favoritesRepository: widget.favoritesRepository,
       authRepository: widget.authRepository,
@@ -65,30 +65,30 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
       notificationRepository: widget.notificationRepository,
       notificationGateway: widget.notificationGateway,
     );
-    _session = AppSession(_dependencies)..start();
+    _session = AppSession(_compositionRoot)..start();
     bool active() => mounted && _session.isActive;
     _authentication = AppAuthentication(
-      auth: _dependencies.auth,
+      auth: _compositionRoot.auth,
       restoration: _session.restoration,
       navigatorKey: _navigatorKey,
       isActive: active,
     );
     _router = AppRouter(
-      dependencies: _dependencies,
+      createProductDetailsCubit: _compositionRoot.createProductDetailsCubit,
       restoration: _session.restoration,
       authentication: _authentication,
       navigatorKey: _navigatorKey,
       isActive: active,
     );
     _favoriteAction = FavoriteAction(
-      auth: _dependencies.auth,
-      favorites: _dependencies.favorites,
+      auth: _compositionRoot.auth,
+      favorites: _compositionRoot.favorites,
       authenticate: _authentication.authenticate,
       isActive: active,
     );
     _notificationAction = NotificationAction(
-      auth: _dependencies.auth,
-      notifications: _dependencies.notifications,
+      auth: _compositionRoot.auth,
+      notifications: _compositionRoot.notifications,
       restoration: _session.restoration,
       authenticate: _authentication.authenticate,
       openDestination: _router.open,
@@ -108,14 +108,14 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
   @override
   Widget build(BuildContext context) =>
       RepositoryProvider<ProductRepository>.value(
-        value: _dependencies.products,
+        value: _compositionRoot.products,
         child: MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: _dependencies.auth),
-            BlocProvider.value(value: _dependencies.cart),
-            BlocProvider.value(value: _dependencies.favorites),
-            BlocProvider.value(value: _dependencies.catalog),
-            BlocProvider.value(value: _dependencies.notifications),
+            BlocProvider.value(value: _compositionRoot.auth),
+            BlocProvider.value(value: _compositionRoot.cart),
+            BlocProvider.value(value: _compositionRoot.favorites),
+            BlocProvider.value(value: _compositionRoot.catalog),
+            BlocProvider.value(value: _compositionRoot.notifications),
           ],
           child: MaterialApp(
             navigatorKey: _navigatorKey,

@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../core/di/app_dependencies.dart';
 import '../core/navigation/app_destination.dart';
 import '../core/navigation/app_link_parser.dart';
 import '../core/navigation/invalid_link_screen.dart';
 import '../features/account/presentation/screens/account_screen.dart';
 import '../features/cart/presentation/screens/cart_screen.dart';
+import '../features/catalog/presentation/cubit/product_details_cubit.dart';
 import '../features/catalog/presentation/screens/catalog_screen.dart';
 import '../features/catalog/presentation/screens/product_details_screen.dart';
 import '../features/favorites/presentation/screens/favorites_screen.dart';
@@ -19,7 +19,7 @@ import 'app_shell.dart';
 /// Owns the single Navigator, tab selection, and incoming destination policy.
 final class AppRouter extends WidgetsBindingObserver {
   AppRouter({
-    required this.dependencies,
+    required this.createProductDetailsCubit,
     required this.restoration,
     required this.authentication,
     required this.navigatorKey,
@@ -28,7 +28,7 @@ final class AppRouter extends WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
   }
 
-  final AppDependencies dependencies;
+  final ProductDetailsCubit Function(String productId) createProductDetailsCubit;
   final Future<void> restoration;
   final AppAuthentication authentication;
   final GlobalKey<NavigatorState> navigatorKey;
@@ -117,7 +117,7 @@ final class AppRouter extends WidgetsBindingObserver {
     settings: RouteSettings(name: destination.routeName),
     builder: (_) => switch (destination) {
       ProductDestination(:final productId) => BlocProvider(
-        create: (_) => dependencies.createProductDetailsCubit(productId),
+        create: (_) => createProductDetailsCubit(productId),
         child: ProductDetailsScreen(productId: productId),
       ),
       SectionDestination(section: AppSection.notifications) =>

@@ -22,10 +22,9 @@ import '../../features/notifications/domain/repositories/notification_repository
 import '../../features/notifications/domain/services/system_notification_gateway.dart';
 import '../../features/notifications/presentation/cubit/notifications_cubit.dart';
 
-/// Per-app composition root. Features receive dependencies through constructors;
-/// only this boundary resolves registrations from GetIt.
-final class AppDependencies {
-  AppDependencies({
+/// Owns dependency registrations and app-scoped resource disposal.
+final class AppCompositionRoot {
+  AppCompositionRoot({
     ProductRepository? productRepository,
     FavoritesRepository? favoritesRepository,
     FavoritesRepository Function(String userId)? favoritesRepositoryForUser,
@@ -35,82 +34,115 @@ final class AppDependencies {
     NotificationRepository? notificationRepository,
     SystemNotificationGateway? notificationGateway,
   }) : _container = GetIt.asNewInstance() {
-    final container = _container;
-    container.registerSingleton<Analytics>(analytics);
-    container.registerSingleton<ProductRepository>(
+    _container.registerSingleton<Analytics>(analytics);
+    _registerRepositories(
+      productRepository: productRepository,
+      authRepository: authRepository,
+      cartRepository: cartRepository,
+      notificationRepository: notificationRepository,
+      notificationGateway: notificationGateway,
+    );
+    _registerCubits(
+      favoritesRepository: favoritesRepository,
+      favoritesRepositoryForUser: favoritesRepositoryForUser,
+    );
+  }
+
+  final GetIt _container;
+
+  void _registerRepositories({
+    required ProductRepository? productRepository,
+    required AuthRepository? authRepository,
+    required CartRepository? cartRepository,
+    required NotificationRepository? notificationRepository,
+    required SystemNotificationGateway? notificationGateway,
+  }) {
+    _container.registerSingleton<ProductRepository>(
       productRepository ?? MockProductRepository(),
     );
-    container.registerSingleton<AuthRepository>(
+    _container.registerSingleton<AuthRepository>(
       authRepository ?? SharedPreferencesAuthRepository(),
     );
-    container.registerSingleton<NotificationRepository>(
+    _container.registerSingleton<NotificationRepository>(
       notificationRepository ?? SharedPreferencesNotificationRepository(),
     );
-    container.registerSingleton<SystemNotificationGateway>(
+    _container.registerSingleton<SystemNotificationGateway>(
       notificationGateway ?? FlutterSystemNotificationGateway(),
     );
-    container.registerLazySingleton<CartRepository>(
+    _container.registerLazySingleton<CartRepository>(
       () =>
           cartRepository ??
-          SharedPreferencesCartRepository(
-            productRepository: container<ProductRepository>(),
-          ),
+          SharedPreferencesCartRepository(productRepository: products),
     );
-    container.registerLazySingleton<AuthCubit>(
+  }
+
+  void _registerCubits({
+    required FavoritesRepository? favoritesRepository,
+    required FavoritesRepository Function(String userId)?
+    favoritesRepositoryForUser,
+  }) {
+    final analytics = _container<Analytics>();
+    _container.registerLazySingleton<AuthCubit>(
       () => AuthCubit(
-        repository: container<AuthRepository>(),
-        analytics: container<Analytics>(),
+        repository: _container<AuthRepository>(),
+        analytics: analytics,
       ),
       dispose: (cubit) => cubit.close(),
     );
-    container.registerLazySingleton<FavoritesCubit>(
+    _container.registerLazySingleton<FavoritesCubit>(
       () => FavoritesCubit(
-        repositoryForUser: (userId) =>
-            favoritesRepositoryForUser?.call(userId) ??
-            (userId == demoUser.id ? favoritesRepository : null) ??
-            SharedPreferencesFavoritesRepository(
-              productRepository: container<ProductRepository>(),
-              userId: userId,
-            ),
-        productRepository: container<ProductRepository>(),
-        analytics: container<Analytics>(),
+        repositoryForUser: (userId) => _resolveFavoritesRepository(
+          userId,
+          favoritesRepository: favoritesRepository,
+          favoritesRepositoryForUser: favoritesRepositoryForUser,
+        ),
+        productRepository: products,
+        analytics: analytics,
       ),
       dispose: (cubit) => cubit.close(),
     );
-    container.registerLazySingleton<CartCubit>(
+    _container.registerLazySingleton<CartCubit>(
       () => CartCubit(
-        cartRepository: container<CartRepository>(),
-        productRepository: container<ProductRepository>(),
-        analytics: container<Analytics>(),
+        cartRepository: _container<CartRepository>(),
+        productRepository: products,
+        analytics: analytics,
       ),
       dispose: (cubit) => cubit.close(),
     );
-    container.registerLazySingleton<CatalogCubit>(
-      () => CatalogCubit(
-        repository: container<ProductRepository>(),
-        analytics: container<Analytics>(),
-      ),
+    _container.registerLazySingleton<CatalogCubit>(
+      () => CatalogCubit(repository: products, analytics: analytics),
       dispose: (cubit) => cubit.close(),
     );
-    container.registerLazySingleton<NotificationsCubit>(
+    _container.registerLazySingleton<NotificationsCubit>(
       () => NotificationsCubit(
-        repository: container<NotificationRepository>(),
-        platform: container<SystemNotificationGateway>(),
-        analytics: container<Analytics>(),
+        repository: _container<NotificationRepository>(),
+        platform: _container<SystemNotificationGateway>(),
+        analytics: analytics,
       ),
       dispose: (cubit) => cubit.close(),
     );
-    container.registerFactoryParam<ProductDetailsCubit, String, void>(
+    _container.registerFactoryParam<ProductDetailsCubit, String, void>(
       (productId, _) => ProductDetailsCubit(
-        analytics: container<Analytics>(),
+        analytics: analytics,
         loadDetails: MockProductDetailsSource(
-          productRepository: container<ProductRepository>(),
+          productRepository: products,
         ).getDetails,
       )..load(productId),
     );
   }
 
-  final GetIt _container;
+  FavoritesRepository _resolveFavoritesRepository(
+    String userId, {
+    required FavoritesRepository? favoritesRepository,
+    required FavoritesRepository Function(String userId)?
+    favoritesRepositoryForUser,
+  }) =>
+      favoritesRepositoryForUser?.call(userId) ??
+      (userId == demoUser.id ? favoritesRepository : null) ??
+      SharedPreferencesFavoritesRepository(
+        productRepository: products,
+        userId: userId,
+      );
 
   ProductRepository get products => _container<ProductRepository>();
   AuthCubit get auth => _container<AuthCubit>();
