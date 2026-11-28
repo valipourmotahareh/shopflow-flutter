@@ -13,7 +13,7 @@
 | FR-07 اعلان‌های محصول/عمومی/حساب و Inbox | Notifications Source/Repository/Cubit، adapter محلی Android/iOS | تست‌های repository، Cubit، adapter و routing در `test/features/notifications` | PASS برای جریان محلی آزمایشی؛ مجوز، tray و tapهای Native باید روی هر پلتفرم پذیرش شوند؛ Push سرور در Scope نیست |
 | FR-08 Deep Link به بخش‌ها و محصول | `app_link_parser.dart`, `AppDestination`, Android manifest و iOS URL scheme | `app_link_parser_test.dart`, routing در `app_experience_test.dart` | PASS برای parser و مقصدهای پشتیبانی‌شده؛ Cold/Warm Start Native روی دستگاه هنوز بررسی نشده |
 | FR-09 Firebase Analytics و Crashlytics | `firebase_telemetry.dart`, `error_reporting.dart` | `firebase_adapters_test.dart`, `event_dispatch_test.dart`, `telemetry_test.dart` | PASS برای مسیر کد و adapterها؛ ارسال به Console به‌علت نبود Credential واقعی BLOCKED |
-| FR-10 داده و سرویس آزمایشی درون پروژه | تولید قطعی ۱۰٬۰۲۰ کالا، assets محلی، حساب نمایشی و Mock Notification Source | تست‌های کاتالوگ، assets، account، persistence و notifications | PASS برای اجرای بدون Backend/API محصول؛ مجوز تصاویر طبق مستندات مالک‌ارائه‌شده و محدود به تکلیف است |
+| FR-10 داده و سرویس آزمایشی درون پروژه | تولید قطعی ۱۰٬۰۲۰ کالا، assets محلی، حساب نمایشی و Mock Notification Source | تست‌های کاتالوگ، assets، account، persistence و notifications | PASS برای اجرای بدون Backend/API محصول؛ منبع و محدوده استفاده تصاویر در README ذکر شده است |
 
 ## معیارهای کیفیت و محدوده
 
