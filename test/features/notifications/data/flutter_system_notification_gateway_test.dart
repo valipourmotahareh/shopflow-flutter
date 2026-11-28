@@ -108,25 +108,43 @@ void main() {
     },
   );
 
-  test('English channels and repeated demo deliveries use localized tray text', () async {
-    final strings = await AppLocalizations.delegate.load(const Locale('en'));
-    final gateway = FlutterSystemNotificationGateway(locale: const Locale('en'));
-    addTearDown(gateway.dispose);
-    await gateway.initialize((_) {});
-    final channelCalls = calls.where((call) => call.method == 'createNotificationChannel').toList();
-    expect(channelCalls, hasLength(3));
-    expect(channelCalls.first.arguments, containsPair('name', strings.appCatalogTitle));
-    for (final type in [DemoNotificationType.product, DemoNotificationType.general]) {
-      final item = const MockNotificationSource().create(
-        type, sequence: 42 + type.index, receivedAt: DateTime.utc(2026),
+  test(
+    'English channels and repeated demo deliveries use localized tray text',
+    () async {
+      final strings = await AppLocalizations.delegate.load(const Locale('en'));
+      final gateway = FlutterSystemNotificationGateway(
+        locale: const Locale('en'),
       );
-      await gateway.show(item);
-      final args = Map<Object?, Object?>.from(calls.last.arguments as Map);
-      expect(args['body'], type == DemoNotificationType.product
-          ? strings.notificationDemoProductMessage
-          : strings.notificationDemoGeneralMessage);
-    }
-  });
+      addTearDown(gateway.dispose);
+      await gateway.initialize((_) {});
+      final channelCalls = calls
+          .where((call) => call.method == 'createNotificationChannel')
+          .toList();
+      expect(channelCalls, hasLength(3));
+      expect(
+        channelCalls.first.arguments,
+        containsPair('name', strings.appCatalogTitle),
+      );
+      for (final type in [
+        DemoNotificationType.product,
+        DemoNotificationType.general,
+      ]) {
+        final item = const MockNotificationSource().create(
+          type,
+          sequence: 42 + type.index,
+          receivedAt: DateTime.utc(2026),
+        );
+        await gateway.show(item);
+        final args = Map<Object?, Object?>.from(calls.last.arguments as Map);
+        expect(
+          args['body'],
+          type == DemoNotificationType.product
+              ? strings.notificationDemoProductMessage
+              : strings.notificationDemoGeneralMessage,
+        );
+      }
+    },
+  );
 
   test(
     'cold launch and warm taps parse once; invalid payload and disposed callbacks are ignored',

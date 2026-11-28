@@ -140,20 +140,22 @@ final class FlutterSystemNotificationGateway
     final private = notification.type == DemoNotificationType.account;
     // Private contents never leave the inbox. Even if OS cancellation fails,
     // a guest/other account only sees a generic sign-in prompt in the tray.
-    final isDemoProduct = notification.type == DemoNotificationType.product &&
+    final isDemoProduct =
+        notification.type == DemoNotificationType.product &&
         notification.id.startsWith('demo-product-');
-    final isDemoGeneral = notification.type == DemoNotificationType.general &&
+    final isDemoGeneral =
+        notification.type == DemoNotificationType.general &&
         notification.id.startsWith('demo-general-');
     final title = isDemoProduct
         ? text.notificationDemoProductTitle
         : isDemoGeneral
-            ? text.notificationDemoGeneralTitle
-            : notification.title;
+        ? text.notificationDemoGeneralTitle
+        : notification.title;
     final message = isDemoProduct
         ? text.notificationDemoProductMessage
         : isDemoGeneral
-            ? text.notificationDemoGeneralMessage
-            : notification.message;
+        ? text.notificationDemoGeneralMessage
+        : notification.message;
     await _plugin.show(
       systemId,
       private ? text.notificationPrivateTitle : title,

@@ -1,6 +1,6 @@
 Result: failure
-Run: 46161377703
-Commit: 9e15ebef6927ab6688a52b9d12f397f3bdc75480
+Run: 46161814139
+Commit: bac28eceb4aed275d4ce2d13db97f7c87cb717ec
 === /tmp/l10n-analyze.log ===
 Resolving dependencies...
 Downloading packages...
@@ -45,10 +45,10 @@ Got dependencies!
 37 packages have newer versions incompatible with dependency constraints.
 Try `flutter pub outdated` for more information.
 Analyzing shopflow-flutter...                                   
-No issues found! (ran in 13.0s)
+No issues found! (ran in 16.8s)
 === /tmp/l10n-tests.log ===
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/cubit/cart_state_test.dart: copyWith clears an operation failure while preserving loaded products
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/cubit/cart_state_test.dart: typed failures compare messages, operation and product ID
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: lookup failure does not erase persisted IDs
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: failed cleanup is reported rather than silently accepting an unsaved normalized list
 ::group::❌ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: catalog, details and cart share additions, stock cap and badge updates (failed)
 ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
 The following TestFailure was thrown running a test:
@@ -81,14 +81,6 @@ Test failed. See exception logs above.
 The test description was: catalog, details and cart share additions, stock cap and badge updates
 
 ::endgroup::
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: no stored IDs returns empty without lookups or writes
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: save persists only unique IDs without touching other preferences
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: restore ignores missing/empty IDs, deduplicates and keeps out-of-stock favorites
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: a new repository restores current products from persisted IDs after restart
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: an empty snapshot removes saved IDs on subsequent restore
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: read and write errors propagate instead of returning success
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: lookup failure does not erase persisted IDs
-✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/data/repositories/shared_preferences_favorites_repository_test.dart: failed cleanup is reported rather than silently accepting an unsaved normalized list
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: quantity controls, remove and decrement at one respect existing rules
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: sold out products cannot be added from catalog or details
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/cart/presentation/screens/cart_ui_test.dart: rapid catalog taps and quantity taps enqueue only one pending mutation
@@ -100,3 +92,11 @@ The test description was: catalog, details and cart share additions, stock cap a
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: membership is unique, immutable and independent from input mutation
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: value equality includes current product data and every state dimension
 ✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: copyWith resets errors through typed statuses while preserving favorites
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_state_test.dart: typed errors compare message, operation and product ID
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/favorites_ui_test.dart: Catalog, Details and Favorites share one Cubit and synchronize every remove action
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/favorites_ui_test.dart: app restart restores saved IDs and ignores products no longer in the catalog
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_cubit_test.dart: restore transitions initial/loading/ready without publishing unknown membership
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_cubit_test.dart: add and remove are idempotent and toggle maintains unique saved IDs
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_cubit_test.dart: rapid toggles serialize writes and preserve already confirmed state while saving
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_cubit_test.dart: mixed rapid actions use the result of each preceding action
+✅ /home/runner/work/shopflow-flutter/shopflow-flutter/test/features/favorites/presentation/cubit/favorites_cubit_test.dart: failed FavoritesOperation.add preserves successful membership and explicit retry is safe
