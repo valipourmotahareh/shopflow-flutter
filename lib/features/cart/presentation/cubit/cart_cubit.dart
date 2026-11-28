@@ -138,8 +138,9 @@ final class CartCubit extends Cubit<CartState> {
 
   Future<Product> _requireProduct(String productId) async {
     final product = await _productRepository.getProductById(productId);
-    if (product == null)
+    if (product == null) {
       throw const CartRuleViolation(AppMessageCode.appProductNotFound);
+    }
     return product;
   }
 
