@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/favorites/domain/entities/favorites.dart';
 import 'package:shopflow/features/favorites/presentation/cubit/favorites_state.dart';
@@ -58,11 +59,11 @@ void main() {
     () {
       final state = FavoritesState(
         favorites: Favorites(products: [favoriteProduct('cream')]),
-        status: const FavoritesFailure('read failed'),
+        status: const FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
         operationStatus: const FavoritesOperationFailure(
           FavoritesOperation.remove,
           'cream',
-          'write failed',
+          AppMessageCode.favoritesSaveFailed,
         ),
       );
       final copy = state.copyWith(
@@ -78,19 +79,26 @@ void main() {
   );
 
   test('typed errors compare message, operation and product ID', () {
-    expect(const FavoritesFailure('failed'), FavoritesFailure('failed'));
     expect(
-      const FavoritesFailure('failed'),
-      isNot(const FavoritesFailure('other')),
+      const FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
+      FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
+    );
+    expect(
+      const FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
+      isNot(const FavoritesFailure(AppMessageCode.favoritesSaveFailed)),
     );
     const failure = FavoritesOperationFailure(
       FavoritesOperation.add,
       'cream',
-      'failed',
+      AppMessageCode.favoritesRestoreFailed,
     );
     expect(
       failure,
-      FavoritesOperationFailure(FavoritesOperation.add, 'cream', 'failed'),
+      FavoritesOperationFailure(
+        FavoritesOperation.add,
+        'cream',
+        AppMessageCode.favoritesRestoreFailed,
+      ),
     );
     expect(
       failure,
@@ -98,7 +106,7 @@ void main() {
         const FavoritesOperationFailure(
           FavoritesOperation.remove,
           'cream',
-          'failed',
+          AppMessageCode.favoritesRestoreFailed,
         ),
       ),
     );
@@ -108,7 +116,7 @@ void main() {
         const FavoritesOperationFailure(
           FavoritesOperation.add,
           'other',
-          'failed',
+          AppMessageCode.favoritesRestoreFailed,
         ),
       ),
     );
@@ -118,7 +126,7 @@ void main() {
         const FavoritesOperationFailure(
           FavoritesOperation.add,
           'cream',
-          'other',
+          AppMessageCode.favoritesSaveFailed,
         ),
       ),
     );

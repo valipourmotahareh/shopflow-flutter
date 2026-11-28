@@ -1,7 +1,7 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/notification_text.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
 
@@ -12,17 +12,19 @@ class NotificationInboxButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<NotificationsCubit?>();
-    if (cubit == null) return _button(0);
+    if (cubit == null) return _button(context, 0);
     return BlocSelector<NotificationsCubit, NotificationsState, int>(
       bloc: cubit,
       selector: (state) => state.unreadCount,
-      builder: (context, count) => _button(count),
+      builder: (context, count) => _button(context, count),
     );
   }
 
-  Widget _button(int count) => IconButton(
+  Widget _button(BuildContext context, int count) => IconButton(
     key: const ValueKey('notifications-access'),
-    tooltip: count == 0 ? NotificationText.inbox : NotificationText.unreadCount(count),
+    tooltip: count == 0
+        ? context.l10n.notificationInbox
+        : context.l10n.notificationUnreadCount(count),
     onPressed: onPressed,
     icon: Badge(
       isLabelVisible: count > 0,

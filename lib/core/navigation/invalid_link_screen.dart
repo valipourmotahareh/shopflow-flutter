@@ -1,5 +1,5 @@
+import '../localization/localizations_context.dart';
 import 'package:flutter/material.dart';
-import '../localization/app_text.dart';
 import 'app_navigation.dart';
 import 'app_destination.dart';
 
@@ -8,9 +8,9 @@ class InvalidLinkScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text(AppText.invalidLinkTitle)),
+      appBar: AppBar(title: Text(context.l10n.appInvalidLinkTitle)),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -19,8 +19,8 @@ class InvalidLinkScreen extends StatelessWidget {
             children: [
               const Icon(Icons.link_off, size: 56),
               const SizedBox(height: 16),
-              const Text(
-                AppText.invalidLinkMessage,
+              Text(
+                context.l10n.appInvalidLinkMessage,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -35,7 +35,7 @@ class InvalidLinkScreen extends StatelessWidget {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   }
                 },
-                child: const Text(AppText.backToProducts),
+                child: Text(context.l10n.appBackToProducts),
               ),
             ],
           ),

@@ -1,6 +1,6 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/catalog_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../domain/models/product_details.dart';
@@ -39,11 +39,7 @@ final class ProductDetailsCubit extends Cubit<ProductDetailsStatus> {
       }
     } catch (_) {
       if (isClosed || version != _requestVersion) return;
-      emit(
-        const ProductDetailsFailure(
-          CatalogText.detailsFailed,
-        ),
-      );
+      emit(const ProductDetailsFailure(AppMessageCode.catalogDetailsFailed));
     }
   }
 }

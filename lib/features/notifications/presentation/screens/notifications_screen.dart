@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/notification_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
@@ -38,14 +38,14 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
       appBar: AppBar(
-        title: const Text(NotificationText.inboxTitle),
+        title: Text(context.l10n.notificationInboxTitle),
         actions: [
           IconButton(
             key: const ValueKey('notification-demo-controls'),
-            tooltip: NotificationText.demoControls,
+            tooltip: context.l10n.notificationDemoControls,
             icon: const Icon(Icons.science_outlined),
             onPressed: () => showModalBottomSheet<void>(
               context: context,
@@ -53,8 +53,8 @@ class NotificationsScreen extends StatelessWidget {
               useSafeArea: true,
               builder: (_) => BlocProvider.value(
                 value: context.read<NotificationsCubit>(),
-                child: const Directionality(
-                  textDirection: TextDirection.rtl,
+                child: Directionality(
+                  textDirection: Directionality.of(context),
                   child: NotificationDemoControls(),
                 ),
               ),
@@ -70,49 +70,47 @@ class NotificationsScreen extends StatelessWidget {
             if ((state.status is NotificationsInitial ||
                     state.status is NotificationsLoading) &&
                 state.items.isEmpty) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: NotificationText.restoring,
+                  semanticsLabel: context.l10n.notificationRestoring,
                 ),
               );
             }
             return Column(
               children: [
-                if (state.status case NotificationsFailure(:final message))
+                if (state.status case NotificationsFailure(:final code))
                   MaterialBanner(
-                    content: Text(message),
+                    content: Text(localizeMessage(context.l10n, code)),
                     actions: [
                       TextButton(
                         onPressed: cubit.restore,
-                        child: const Text(AppText.retry),
+                        child: Text(context.l10n.appRetry),
                       ),
                     ],
                   ),
                 if (state.operation case NotificationOperationFailure(
-                  :final message,
+                  :final code,
                 ))
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
-                      message,
+                      localizeMessage(context.l10n, code),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   ),
                 if (state.platform is NotificationPermissionDenied)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(12),
-                    child: Text(
-                      NotificationText.permissionHint,
-                    ),
+                    child: Text(context.l10n.notificationPermissionHint),
                   ),
                 if (state.platform case NotificationPlatformUnavailable(
-                  :final message,
+                  :final code,
                 ))
                   Padding(
                     padding: const EdgeInsets.all(12),
-                    child: Text(message),
+                    child: Text(localizeMessage(context.l10n, code)),
                   ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -122,7 +120,10 @@ class NotificationsScreen extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      NotificationText.summary(state.items.length, state.unreadCount),
+                      context.l10n.notificationSummary(
+                        state.items.length,
+                        state.unreadCount,
+                      ),
                       key: const ValueKey('notification-unread-count'),
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
@@ -130,9 +131,7 @@ class NotificationsScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: state.items.isEmpty
-                      ? const Center(
-                          child: Text(NotificationText.empty),
-                        )
+                      ? Center(child: Text(context.l10n.notificationEmpty))
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           itemCount: state.items.length,
@@ -157,15 +156,17 @@ class NotificationsScreen extends StatelessWidget {
                                     Icons.person_outline,
                                 }),
                                 trailing: notification.isRead
-                                    ? const Icon(
+                                    ? Icon(
                                         Icons.done,
-                                        semanticLabel: NotificationText.read,
+                                        semanticLabel:
+                                            context.l10n.notificationRead,
                                       )
                                     : Icon(
                                         Icons.circle,
                                         size: 12,
                                         color: colors.primary,
-                                        semanticLabel: NotificationText.unread,
+                                        semanticLabel:
+                                            context.l10n.notificationUnread,
                                       ),
                                 title: Text(
                                   notification.title,

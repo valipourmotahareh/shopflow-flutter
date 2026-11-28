@@ -1,4 +1,4 @@
-import '../../../core/localization/account_text.dart';
+import '../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 final class DemoUser extends Equatable {
@@ -23,21 +23,21 @@ const demoUser = DemoUser(
 );
 
 final class DemoLoginException implements Exception {
-  const DemoLoginException(this.message);
+  const DemoLoginException(this.code);
 
-  final String message;
+  final AppMessageCode code;
 }
 
-String? validateDemoEmail(String email) {
-  if (email.trim().isEmpty) return AccountText.emailRequired;
+AppMessageCode? validateDemoEmail(String email) {
+  if (email.trim().isEmpty) return AppMessageCode.accountEmailRequired;
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.trim())) {
-    return AccountText.emailInvalid;
+    return AppMessageCode.accountEmailInvalid;
   }
   return null;
 }
 
-String? validateDemoPassword(String password) =>
-    password.trim().isEmpty ? AccountText.passwordRequired : null;
+AppMessageCode? validateDemoPassword(String password) =>
+    password.trim().isEmpty ? AppMessageCode.accountPasswordRequired : null;
 
 DemoUser authenticateDemoAccount({
   required String email,
@@ -46,7 +46,7 @@ DemoUser authenticateDemoAccount({
   final inputError = validateDemoEmail(email) ?? validateDemoPassword(password);
   if (inputError != null) throw DemoLoginException(inputError);
   if (email.trim().toLowerCase() != demoEmail || password != demoPassword) {
-    throw const DemoLoginException(AccountText.invalidCredentials);
+    throw const DemoLoginException(AppMessageCode.accountInvalidCredentials);
   }
   return demoUser;
 }

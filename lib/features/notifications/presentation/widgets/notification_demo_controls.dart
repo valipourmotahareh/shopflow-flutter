@@ -1,7 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/notification_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../cubit/notifications_cubit.dart';
@@ -28,13 +29,11 @@ class NotificationDemoControls extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                NotificationText.demoControls,
+                context.l10n.notificationDemoControls,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              const Text(
-                NotificationText.demoHint,
-              ),
+              Text(context.l10n.notificationDemoHint),
               const SizedBox(height: 16),
               for (final type in DemoNotificationType.values)
                 Padding(
@@ -54,9 +53,12 @@ class NotificationDemoControls extends StatelessWidget {
                       DemoNotificationType.account => Icons.person_outline,
                     }),
                     label: Text(switch (type) {
-                      DemoNotificationType.product => NotificationText.sendProduct,
-                      DemoNotificationType.general => NotificationText.sendGeneral,
-                      DemoNotificationType.account => NotificationText.sendAccount,
+                      DemoNotificationType.product =>
+                        context.l10n.notificationSendProduct,
+                      DemoNotificationType.general =>
+                        context.l10n.notificationSendGeneral,
+                      DemoNotificationType.account =>
+                        context.l10n.notificationSendAccount,
                     }),
                   ),
                 ),
@@ -65,26 +67,26 @@ class NotificationDemoControls extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () => AppNavigation.maybeOf(context)?.authenticate(),
-                  child: const Text(NotificationText.accountSignIn),
+                  child: Text(context.l10n.notificationAccountSignIn),
                 ),
               TextButton.icon(
                 key: const ValueKey('notification-permission'),
                 onPressed: busy ? null : cubit.requestPermission,
                 icon: const Icon(Icons.notifications_active_outlined),
-                label: const Text(NotificationText.requestPermission),
+                label: Text(context.l10n.notificationRequestPermission),
               ),
               if (busy) const LinearProgressIndicator(),
               if (state.operation case NotificationOperationFailure(
-                :final message,
+                :final code,
               ))
                 Text(
-                  message,
+                  localizeMessage(context.l10n, code),
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               if (state.operation case NotificationOperationSuccess(
-                :final message,
+                :final code,
               ))
-                Text(message),
+                Text(localizeMessage(context.l10n, code)),
             ],
           );
         },

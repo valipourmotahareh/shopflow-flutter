@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -83,6 +84,9 @@ void main() {
         expect(() => details.images.clear(), throwsUnsupportedError);
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Center(
                 child: SizedBox(
@@ -208,7 +212,12 @@ void main() {
             ),
             BlocProvider.value(value: cubit),
           ],
-          child: const MaterialApp(home: ProductDetailsScreen(productId: id)),
+          child: MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ProductDetailsScreen(productId: id),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -227,6 +236,9 @@ void main() {
       for (final size in [const Size(72, 72), const Size(150, 120)]) {
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Center(
               child: SizedBox.fromSize(
                 size: size,

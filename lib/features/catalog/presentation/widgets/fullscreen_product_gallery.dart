@@ -1,8 +1,8 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/localization/catalog_text.dart';
 import '../../domain/models/product_details.dart';
 
 class FullscreenProductGallery extends StatefulWidget {
@@ -74,7 +74,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
           leading: IconButton(
-            tooltip: CatalogText.closeGallery,
+            tooltip: context.l10n.catalogCloseGallery,
             onPressed: _close,
             icon: const Icon(Icons.close),
           ),
@@ -85,7 +85,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
           actions: [
             if (_isZoomed)
               IconButton(
-                tooltip: CatalogText.resetZoom,
+                tooltip: context.l10n.catalogResetZoom,
                 onPressed: _resetZoom,
                 icon: const Icon(Icons.zoom_out_map),
               ),

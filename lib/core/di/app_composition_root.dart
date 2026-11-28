@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:flutter/widgets.dart';
 
 import '../telemetry/analytics.dart';
 import '../../features/account/data/repositories/shared_preferences_auth_repository.dart';
@@ -33,6 +34,7 @@ final class AppCompositionRoot {
     Analytics analytics = const Analytics(),
     NotificationRepository? notificationRepository,
     SystemNotificationGateway? notificationGateway,
+    Locale locale = const Locale('fa'),
   }) : _container = GetIt.asNewInstance() {
     _container.registerSingleton<Analytics>(analytics);
     _registerRepositories(
@@ -41,6 +43,7 @@ final class AppCompositionRoot {
       cartRepository: cartRepository,
       notificationRepository: notificationRepository,
       notificationGateway: notificationGateway,
+      locale: locale,
     );
     _registerCubits(
       favoritesRepository: favoritesRepository,
@@ -56,6 +59,7 @@ final class AppCompositionRoot {
     required CartRepository? cartRepository,
     required NotificationRepository? notificationRepository,
     required SystemNotificationGateway? notificationGateway,
+    required Locale locale,
   }) {
     _container.registerSingleton<ProductRepository>(
       productRepository ?? MockProductRepository(),
@@ -67,7 +71,7 @@ final class AppCompositionRoot {
       notificationRepository ?? SharedPreferencesNotificationRepository(),
     );
     _container.registerSingleton<SystemNotificationGateway>(
-      notificationGateway ?? FlutterSystemNotificationGateway(),
+      notificationGateway ?? FlutterSystemNotificationGateway(locale: locale),
     );
     _container.registerLazySingleton<CartRepository>(
       () =>

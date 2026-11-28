@@ -1,7 +1,6 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/favorites_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../../catalog/domain/repositories/product_repository.dart';
@@ -120,9 +119,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       if (version != _sessionVersion) return false;
       emit(
         state.copyWith(
-          status: const FavoritesFailure(
-            FavoritesText.restoreFailed,
-          ),
+          status: const FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
         ),
       );
       return false;
@@ -141,7 +138,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
                   ? FavoritesOperation.remove
                   : FavoritesOperation.add,
               productId,
-              FavoritesText.signInRequired,
+              AppMessageCode.favoritesSignInRequired,
             ),
           ),
         );
@@ -173,7 +170,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
                 operationStatus: FavoritesOperationFailure(
                   operation,
                   productId,
-                  AppText.productNotFound,
+                  AppMessageCode.appProductNotFound,
                 ),
               ),
             );
@@ -211,8 +208,8 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
               operation,
               productId,
               persisting
-                  ? FavoritesText.saveFailed
-                  : FavoritesText.productLoadFailed,
+                  ? AppMessageCode.favoritesSaveFailed
+                  : AppMessageCode.favoritesProductLoadFailed,
             ),
           ),
         );

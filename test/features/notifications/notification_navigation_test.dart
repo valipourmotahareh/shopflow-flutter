@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -126,7 +127,12 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: cubit,
-        child: const MaterialApp(home: NotificationsScreen()),
+        child: MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NotificationsScreen(),
+        ),
       ),
     );
     expect(find.text('اعلانی برای نمایش وجود ندارد.'), findsOneWidget);

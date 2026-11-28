@@ -1,8 +1,8 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/notification_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
@@ -47,7 +47,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             platform: const NotificationPlatformUnavailable(
-              NotificationText.platformUnavailable,
+              AppMessageCode.notificationPlatformUnavailable,
             ),
           ),
         );
@@ -97,7 +97,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           status: const NotificationsFailure(
-            NotificationText.restoreFailed,
+            AppMessageCode.notificationRestoreFailed,
           ),
         ),
       );
@@ -117,7 +117,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           platform: const NotificationPlatformUnavailable(
-            NotificationText.cleanupFailed,
+            AppMessageCode.notificationCleanupFailed,
           ),
         ),
       );
@@ -147,7 +147,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           platform: const NotificationPlatformUnavailable(
-            NotificationText.permissionUnavailable,
+            AppMessageCode.notificationPermissionUnavailable,
           ),
         ),
       );
@@ -164,7 +164,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             operation: const NotificationOperationFailure(
-              NotificationText.accountRequired,
+              AppMessageCode.notificationAccountRequired,
             ),
           ),
         );
@@ -204,7 +204,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             operation: const NotificationOperationFailure(
-              NotificationText.saveFailed,
+              AppMessageCode.notificationSaveFailed,
             ),
           ),
         );
@@ -228,7 +228,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
     if (version != _scopeVersion) return;
     await _restore(version);
     if (version != _scopeVersion) return;
-    var message = NotificationText.savedWithoutPermission;
+    var code = AppMessageCode.notificationSavedWithoutPermission;
     if (await _requestPermission()) {
       if (version != _scopeVersion) return;
       try {
@@ -237,16 +237,14 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
           if (notification.systemId case final id?) await _platform.cancel(id);
           return;
         }
-        message = NotificationText.savedAndRequested;
+        code = AppMessageCode.notificationSavedAndRequested;
       } catch (_) {
-        message = NotificationText.displayFailed;
-        emit(
-          state.copyWith(platform: NotificationPlatformUnavailable(message)),
-        );
+        code = AppMessageCode.notificationDisplayFailed;
+        emit(state.copyWith(platform: NotificationPlatformUnavailable(code)));
       }
     }
     if (version == _scopeVersion) {
-      emit(state.copyWith(operation: NotificationOperationSuccess(message)));
+      emit(state.copyWith(operation: NotificationOperationSuccess(code)));
     }
   }
 
@@ -295,7 +293,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
             emit(
               state.copyWith(
                 operation: const NotificationOperationFailure(
-                  NotificationText.readFailed,
+                  AppMessageCode.notificationReadFailed,
                 ),
               ),
             );

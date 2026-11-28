@@ -1,7 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/account_text.dart';
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -13,9 +14,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text(AccountText.profileTitle)),
+      appBar: AppBar(title: Text(context.l10n.accountProfileTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<AuthCubit, AuthState>(
@@ -45,17 +46,15 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        AccountText.profileId(user.id),
+                        context.l10n.accountProfileId(user.id),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        AccountText.demoProfileDescription,
-                      ),
+                      Text(context.l10n.accountDemoProfileDescription),
                       const SizedBox(height: 24),
                       if (failure is AuthOperationFailure) ...[
                         Text(
-                          failure.message,
+                          localizeMessage(context.l10n, failure.code),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
                           ),
@@ -67,7 +66,11 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: busy
                             ? null
                             : context.read<AuthCubit>().logout,
-                        child: Text(busy ? AccountText.signingOut : AccountText.signOut),
+                        child: Text(
+                          busy
+                              ? context.l10n.accountSigningOut
+                              : context.l10n.accountSignOut,
+                        ),
                       ),
                     ],
                   ),

@@ -1,6 +1,6 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/account_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../domain/demo_account.dart';
@@ -47,7 +47,7 @@ final class AuthCubit extends Cubit<AuthState> {
     } on DemoLoginException catch (error) {
       emit(
         state.copyWith(
-          operation: AuthOperationFailure(AuthOperation.login, error.message),
+          operation: AuthOperationFailure(AuthOperation.login, error.code),
         ),
       );
     } catch (_) {
@@ -56,7 +56,7 @@ final class AuthCubit extends Cubit<AuthState> {
         state.copyWith(
           operation: const AuthOperationFailure(
             AuthOperation.login,
-            AccountText.sessionSaveFailed,
+            AppMessageCode.accountSessionSaveFailed,
           ),
         ),
       );
@@ -85,7 +85,7 @@ final class AuthCubit extends Cubit<AuthState> {
         state.copyWith(
           operation: const AuthOperationFailure(
             AuthOperation.logout,
-            AccountText.logoutSaveFailed,
+            AppMessageCode.accountLogoutSaveFailed,
           ),
         ),
       );
@@ -125,7 +125,7 @@ final class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           session: const AuthRestoreFailure(
-            AccountText.sessionRestoreFailed,
+            AppMessageCode.accountSessionRestoreFailed,
           ),
         ),
       );

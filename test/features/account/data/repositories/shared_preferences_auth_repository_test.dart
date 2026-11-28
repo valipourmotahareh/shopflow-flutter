@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/account/data/repositories/shared_preferences_auth_repository.dart';
 import 'package:shopflow/features/account/domain/demo_account.dart';
@@ -37,28 +38,40 @@ void main() {
   );
 
   const invalidInputs = [
-    (email: '', password: demoPassword, message: 'ایمیل را وارد کنید.'),
-    (email: demoEmail, password: '', message: 'رمز عبور را وارد کنید.'),
-    (email: demoEmail, password: '   ', message: 'رمز عبور را وارد کنید.'),
+    (
+      email: '',
+      password: demoPassword,
+      code: AppMessageCode.accountEmailRequired,
+    ),
+    (
+      email: demoEmail,
+      password: '',
+      code: AppMessageCode.accountPasswordRequired,
+    ),
+    (
+      email: demoEmail,
+      password: '   ',
+      code: AppMessageCode.accountPasswordRequired,
+    ),
     (
       email: 'not-an-email',
       password: demoPassword,
-      message: 'یک ایمیل معتبر وارد کنید.',
+      code: AppMessageCode.accountEmailInvalid,
     ),
     (
       email: demoEmail,
       password: 'wrong',
-      message: 'ایمیل یا رمز عبور آزمایشی نادرست است.',
+      code: AppMessageCode.accountInvalidCredentials,
     ),
     (
       email: 'other@shopflow.example',
       password: demoPassword,
-      message: 'ایمیل یا رمز عبور آزمایشی نادرست است.',
+      code: AppMessageCode.accountInvalidCredentials,
     ),
     (
       email: demoEmail,
       password: ' $demoPassword ',
-      message: 'ایمیل یا رمز عبور آزمایشی نادرست است.',
+      code: AppMessageCode.accountInvalidCredentials,
     ),
   ];
   for (var index = 0; index < invalidInputs.length; index++) {
@@ -70,9 +83,9 @@ void main() {
           repository.login(email: input.email, password: input.password),
           throwsA(
             isA<DemoLoginException>().having(
-              (error) => error.message,
-              'message',
-              input.message,
+              (error) => error.code,
+              'code',
+              input.code,
             ),
           ),
         );

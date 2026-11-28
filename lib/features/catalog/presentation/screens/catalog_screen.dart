@@ -1,10 +1,10 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/catalog_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../domain/models/product_query.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../../core/navigation/app_destination.dart';
@@ -104,10 +104,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
       appBar: AppBar(
-        title: const Text(AppText.catalogTitle),
+        title: Text(context.l10n.appCatalogTitle),
         actions: [
           NotificationInboxButton(
             onPressed: () {
@@ -185,10 +185,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 child: Text(
                                   state.status is CatalogSuccess ||
                                           state.status is CatalogEmpty
-                                      ? CatalogText.resultCount(state.totalCount, state.products.length)
+                                      ? context.l10n.catalogResultCount(
+                                          state.totalCount,
+                                          state.products.length,
+                                        )
                                       : state.status is CatalogFailure
-                                      ? CatalogText.resultsUnavailable
-                                      : CatalogText.loadingResults,
+                                      ? context.l10n.catalogResultsUnavailable
+                                      : context.l10n.catalogLoadingResults,
                                   key: const ValueKey('catalog-loaded-count'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -246,17 +249,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   selector: (state) => state.paginationStatus,
                                   builder: (context, pagination) =>
                                       switch (pagination) {
-                                        PaginationLoading() => const Center(
+                                        PaginationLoading() => Center(
                                           child: CircularProgressIndicator(
                                             semanticsLabel:
-                                                CatalogText.loadMore,
+                                                context.l10n.catalogLoadMore,
                                           ),
                                         ),
-                                        PaginationFailure(:final message) =>
+                                        PaginationFailure(:final code) =>
                                           Column(
                                             children: [
                                               Text(
-                                                message,
+                                                localizeMessage(
+                                                  context.l10n,
+                                                  code,
+                                                ),
                                                 textAlign: TextAlign.center,
                                               ),
                                               const SizedBox(height: 8),
@@ -264,8 +270,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                 onPressed: context
                                                     .read<CatalogCubit>()
                                                     .loadMore,
-                                                child: const Text(
-                                                  CatalogText.retryMore,
+                                                child: Text(
+                                                  context.l10n.catalogRetryMore,
                                                 ),
                                               ),
                                             ],
@@ -276,12 +282,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                   onPressed: context
                                                       .read<CatalogCubit>()
                                                       .loadMore,
-                                                  child: const Text(
-                                                    CatalogText.loadMore,
+                                                  child: Text(
+                                                    context
+                                                        .l10n
+                                                        .catalogLoadMore,
                                                   ),
                                                 )
-                                              : const Text(
-                                                  CatalogText.allLoaded,
+                                              : Text(
+                                                  context.l10n.catalogAllLoaded,
                                                   textAlign: TextAlign.center,
                                                 ),
                                       },
@@ -295,23 +303,27 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(24),
                               child: switch (state.status) {
-                                CatalogInitial() || CatalogLoading() =>
-                                  const CircularProgressIndicator(
-                                    semanticsLabel: CatalogText.loadingProducts,
-                                  ),
-                                CatalogEmpty() => const Text(
-                                  CatalogText.empty,
+                                CatalogInitial() ||
+                                CatalogLoading() => CircularProgressIndicator(
+                                  semanticsLabel:
+                                      context.l10n.catalogLoadingProducts,
                                 ),
-                                CatalogFailure(:final message) => Column(
+                                CatalogEmpty() => Text(
+                                  context.l10n.catalogEmpty,
+                                ),
+                                CatalogFailure(:final code) => Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(message, textAlign: TextAlign.center),
+                                    Text(
+                                      localizeMessage(context.l10n, code),
+                                      textAlign: TextAlign.center,
+                                    ),
                                     const SizedBox(height: 16),
                                     FilledButton(
                                       onPressed: context
                                           .read<CatalogCubit>()
                                           .loadInitial,
-                                      child: const Text(AppText.retry),
+                                      child: Text(context.l10n.appRetry),
                                     ),
                                   ],
                                 ),

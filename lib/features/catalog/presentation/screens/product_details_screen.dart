@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/catalog_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_destination.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
@@ -22,11 +22,11 @@ class ProductDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            CatalogText.detailsTitle,
+          title: Text(
+            context.l10n.catalogDetailsTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -52,27 +52,29 @@ class ProductDetailsScreen extends StatelessWidget {
           top: false,
           child: BlocBuilder<ProductDetailsCubit, ProductDetailsStatus>(
             builder: (context, status) => switch (status) {
-              ProductDetailsInitial() ||
-              ProductDetailsLoading() => const Center(
+              ProductDetailsInitial() || ProductDetailsLoading() => Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: CatalogText.loadingDetails,
+                  semanticsLabel: context.l10n.catalogLoadingDetails,
                 ),
               ),
-              ProductDetailsNotFound() => const Center(
-                child: Text(AppText.productNotFound),
+              ProductDetailsNotFound() => Center(
+                child: Text(context.l10n.appProductNotFound),
               ),
-              ProductDetailsFailure(:final message) => Center(
+              ProductDetailsFailure(:final code) => Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(message, textAlign: TextAlign.center),
+                      Text(
+                        localizeMessage(context.l10n, code),
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () =>
                             context.read<ProductDetailsCubit>().load(productId),
-                        child: const Text(AppText.retry),
+                        child: Text(context.l10n.appRetry),
                       ),
                     ],
                   ),
@@ -110,8 +112,10 @@ class ProductDetailsScreen extends StatelessWidget {
                               ),
                               Text(
                                 details.product.isAvailable
-                                    ? CatalogText.stock(details.product.stock)
-                                    : AppText.unavailable,
+                                    ? context.l10n.catalogStock(
+                                        details.product.stock,
+                                      )
+                                    : context.l10n.appUnavailable,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: details.product.isAvailable
                                       ? theme.colorScheme.onSurfaceVariant
@@ -122,21 +126,30 @@ class ProductDetailsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            formatToman(details.product.price),
+                            formatToman(
+                              details.product.price,
+                              l10n: context.l10n,
+                            ),
                             style: theme.textTheme.headlineSmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 28),
-                          Text(CatalogText.description, style: theme.textTheme.titleMedium),
+                          Text(
+                            context.l10n.catalogDescription,
+                            style: theme.textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             details.description,
                             style: theme.textTheme.bodyLarge,
                           ),
                           const SizedBox(height: 28),
-                          Text(CatalogText.specifications, style: theme.textTheme.titleMedium),
+                          Text(
+                            context.l10n.catalogSpecifications,
+                            style: theme.textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 8),
                           for (final specification
                               in details.specifications.entries)

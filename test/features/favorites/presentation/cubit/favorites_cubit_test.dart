@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -133,7 +134,7 @@ void main() {
           FavoritesOperationFailure(
             operation,
             id,
-            'ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.',
+            AppMessageCode.favoritesSaveFailed,
           ),
         );
         expect(preferences.values[key], ['cream']);
@@ -211,7 +212,7 @@ void main() {
         const FavoritesOperationFailure(
           FavoritesOperation.add,
           'missing',
-          'محصول پیدا نشد.',
+          AppMessageCode.appProductNotFound,
         ),
       );
       products.failLookup = true;
@@ -221,7 +222,7 @@ void main() {
         const FavoritesOperationFailure(
           FavoritesOperation.add,
           'cream',
-          'دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.',
+          AppMessageCode.favoritesProductLoadFailed,
         ),
       );
       expect(preferences.control.writes, 0);

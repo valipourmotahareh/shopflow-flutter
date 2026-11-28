@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/favorites.dart';
@@ -26,12 +27,12 @@ final class FavoritesReady extends FavoritesStatus {
 }
 
 final class FavoritesFailure extends FavoritesStatus {
-  const FavoritesFailure(this.message);
+  const FavoritesFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 enum FavoritesOperation { add, remove }
@@ -68,14 +69,14 @@ final class FavoritesOperationSuccess extends FavoritesOperationStatus {
 }
 
 final class FavoritesOperationFailure extends FavoritesOperationStatus {
-  const FavoritesOperationFailure(this.operation, this.productId, this.message);
+  const FavoritesOperationFailure(this.operation, this.productId, this.code);
 
   final FavoritesOperation operation;
   final String productId;
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [operation, productId, message];
+  List<Object?> get props => [operation, productId, code];
 }
 
 final class FavoritesState extends Equatable {

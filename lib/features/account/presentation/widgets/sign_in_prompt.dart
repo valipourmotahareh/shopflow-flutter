@@ -1,6 +1,6 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/localization/account_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../screens/login_screen.dart';
 
@@ -43,7 +43,7 @@ class SignInPrompt extends StatelessWidget {
                 }
               },
               icon: const Icon(Icons.login),
-              label: const Text(AccountText.signInToAccount),
+              label: Text(context.l10n.accountSignInToAccount),
             ),
           ],
         ),

@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/favorites_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../../../core/navigation/app_navigation.dart';
@@ -18,17 +18,17 @@ class FavoritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: Directionality.of(context),
       child: Scaffold(
-        appBar: AppBar(title: const Text(AppText.favoritesTitle)),
+        appBar: AppBar(title: Text(context.l10n.appFavoritesTitle)),
         body: SafeArea(
           top: false,
           child: BlocBuilder<FavoritesCubit, FavoritesState>(
             builder: (context, state) {
               if (state.status is FavoritesGuest) {
-                return const SignInPrompt(
-                  title: FavoritesText.personalFavorites,
-                  message: FavoritesText.signInHint,
+                return SignInPrompt(
+                  title: context.l10n.favoritesPersonalFavorites,
+                  message: context.l10n.favoritesSignInHint,
                 );
               }
               final cubit = context.read<FavoritesCubit>();
@@ -39,9 +39,9 @@ class FavoritesScreen extends StatelessWidget {
                   state.status is FavoritesInitial ||
                   state.status is FavoritesLoading;
               if (loading && products.isEmpty) {
-                return const Center(
+                return Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: FavoritesText.restore,
+                    semanticsLabel: context.l10n.favoritesRestore,
                   ),
                 );
               }
@@ -54,24 +54,28 @@ class FavoritesScreen extends StatelessWidget {
                     const LinearProgressIndicator(),
                   if (restoreFailure is FavoritesFailure)
                     MaterialBanner(
-                      content: Text(restoreFailure.message),
+                      content: Text(
+                        localizeMessage(context.l10n, restoreFailure.code),
+                      ),
                       actions: [
                         TextButton(
                           onPressed: cubit.restore,
-                          child: const Text(AppText.retry),
+                          child: Text(context.l10n.appRetry),
                         ),
                       ],
                     )
                   else if (operationFailure is FavoritesOperationFailure)
                     MaterialBanner(
-                      content: Text(operationFailure.message),
+                      content: Text(
+                        localizeMessage(context.l10n, operationFailure.code),
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () => cubit.retryOperation(
                             operationFailure.operation,
                             operationFailure.productId,
                           ),
-                          child: const Text(AppText.retry),
+                          child: Text(context.l10n.appRetry),
                         ),
                       ],
                     ),
@@ -80,8 +84,8 @@ class FavoritesScreen extends StatelessWidget {
                         ? Center(
                             child: Text(
                               restoreFailure is FavoritesFailure
-                                  ? FavoritesText.unavailable
-                                  : FavoritesText.empty,
+                                  ? context.l10n.favoritesUnavailable
+                                  : context.l10n.favoritesEmpty,
                             ),
                           )
                         : ListView.builder(
@@ -104,7 +108,12 @@ class FavoritesScreen extends StatelessWidget {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                subtitle: Text(formatToman(product.price)),
+                                subtitle: Text(
+                                  formatToman(
+                                    product.price,
+                                    l10n: context.l10n,
+                                  ),
+                                ),
                                 trailing: FavoriteButton(productId: product.id),
                                 onTap: () {
                                   final navigation = AppNavigation.maybeOf(

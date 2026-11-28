@@ -1,8 +1,8 @@
+import '../core/localization/localized_message.dart';
+import '../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../core/localization/account_text.dart';
-import '../core/localization/app_text.dart';
 import '../features/cart/presentation/cubit/cart_cubit.dart';
 import '../features/cart/presentation/cubit/cart_state.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
@@ -39,13 +39,13 @@ class AppShell extends StatelessWidget {
               child: Scaffold(
                 body: Column(
                   children: [
-                    if (state.session case AuthRestoreFailure(:final message))
+                    if (state.session case AuthRestoreFailure(:final code))
                       MaterialBanner(
-                        content: Text(message),
+                        content: Text(localizeMessage(context.l10n, code)),
                         actions: [
                           TextButton(
                             onPressed: context.read<AuthCubit>().restore,
-                            child: const Text(AccountText.restoreSession),
+                            child: Text(context.l10n.accountRestoreSession),
                           ),
                         ],
                       ),
@@ -66,22 +66,22 @@ class AppShell extends StatelessWidget {
                       onDestinationSelected(index);
                     },
                     destinations: [
-                      const NavigationDestination(
+                      NavigationDestination(
                         key: ValueKey('tab-catalog'),
                         icon: Icon(Icons.storefront_outlined),
                         selectedIcon: Icon(Icons.storefront),
-                        label: AppText.storeTitle,
+                        label: context.l10n.appStoreTitle,
                       ),
-                      const NavigationDestination(
+                      NavigationDestination(
                         key: ValueKey('tab-favorites'),
                         icon: Icon(Icons.favorite_border),
                         selectedIcon: Icon(Icons.favorite),
-                        label: AppText.favoritesTitle,
+                        label: context.l10n.appFavoritesTitle,
                       ),
                       NavigationDestination(
                         key: const ValueKey('tab-cart'),
                         icon: Semantics(
-                          label: AppText.cartCount(count),
+                          label: context.l10n.appCartCount(count),
                           child: Badge(
                             key: const ValueKey('cart-access'),
                             isLabelVisible: count > 0,
@@ -89,13 +89,13 @@ class AppShell extends StatelessWidget {
                             child: const Icon(Icons.shopping_bag_outlined),
                           ),
                         ),
-                        label: AppText.cartTitle,
+                        label: context.l10n.appCartTitle,
                       ),
-                      const NavigationDestination(
+                      NavigationDestination(
                         key: ValueKey('account-access'),
                         icon: Icon(Icons.person_outline),
                         selectedIcon: Icon(Icons.person),
-                        label: AppText.accountTitle,
+                        label: context.l10n.appAccountTitle,
                       ),
                     ],
                   ),
@@ -104,16 +104,16 @@ class AppShell extends StatelessWidget {
             ),
           ),
           if (restoring)
-            const Scaffold(
+            Scaffold(
               body: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(
-                      semanticsLabel: AccountText.restoringSessionLabel,
+                      semanticsLabel: context.l10n.accountRestoringSessionLabel,
                     ),
                     SizedBox(height: 16),
-                    Text(AccountText.restoringSession),
+                    Text(context.l10n.accountRestoringSession),
                   ],
                 ),
               ),

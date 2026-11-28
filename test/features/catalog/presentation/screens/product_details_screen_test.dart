@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -80,6 +81,9 @@ Widget withoutAssets(Widget child) =>
 
 Widget galleryApp(ProductDetails value) => withoutAssets(
   MaterialApp(
+    locale: const Locale('fa'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: Directionality(
         textDirection: TextDirection.rtl,
@@ -113,6 +117,9 @@ Widget screenApp(ProductDetailsCubit cubit, {TextScaler? textScaler}) =>
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider.value(
             value: cubit,
             child: textScaler == null
@@ -331,6 +338,9 @@ void main() {
     await tester.pumpWidget(
       withoutAssets(
         MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
               child: Column(

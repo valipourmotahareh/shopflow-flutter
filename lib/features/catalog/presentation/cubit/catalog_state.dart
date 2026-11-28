@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/product.dart';
@@ -27,12 +28,12 @@ final class CatalogEmpty extends CatalogStatus {
 }
 
 final class CatalogFailure extends CatalogStatus {
-  const CatalogFailure(this.message);
+  const CatalogFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 sealed class PaginationStatus extends Equatable {
@@ -51,12 +52,12 @@ final class PaginationLoading extends PaginationStatus {
 }
 
 final class PaginationFailure extends PaginationStatus {
-  const PaginationFailure(this.message);
+  const PaginationFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 final class CatalogState extends Equatable {

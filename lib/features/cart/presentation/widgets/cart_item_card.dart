@@ -1,6 +1,6 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/localization/cart_text.dart';
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../../domain/entities/cart_item.dart';
@@ -50,7 +50,11 @@ class CartItemCard extends StatelessWidget {
                     children: [
                       Text(product.name, style: theme.textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      Text(CartText.unitPrice(formatToman(product.price))),
+                      Text(
+                        context.l10n.cartUnitPrice(
+                          formatToman(product.price, l10n: context.l10n),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -64,7 +68,7 @@ class CartItemCard extends StatelessWidget {
               children: [
                 IconButton.filledTonal(
                   key: ValueKey('cart-increment-${product.id}'),
-                  tooltip: CartText.increment(product.name),
+                  tooltip: context.l10n.cartIncrement(product.name),
                   onPressed: !busy && item.quantity < product.stock
                       ? onIncrement
                       : null,
@@ -73,15 +77,15 @@ class CartItemCard extends StatelessWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    CartText.quantity(item.quantity),
+                    context.l10n.cartQuantity(item.quantity),
                     key: ValueKey('cart-quantity-${product.id}'),
                   ),
                 ),
                 IconButton.filledTonal(
                   key: ValueKey('cart-decrement-${product.id}'),
                   tooltip: item.quantity == 1
-                      ? CartText.removeLast(product.name)
-                      : CartText.decrement(product.name),
+                      ? context.l10n.cartRemoveLast(product.name)
+                      : context.l10n.cartDecrement(product.name),
                   onPressed: busy ? null : onDecrement,
                   icon: const Icon(Icons.remove),
                 ),
@@ -89,13 +93,15 @@ class CartItemCard extends StatelessWidget {
                   key: ValueKey('cart-remove-${product.id}'),
                   onPressed: busy ? null : onRemove,
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text(CartText.remove),
+                  label: Text(context.l10n.cartRemove),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              CartText.itemTotal(formatToman(item.totalAmount)),
+              context.l10n.cartItemTotal(
+                formatToman(item.totalAmount, l10n: context.l10n),
+              ),
               style: theme.textTheme.titleSmall,
             ),
           ],

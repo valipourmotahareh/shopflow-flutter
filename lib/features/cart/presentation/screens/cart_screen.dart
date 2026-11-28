@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/cart_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
@@ -35,9 +35,9 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text(AppText.cartTitle)),
+      appBar: AppBar(title: Text(context.l10n.appCartTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<CartCubit, CartState>(
@@ -49,16 +49,19 @@ class _CartScreenState extends State<CartScreen> {
                 loading ||
                 state.operationStatus is CartOperationLoading;
             final message = switch (state.status) {
-              CartFailure(:final message) => message,
+              CartFailure(:final code) => localizeMessage(context.l10n, code),
               _ => switch (state.operationStatus) {
-                CartOperationFailure(:final message) => message,
+                CartOperationFailure(:final code) => localizeMessage(
+                  context.l10n,
+                  code,
+                ),
                 _ => null,
               },
             };
             if (loading && state.items.isEmpty) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: CartText.restore,
+                  semanticsLabel: context.l10n.cartRestore,
                 ),
               );
             }
@@ -70,8 +73,8 @@ class _CartScreenState extends State<CartScreen> {
                     SizedBox(
                       height: 4,
                       child: busy
-                          ? const LinearProgressIndicator(
-                              semanticsLabel: CartText.saving,
+                          ? LinearProgressIndicator(
+                              semanticsLabel: context.l10n.cartSaving,
                             )
                           : null,
                     ),
@@ -94,8 +97,8 @@ class _CartScreenState extends State<CartScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    const Text(
-                                      CartText.restoreHint,
+                                    Text(
+                                      context.l10n.cartRestoreHint,
                                       textAlign: TextAlign.center,
                                     ),
                                     TextButton.icon(
@@ -106,14 +109,14 @@ class _CartScreenState extends State<CartScreen> {
                                               (cubit) => cubit.restore(),
                                             ),
                                       icon: const Icon(Icons.refresh),
-                                      label: const Text(CartText.restore),
+                                      label: Text(context.l10n.cartRestore),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
                           if (state.items.isEmpty)
-                            const SliverFillRemaining(
+                            SliverFillRemaining(
                               hasScrollBody: false,
                               child: Center(
                                 child: Padding(
@@ -126,7 +129,7 @@ class _CartScreenState extends State<CartScreen> {
                                         size: 64,
                                       ),
                                       SizedBox(height: 16),
-                                      Text(CartText.empty),
+                                      Text(context.l10n.cartEmpty),
                                     ],
                                   ),
                                 ),
@@ -176,10 +179,17 @@ class _CartScreenState extends State<CartScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(CartText.totalCount(state.totalItemCount)),
+                            Text(
+                              context.l10n.cartTotalCount(state.totalItemCount),
+                            ),
                             const SizedBox(height: 8),
                             Text(
-                              CartText.totalAmount(formatToman(state.totalAmount)),
+                              context.l10n.cartTotalAmount(
+                                formatToman(
+                                  state.totalAmount,
+                                  l10n: context.l10n,
+                                ),
+                              ),
                               key: const ValueKey('cart-total'),
                               style: Theme.of(context).textTheme.titleMedium,
                             ),

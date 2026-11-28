@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/catalog/domain/entities/product.dart';
 import 'package:shopflow/features/catalog/domain/models/product_query.dart';
@@ -95,31 +96,53 @@ void main() {
       const CatalogLoading(),
       const CatalogSuccess(),
       const CatalogEmpty(),
-      const CatalogFailure('Failed'),
+      const CatalogFailure(AppMessageCode.catalogLoadFailed),
     ];
     expect(catalogStatuses.toSet(), hasLength(5));
-    expect(const CatalogFailure('Failed'), CatalogFailure('Failed'));
     expect(
-      const CatalogFailure('Failed'),
-      isNot(const CatalogFailure('Other')),
+      const CatalogFailure(AppMessageCode.catalogLoadFailed),
+      CatalogFailure(AppMessageCode.catalogLoadFailed),
     );
-    expect(const PaginationFailure('Failed'), PaginationFailure('Failed'));
     expect(
-      const PaginationFailure('Failed'),
-      isNot(const PaginationFailure('Other')),
+      const CatalogFailure(AppMessageCode.catalogLoadFailed),
+      isNot(const CatalogFailure(AppMessageCode.catalogLoadMoreFailed)),
+    );
+    expect(
+      const PaginationFailure(AppMessageCode.catalogLoadFailed),
+      PaginationFailure(AppMessageCode.catalogLoadFailed),
+    );
+    expect(
+      const PaginationFailure(AppMessageCode.catalogLoadFailed),
+      isNot(const PaginationFailure(AppMessageCode.catalogLoadMoreFailed)),
     );
     expect(<PaginationStatus>{
       const PaginationIdle(),
       const PaginationLoading(),
-      const PaginationFailure('Failed'),
+      const PaginationFailure(AppMessageCode.catalogLoadFailed),
     }, hasLength(3));
     expect(
-      CatalogState(status: const CatalogFailure('Failed')),
-      isNot(CatalogState(status: const CatalogFailure('Other'))),
+      CatalogState(
+        status: const CatalogFailure(AppMessageCode.catalogLoadFailed),
+      ),
+      isNot(
+        CatalogState(
+          status: const CatalogFailure(AppMessageCode.catalogLoadMoreFailed),
+        ),
+      ),
     );
     expect(
-      CatalogState(paginationStatus: const PaginationFailure('Failed')),
-      isNot(CatalogState(paginationStatus: const PaginationFailure('Other'))),
+      CatalogState(
+        paginationStatus: const PaginationFailure(
+          AppMessageCode.catalogLoadFailed,
+        ),
+      ),
+      isNot(
+        CatalogState(
+          paginationStatus: const PaginationFailure(
+            AppMessageCode.catalogLoadMoreFailed,
+          ),
+        ),
+      ),
     );
   });
 
@@ -146,7 +169,9 @@ void main() {
     () {
       final state = CatalogState(
         status: const CatalogSuccess(),
-        paginationStatus: const PaginationFailure('Failed'),
+        paginationStatus: const PaginationFailure(
+          AppMessageCode.catalogLoadFailed,
+        ),
         products: [product()],
         query: const ProductQuery(search: 'cream', page: 2),
         hasMore: true,
@@ -165,8 +190,10 @@ void main() {
 
   test('copyWith clears failures by replacing typed status payloads', () {
     final state = CatalogState(
-      status: const CatalogFailure('Initial failure'),
-      paginationStatus: const PaginationFailure('Next page failure'),
+      status: const CatalogFailure(AppMessageCode.catalogLoadFailed),
+      paginationStatus: const PaginationFailure(
+        AppMessageCode.catalogLoadMoreFailed,
+      ),
     );
 
     final copy = state.copyWith(

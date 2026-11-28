@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/favorites_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
@@ -48,9 +48,9 @@ class FavoriteButton extends StatelessWidget {
         final navigation = AppNavigation.maybeOf(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(failure.message),
+            content: Text(localizeMessage(context.l10n, failure.code)),
             action: SnackBarAction(
-              label: AppText.retry,
+              label: context.l10n.appRetry,
               onPressed: () => navigation != null
                   ? navigation.favorite(productId)
                   : cubit.retryOperation(failure.operation, productId),
@@ -79,12 +79,12 @@ class FavoriteButton extends StatelessWidget {
           ),
           color: selected ? Theme.of(context).colorScheme.primary : null,
           tooltip: restoreFailure is FavoritesFailure
-              ? restoreFailure.message
+              ? localizeMessage(context.l10n, restoreFailure.code)
               : restoring
-              ? FavoritesText.restoring
+              ? context.l10n.favoritesRestoring
               : selected
-              ? FavoritesText.remove
-              : FavoritesText.add,
+              ? context.l10n.favoritesRemove
+              : context.l10n.favoritesAdd,
           onPressed:
               restoring ||
                   (operationFailure is FavoritesOperationLoading &&

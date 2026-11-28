@@ -1,7 +1,7 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/app_text.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 
@@ -13,10 +13,10 @@ class CartBadgeButton extends StatelessWidget {
   Widget build(BuildContext context) => BlocSelector<CartCubit, CartState, int>(
     selector: (state) => state.totalItemCount,
     builder: (context, count) => Semantics(
-      label: AppText.cartCount(count),
+      label: context.l10n.appCartCount(count),
       child: IconButton(
         key: const ValueKey('cart-access'),
-        tooltip: AppText.cartTitle,
+        tooltip: context.l10n.appCartTitle,
         onPressed: onPressed,
         icon: Badge.count(
           count: count,

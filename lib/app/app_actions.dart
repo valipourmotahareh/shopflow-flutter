@@ -1,8 +1,10 @@
+import '../core/errors/app_message_code.dart';
+import '../core/localization/localized_message.dart';
+import '../core/localization/localizations_context.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/localization/notification_text.dart';
 import '../core/navigation/app_destination.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
 import '../features/favorites/presentation/cubit/favorites_cubit.dart';
@@ -106,7 +108,7 @@ final class NotificationAction {
     if (tap.ownerId != null) {
       if (!await authenticate() || !isActive()) return;
       if (auth.state.user?.id != tap.ownerId) {
-        _showMessage(NotificationText.wrongOwner);
+        _showMessage(AppMessageCode.notificationWrongOwner);
         return;
       }
     }
@@ -114,18 +116,18 @@ final class NotificationAction {
     final notification = await notifications.open(tap);
     if (!isActive()) return;
     if (notification == null) {
-      _showMessage(NotificationText.openFailed);
+      _showMessage(AppMessageCode.notificationOpenFailed);
       return;
     }
     await openDestination(notification.destination);
   }
 
-  void _showMessage(String message) {
+  void _showMessage(AppMessageCode code) {
     final context = navigatorKey.currentContext;
     if (context != null) {
-      ScaffoldMessenger.maybeOf(
-        context,
-      )?.showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(localizeMessage(context.l10n, code))),
+      );
     }
   }
 }

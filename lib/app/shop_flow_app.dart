@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../l10n/app_localizations.dart';
 import '../core/di/app_composition_root.dart';
 import '../core/navigation/app_navigation.dart';
 import '../core/telemetry/analytics.dart';
@@ -28,6 +29,7 @@ class ShopFlowApp extends StatefulWidget {
     this.analytics = const Analytics(),
     this.notificationRepository,
     this.notificationGateway,
+    this.locale = const Locale('fa'),
   });
 
   final ProductRepository? productRepository;
@@ -38,6 +40,7 @@ class ShopFlowApp extends StatefulWidget {
   final Analytics analytics;
   final NotificationRepository? notificationRepository;
   final SystemNotificationGateway? notificationGateway;
+  final Locale locale;
 
   @override
   State<ShopFlowApp> createState() => _ShopFlowAppState();
@@ -64,6 +67,7 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
       analytics: widget.analytics,
       notificationRepository: widget.notificationRepository,
       notificationGateway: widget.notificationGateway,
+      locale: widget.locale,
     );
     _session = AppSession(_compositionRoot)..start();
     bool active() => mounted && _session.isActive;
@@ -121,15 +125,15 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
             navigatorKey: _navigatorKey,
             navigatorObservers: [_router.routeHistory],
             title: 'ShopFlow',
+            locale: widget.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             builder: (context, child) => AppNavigation(
               open: _router.open,
               authenticate: _authentication.authenticate,
               favorite: _favoriteAction.change,
               openNotification: _notificationAction.open,
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: child ?? const SizedBox.shrink(),
-              ),
+              child: child ?? const SizedBox.shrink(),
             ),
             theme: buildShopFlowTheme(),
             onGenerateInitialRoutes: _router.initialRoutes,

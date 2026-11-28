@@ -1,8 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/cart_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
@@ -79,9 +79,11 @@ class _AddToCartButtonState extends State<AddToCartButton> {
           operation.operation == CartOperation.add &&
           operation.productId == widget.product.id &&
           ModalRoute.of(context)?.isCurrent == true) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(operation.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizeMessage(context.l10n, operation.code)),
+          ),
+        );
       }
     },
     builder: (context, state) {
@@ -124,16 +126,18 @@ class _AddToCartButtonState extends State<AddToCartButton> {
               ),
         label: Text(
           restoring
-              ? CartText.restoreShort
+              ? context.l10n.cartRestoreShort
               : !widget.product.isAvailable
-              ? (widget.compact ? AppText.unavailable : CartText.cannotAdd)
+              ? (widget.compact
+                    ? context.l10n.appUnavailable
+                    : context.l10n.cartCannotAdd)
               : atLimit
-              ? CartText.stockLimit
+              ? context.l10n.cartStockLimit
               : quantity > 0
-              ? CartText.addQuantity(quantity)
+              ? context.l10n.cartAddQuantity(quantity)
               : widget.compact
-              ? CartText.add
-              : CartText.addToCart,
+              ? context.l10n.cartAdd
+              : context.l10n.cartAddToCart,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

@@ -1,7 +1,6 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/cart_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../../catalog/domain/entities/product.dart';
@@ -67,9 +66,7 @@ final class CartCubit extends Cubit<CartState> {
     } catch (_) {
       emit(
         state.copyWith(
-          status: const CartFailure(
-            CartText.restoreFailed,
-          ),
+          status: const CartFailure(AppMessageCode.cartRestoreFailed),
         ),
       );
       return false;
@@ -119,7 +116,7 @@ final class CartCubit extends Cubit<CartState> {
           operationStatus: CartOperationFailure(
             operation,
             productId,
-            error.message,
+            error.code,
           ),
         ),
       );
@@ -132,7 +129,7 @@ final class CartCubit extends Cubit<CartState> {
           operationStatus: CartOperationFailure(
             operation,
             productId,
-            CartText.operationFailed,
+            AppMessageCode.cartOperationFailed,
           ),
         ),
       );
@@ -141,7 +138,8 @@ final class CartCubit extends Cubit<CartState> {
 
   Future<Product> _requireProduct(String productId) async {
     final product = await _productRepository.getProductById(productId);
-    if (product == null) throw const CartRuleViolation(AppText.productNotFound);
+    if (product == null)
+      throw const CartRuleViolation(AppMessageCode.appProductNotFound);
     return product;
   }
 

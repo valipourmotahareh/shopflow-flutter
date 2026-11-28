@@ -1,7 +1,6 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/localization/catalog_text.dart';
-import '../../../../core/localization/app_text.dart';
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/models/product_category.dart';
@@ -58,14 +57,16 @@ class ProductCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          formatToman(product.price),
+                          formatToman(product.price, l10n: context.l10n),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          product.isAvailable ? CatalogText.available : AppText.unavailable,
+                          product.isAvailable
+                              ? context.l10n.catalogAvailable
+                              : context.l10n.appUnavailable,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: product.isAvailable
                                 ? theme.colorScheme.primary

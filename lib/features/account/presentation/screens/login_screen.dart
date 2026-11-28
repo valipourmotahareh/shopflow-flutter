@@ -1,7 +1,8 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/localization/account_text.dart';
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -53,9 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: Directionality.of(context),
         child: Scaffold(
-          appBar: AppBar(title: const Text(AccountText.loginTitle)),
+          appBar: AppBar(title: Text(context.l10n.accountLoginTitle)),
           body: SafeArea(
             top: false,
             child: BlocBuilder<AuthCubit, AuthState>(
@@ -75,16 +76,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                AccountText.demoAccountTitle,
+                                context.l10n.accountDemoAccountTitle,
                                 style: Theme.of(context).textTheme.titleLarge,
                               ),
                               const SizedBox(height: 12),
-                              const Text(
-                                AccountText.demoAccountDescription,
-                              ),
+                              Text(context.l10n.accountDemoAccountDescription),
                               const SizedBox(height: 8),
-                              const SelectableText(
-                                AccountText.demoCredentials(demoEmail, demoPassword),
+                              SelectableText(
+                                context.l10n.accountDemoCredentials(
+                                  demoEmail,
+                                  demoPassword,
+                                ),
                                 textDirection: TextDirection.ltr,
                               ),
                               OutlinedButton.icon(
@@ -95,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         _password.text = demoPassword;
                                       },
                                 icon: const Icon(Icons.science_outlined),
-                                label: const Text(AccountText.useDemoAccount),
+                                label: Text(context.l10n.accountUseDemoAccount),
                               ),
                               const SizedBox(height: 24),
                               TextFormField(
@@ -106,8 +108,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
                                 autocorrect: false,
-                                decoration: const InputDecoration(
-                                  labelText: AccountText.email,
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.accountEmail,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
@@ -125,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.done,
                                 decoration: InputDecoration(
                                   suffixIcon: IconButton(
-                                    tooltip: AccountText.togglePassword,
+                                    tooltip: context.l10n.accountTogglePassword,
                                     onPressed: busy
                                         ? null
                                         : () => setState(
@@ -138,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           : Icons.visibility_off_outlined,
                                     ),
                                   ),
-                                  labelText: AccountText.password,
+                                  labelText: context.l10n.accountPassword,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
@@ -148,7 +150,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               const SizedBox(height: 16),
                               if (failure is AuthOperationFailure) ...[
                                 Text(
-                                  failure.message,
+                                  localizeMessage(context.l10n, failure.code),
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.error,
                                   ),
@@ -158,7 +160,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               FilledButton(
                                 key: const ValueKey('login-submit'),
                                 onPressed: busy ? null : _submit,
-                                child: Text(busy ? AccountText.signingIn : AccountText.signIn),
+                                child: Text(
+                                  busy
+                                      ? context.l10n.accountSigningIn
+                                      : context.l10n.accountSignIn,
+                                ),
                               ),
                             ],
                           ),

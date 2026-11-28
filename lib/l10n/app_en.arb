@@ -1,0 +1,336 @@
+{
+  "@@locale": "en",
+  "appCatalogTitle": "Products",
+  "appStoreTitle": "Store",
+  "appCartTitle": "Cart",
+  "appFavoritesTitle": "Favorites",
+  "appAccountTitle": "Account",
+  "appRetry": "Try again",
+  "appProductNotFound": "Product not found.",
+  "appUnavailable": "Unavailable",
+  "appInvalidLinkTitle": "Invalid link",
+  "appInvalidLinkMessage": "This link is invalid or unsupported.",
+  "appBackToProducts": "Back to products",
+  "appImageUnavailable": "Product image unavailable",
+  "accountRestoreSession": "Restore session",
+  "accountRestoringSessionLabel": "Restoring demo session",
+  "accountRestoringSession": "Restoring demo session…",
+  "accountLoginTitle": "Demo sign in",
+  "accountDemoAccountTitle": "ShopFlow demo account",
+  "accountDemoAccountDescription": "This is a fictional account; sign in works offline.",
+  "accountUseDemoAccount": "Use demo account",
+  "accountEmail": "Email",
+  "accountPassword": "Password",
+  "accountTogglePassword": "Show or hide password",
+  "accountSigningIn": "Signing in…",
+  "accountSignIn": "Sign in",
+  "accountProfileTitle": "Demo profile",
+  "accountDemoProfileDescription": "This profile is fictional and for the offline demo.",
+  "accountSigningOut": "Signing out…",
+  "accountSignOut": "Sign out",
+  "accountSignInToAccount": "Sign in to your account",
+  "accountSessionSaveFailed": "Could not save the session. Try again.",
+  "accountLogoutSaveFailed": "Could not save sign out. Try again.",
+  "accountSessionRestoreFailed": "Could not restore the demo session. Try again.",
+  "accountEmailRequired": "Enter your email.",
+  "accountEmailInvalid": "Enter a valid email.",
+  "accountPasswordRequired": "Enter your password.",
+  "accountInvalidCredentials": "The demo email or password is incorrect.",
+  "cartRestore": "Restore cart",
+  "cartSaving": "Saving cart",
+  "cartRestoreHint": "Restore the cart to check its latest saved state.",
+  "cartEmpty": "Your cart is empty.",
+  "cartRestoreShort": "Restore cart",
+  "cartCannotAdd": "Cannot add",
+  "cartStockLimit": "Stock limit",
+  "cartAdd": "Add",
+  "cartAddToCart": "Add to cart",
+  "cartRestoreFailed": "Could not restore the cart. Try again.",
+  "cartOperationFailed": "Could not update the cart. Try again.",
+  "cartRemove": "Remove",
+  "cartNotInCart": "This product is not in the cart.",
+  "cartOutOfStock": "This product is out of stock.",
+  "cartQuantityExceedsStock": "The requested quantity exceeds available stock.",
+  "catalogResultsUnavailable": "Results unavailable",
+  "catalogLoadingResults": "Loading results…",
+  "catalogLoadMore": "Load more products",
+  "catalogRetryMore": "Retry loading more products",
+  "catalogAllLoaded": "All products are shown.",
+  "catalogLoadingProducts": "Loading products",
+  "catalogEmpty": "No products found.",
+  "catalogPriceAscending": "Lowest price",
+  "catalogPriceDescending": "Highest price",
+  "catalogNewestFirst": "Newest",
+  "catalogOldestFirst": "Oldest",
+  "catalogSearch": "Search product names",
+  "catalogClearSearch": "Clear search",
+  "catalogFilterButton": "Filter and sort",
+  "catalogClearFilters": "Clear all",
+  "catalogFilterTitle": "Filter and sort",
+  "catalogCategory": "Category",
+  "catalogAllCategories": "All categories",
+  "catalogMinPrice": "Minimum price (toman)",
+  "catalogMaxPrice": "Maximum price (toman)",
+  "catalogInvalidRange": "Maximum price cannot be less than minimum price.",
+  "catalogSort": "Sort by",
+  "catalogApplyFilters": "Apply filters",
+  "catalogInvalidPrice": "Enter a valid nonnegative amount with at most one decimal place.",
+  "catalogDetailsTitle": "Product details",
+  "catalogLoadingDetails": "Loading product details",
+  "catalogDescription": "Description",
+  "catalogSpecifications": "Specifications",
+  "catalogCloseGallery": "Close gallery",
+  "catalogResetZoom": "Reset zoom",
+  "catalogAvailable": "Available",
+  "catalogEmptyGallery": "No images available.",
+  "catalogFullscreen": "View full screen",
+  "catalogLoadFailed": "Could not load products. Try again.",
+  "catalogLoadMoreFailed": "Could not load more products. Try again.",
+  "catalogDetailsFailed": "Could not load product details. Try again.",
+  "favoritesPersonalFavorites": "Your personal favorites",
+  "favoritesSignInHint": "Sign in to save and view favorites.",
+  "favoritesRestore": "Restore favorites",
+  "favoritesUnavailable": "Favorites cannot be restored.",
+  "favoritesEmpty": "You have no favorites yet.",
+  "favoritesRestoreFailed": "Could not restore favorites. Try again.",
+  "favoritesSignInRequired": "Sign in to use favorites.",
+  "favoritesSaveFailed": "Could not save favorites. Try again.",
+  "favoritesProductLoadFailed": "Could not load product details. Try again.",
+  "favoritesRestoring": "Restoring favorites",
+  "favoritesRemove": "Remove from favorites",
+  "favoritesAdd": "Add to favorites",
+  "notificationWrongOwner": "This notification is not available for the current account.",
+  "notificationOpenFailed": "Notification unavailable or its read status could not be saved.",
+  "notificationPlatformUnavailable": "Device notifications are unavailable; the in-app inbox still works.",
+  "notificationRestoreFailed": "Could not restore notifications. Try again.",
+  "notificationCleanupFailed": "Could not clear device notifications. Private account text remains protected.",
+  "notificationPermissionUnavailable": "Device notification permission or display is unavailable.",
+  "notificationAccountRequired": "Sign in before sending an account notification.",
+  "notificationSaveFailed": "Could not save the notification; receipt was not recorded. Try again.",
+  "notificationSavedWithoutPermission": "Saved to the inbox; device notification permission was not granted.",
+  "notificationSavedAndRequested": "Saved and requested display on the device.",
+  "notificationDisplayFailed": "Saved to the inbox; device display failed.",
+  "notificationReadFailed": "Could not mark the notification as read. Try again.",
+  "notificationInboxTitle": "Demo notifications",
+  "notificationDemoControls": "Demo notification tools",
+  "notificationRestoring": "Restoring notifications",
+  "notificationPermissionHint": "Device notification permission was not granted; in-app history still works.",
+  "notificationEmpty": "No notifications to display.",
+  "notificationRead": "Read",
+  "notificationUnread": "Unread",
+  "notificationDemoHint": "Each button creates a local receipt; this is not server push.",
+  "notificationSendProduct": "Send product notification",
+  "notificationSendGeneral": "Send general notification",
+  "notificationSendAccount": "Send account notification",
+  "notificationAccountSignIn": "Sign in for account notifications",
+  "notificationRequestPermission": "Request device notification permission",
+  "notificationInbox": "Notifications",
+  "notificationProductChannelDescription": "Demo product notifications",
+  "notificationGeneralChannel": "General messages",
+  "notificationGeneralChannelDescription": "ShopFlow demo general messages",
+  "notificationAccountChannelDescription": "Private demo account notifications",
+  "notificationPrivateTitle": "ShopFlow account message",
+  "notificationPrivateMessage": "Sign in to the associated account to view it.",
+  "accountDemoCredentials": "Email: {email}\nPassword: {password}",
+  "@accountDemoCredentials": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "accountProfileId": "Demo ID: {id}",
+  "@accountProfileId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "appCartCount": "{count, plural, =0{Cart, no items} =1{Cart, 1 item} other{Cart, {count} items}}",
+  "@appCartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotalCount": "Total items: {count}",
+  "@cartTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotalAmount": "Total: {amount}",
+  "@cartTotalAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartAddQuantity": "Add ({quantity})",
+  "@cartAddQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "cartUnitPrice": "Unit price: {price}",
+  "@cartUnitPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cartIncrement": "Increase quantity of {productName}",
+  "@cartIncrement": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartQuantity": "Quantity: {count}",
+  "@cartQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartRemoveLast": "Remove the last {productName}",
+  "@cartRemoveLast": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDecrement": "Decrease quantity of {productName}",
+  "@cartDecrement": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartItemTotal": "Item total: {amount}",
+  "@cartItemTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogResultCount": "{total} results · {loaded} shown",
+  "@catalogResultCount": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogSortLabel": "Sort: {label}",
+  "@catalogSortLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogSearchLabel": "Search: {query}",
+  "@catalogSearchLabel": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogMinimumLabel": "From {amount}",
+  "@catalogMinimumLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogMaximumLabel": "To {amount}",
+  "@catalogMaximumLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogStock": "In stock: {quantity}",
+  "@catalogStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogFullscreenLabel": "View {label} full screen",
+  "@catalogFullscreenLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogImagePosition": "Image {position} of {total}",
+  "@catalogImagePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogToman": "{amount} toman",
+  "@catalogToman": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSummary": "{total} notifications · {unread} unread",
+  "@notificationSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unread": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationUnreadCount": "{count, plural, =0{Notifications; none unread} =1{Notifications; 1 unread} other{Notifications; {count} unread}}",
+  "@notificationUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDemoProductTitle": "A product for you",
+  "notificationDemoProductMessage": "Explore the Serje eyeliner details and gallery in the demo catalog.",
+  "notificationDemoAccountTitle": "Your demo profile",
+  "notificationDemoAccountMessage": "Sign in to the ShopFlow demo account to view your profile.",
+  "notificationDemoGeneralTitle": "Welcome to ShopFlow",
+  "notificationDemoGeneralMessage": "Browse beauty and personal care products in the demo catalog."
+}
