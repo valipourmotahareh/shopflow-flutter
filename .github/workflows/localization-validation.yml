@@ -51,7 +51,11 @@ jobs:
             for file in /tmp/l10n-analyze.log /tmp/l10n-tests.log /tmp/l10n-build.log; do
               if [ -f "$file" ]; then
                 echo "=== $file ==="
-                tail -n 250 "$file"
+                if [ "$file" = /tmp/l10n-tests.log ] && [ "$RESULT" != success ]; then
+                  grep -A 50 -B 2 "❌" "$file" | tail -n 450 || true
+                else
+                  tail -n 60 "$file"
+                fi
               fi
             done
           } > .github/localization-validation.txt
