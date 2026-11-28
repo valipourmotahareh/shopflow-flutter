@@ -133,7 +133,12 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
               authenticate: _authentication.authenticate,
               favorite: _favoriteAction.change,
               openNotification: _notificationAction.open,
-              child: child ?? const SizedBox.shrink(),
+              child: Directionality(
+                textDirection: widget.locale.languageCode == 'fa'
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             theme: buildShopFlowTheme(),
             onGenerateInitialRoutes: _router.initialRoutes,
