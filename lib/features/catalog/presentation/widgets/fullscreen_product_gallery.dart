@@ -29,7 +29,9 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
   @override
   void initState() {
     super.initState();
-    _selectedIndex = widget.initialIndex.clamp(0, widget.images.length - 1).toInt();
+    _selectedIndex = widget.initialIndex
+        .clamp(0, widget.images.length - 1)
+        .toInt();
     _pageController = PageController(initialPage: _selectedIndex);
   }
 
@@ -261,9 +263,8 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
                   ),
                   fit: BoxFit.contain,
                   excludeFromSemantics: true,
-                  frameBuilder:
-                      (context, child, frame, synchronouslyLoaded) =>
-                          frame == null ? placeholder : child,
+                  frameBuilder: (context, child, frame, synchronouslyLoaded) =>
+                      frame == null ? placeholder : child,
                   errorBuilder: (context, error, stackTrace) => placeholder,
                 ),
               ),

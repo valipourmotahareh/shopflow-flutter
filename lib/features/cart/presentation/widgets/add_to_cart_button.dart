@@ -99,13 +99,14 @@ class _AddToCartButtonState extends State<AddToCartButton> {
       final atLimit = quantity >= widget.product.stock;
       return FilledButton.tonalIcon(
         key: ValueKey('cart-add-${widget.product.id}'),
-        style: widget.style ??
+        style:
+            widget.style ??
             (widget.compact
-            ? FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 48),
-              )
-            : null),
+                ? FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 48),
+                  )
+                : null),
         onPressed:
             !busy && (restoring || (widget.product.isAvailable && !atLimit))
             ? () => _submit(restoring: restoring)

@@ -94,38 +94,41 @@ Widget galleryApp(ProductDetails value) => withoutAssets(
   ),
 );
 
-Widget screenApp(ProductDetailsCubit cubit, {TextScaler? textScaler}) => withoutAssets(
-  MultiBlocProvider(
-    providers: [
-      BlocProvider(
-        create: (_) => CartCubit(
-          cartRepository: EmptyCartRepository(),
-          productRepository: MockProductRepository(products: []),
-        )..restore(),
+Widget screenApp(ProductDetailsCubit cubit, {TextScaler? textScaler}) =>
+    withoutAssets(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => CartCubit(
+              cartRepository: EmptyCartRepository(),
+              productRepository: MockProductRepository(products: []),
+            )..restore(),
+          ),
+          BlocProvider(
+            create: (_) => FavoritesCubit(
+              initialUserId: 'test-user',
+              favoritesRepository: EmptyFavoritesRepository(),
+              productRepository: MockProductRepository(products: []),
+            )..restore(),
+          ),
+        ],
+        child: MaterialApp(
+          home: BlocProvider.value(
+            value: cubit,
+            child: textScaler == null
+                ? const ProductDetailsScreen(productId: 'cream')
+                : Builder(
+                    builder: (context) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: textScaler),
+                      child: const ProductDetailsScreen(productId: 'cream'),
+                    ),
+                  ),
+          ),
+        ),
       ),
-      BlocProvider(
-        create: (_) => FavoritesCubit(
-          initialUserId: 'test-user',
-          favoritesRepository: EmptyFavoritesRepository(),
-          productRepository: MockProductRepository(products: []),
-        )..restore(),
-      ),
-    ],
-    child: MaterialApp(
-      home: BlocProvider.value(
-        value: cubit,
-        child: textScaler == null
-            ? const ProductDetailsScreen(productId: 'cream')
-            : Builder(
-                builder: (context) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-                  child: const ProductDetailsScreen(productId: 'cream'),
-                ),
-              ),
-      ),
-    ),
-  ),
-);
+    );
 
 void main() {
   testWidgets(
@@ -144,8 +147,16 @@ void main() {
       expect(
         image.image,
         isA<ResizeImage>()
-            .having((provider) => provider.width, 'decode width', lessThanOrEqualTo(1200))
-            .having((provider) => provider.policy, 'resize policy', ResizeImagePolicy.fit),
+            .having(
+              (provider) => provider.width,
+              'decode width',
+              lessThanOrEqualTo(1200),
+            )
+            .having(
+              (provider) => provider.policy,
+              'resize policy',
+              ResizeImagePolicy.fit,
+            ),
       );
       expect(tester.takeException(), isNull);
     },
@@ -186,101 +197,115 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('zoom and pan stay in full screen and reset before changing page', (
-    tester,
-  ) async {
-    await tester.pumpWidget(galleryApp(details()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
-    await tester.pumpAndSettle();
-    final firstViewer = find.ancestor(
-      of: find.byKey(const ValueKey('image-1')),
-      matching: find.byType(InteractiveViewer),
-    );
-    final center = tester.getCenter(firstViewer);
+  testWidgets(
+    'zoom and pan stay in full screen and reset before changing page',
+    (tester) async {
+      await tester.pumpWidget(galleryApp(details()));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+      await tester.pumpAndSettle();
+      final firstViewer = find.ancestor(
+        of: find.byKey(const ValueKey('image-1')),
+        matching: find.byType(InteractiveViewer),
+      );
+      final center = tester.getCenter(firstViewer);
 
-    final first = await tester.startGesture(
-      center - const Offset(40, 0),
-      pointer: 1,
-    );
-    final second = await tester.startGesture(
-      center + const Offset(40, 0),
-      pointer: 2,
-    );
-    await tester.pump();
-    await first.moveTo(center - const Offset(100, 0));
-    await second.moveTo(center + const Offset(100, 0));
-    await tester.pump();
-    await first.moveTo(center - const Offset(140, 0));
-    await second.moveTo(center + const Offset(140, 0));
-    await tester.pump();
-    await first.up();
-    await second.up();
-    await tester.pumpAndSettle();
+      final first = await tester.startGesture(
+        center - const Offset(40, 0),
+        pointer: 1,
+      );
+      final second = await tester.startGesture(
+        center + const Offset(40, 0),
+        pointer: 2,
+      );
+      await tester.pump();
+      await first.moveTo(center - const Offset(100, 0));
+      await second.moveTo(center + const Offset(100, 0));
+      await tester.pump();
+      await first.moveTo(center - const Offset(140, 0));
+      await second.moveTo(center + const Offset(140, 0));
+      await tester.pump();
+      await first.up();
+      await second.up();
+      await tester.pumpAndSettle();
 
-    final viewer = tester.widget<InteractiveViewer>(
-      firstViewer,
-    );
-    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), greaterThan(1));
-    expect(viewer.panEnabled, isTrue);
-    expect(
-      tester.widget<PageView>(find.byType(PageView)).physics,
-      isA<NeverScrollableScrollPhysics>(),
-    );
-    await tester.drag(firstViewer, const Offset(100, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 300'), findsOneWidget);
+      final viewer = tester.widget<InteractiveViewer>(firstViewer);
+      expect(
+        viewer.transformationController!.value.getMaxScaleOnAxis(),
+        greaterThan(1),
+      );
+      expect(viewer.panEnabled, isTrue);
+      expect(
+        tester.widget<PageView>(find.byType(PageView)).physics,
+        isA<NeverScrollableScrollPhysics>(),
+      );
+      await tester.drag(firstViewer, const Offset(100, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 300'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
-    await tester.pumpAndSettle();
-    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
-    await tester.tap(firstViewer);
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(firstViewer);
-    await tester.pumpAndSettle();
-    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), greaterThan(1));
-    await tester.tap(firstViewer);
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.tap(firstViewer);
-    await tester.pumpAndSettle();
-    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
-    await tester.drag(find.byType(PageView), const Offset(280, 0));
-    await tester.pumpAndSettle();
-    expect(find.text('2 / 300'), findsOneWidget);
-    expect(
-      tester.widget<InteractiveViewer>(
-        find.ancestor(
-          of: find.byKey(const ValueKey('image-2')),
-          matching: find.byType(InteractiveViewer),
-        ),
-      ).transformationController!.value.getMaxScaleOnAxis(),
-      1,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
+      await tester.pumpAndSettle();
+      expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+      await tester.tap(firstViewer);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(firstViewer);
+      await tester.pumpAndSettle();
+      expect(
+        viewer.transformationController!.value.getMaxScaleOnAxis(),
+        greaterThan(1),
+      );
+      await tester.tap(firstViewer);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(firstViewer);
+      await tester.pumpAndSettle();
+      expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+      await tester.drag(find.byType(PageView), const Offset(280, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 300'), findsOneWidget);
+      expect(
+        tester
+            .widget<InteractiveViewer>(
+              find.ancestor(
+                of: find.byKey(const ValueKey('image-2')),
+                matching: find.byType(InteractiveViewer),
+              ),
+            )
+            .transformationController!
+            .value
+            .getMaxScaleOnAxis(),
+        1,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('vertical drag on inline gallery scrolls the details content', (
     tester,
   ) async {
     await tester.pumpWidget(
-      withoutAssets(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                ProductGallery(images: details(imageCount: 3).images),
-                const SizedBox(height: 1200),
-              ],
+      withoutAssets(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  ProductGallery(images: details(imageCount: 3).images),
+                  const SizedBox(height: 1200),
+                ],
+              ),
             ),
           ),
         ),
-      )),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ProductGallery), const Offset(0, -240));
     await tester.pumpAndSettle();
     expect(
-      tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels,
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels,
       greaterThan(0),
     );
     expect(find.byType(InteractiveViewer), findsNothing);
@@ -316,41 +341,44 @@ void main() {
     },
   );
 
-  testWidgets('fixed cart action remains visible with long text and larger fonts', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final base = details(imageCount: 3);
-    final value = ProductDetails(
-      product: base.product,
-      categoryName: base.categoryName,
-      description: List.filled(70, 'توضیح طولانی محصول').join(' '),
-      specifications: {
-        'مشخصات بسیار طولانی محصول': List.filled(20, 'مقدار').join(' '),
-      },
-      images: base.images,
-    );
-    final cubit = ProductDetailsCubit(loadDetails: (_) async => value);
-    addTearDown(cubit.close);
-    await cubit.load('cream');
-    await tester.pumpWidget(screenApp(cubit, textScaler: const TextScaler.linear(1.8)));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'fixed cart action remains visible with long text and larger fonts',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final base = details(imageCount: 3);
+      final value = ProductDetails(
+        product: base.product,
+        categoryName: base.categoryName,
+        description: List.filled(70, 'توضیح طولانی محصول').join(' '),
+        specifications: {
+          'مشخصات بسیار طولانی محصول': List.filled(20, 'مقدار').join(' '),
+        },
+        images: base.images,
+      );
+      final cubit = ProductDetailsCubit(loadDetails: (_) async => value);
+      addTearDown(cubit.close);
+      await cubit.load('cream');
+      await tester.pumpWidget(
+        screenApp(cubit, textScaler: const TextScaler.linear(1.8)),
+      );
+      await tester.pumpAndSettle();
 
-    final action = find.byType(AddToCartButton);
-    expect(action, findsOneWidget);
-    final before = tester.getTopLeft(action);
-    await tester.drag(
-      find.byKey(const ValueKey('product-details-scroll')),
-      const Offset(0, -400),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(action), before);
-    expect(find.text('مشخصات'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      final action = find.byType(AddToCartButton);
+      expect(action, findsOneWidget);
+      final before = tester.getTopLeft(action);
+      await tester.drag(
+        find.byKey(const ValueKey('product-details-scroll')),
+        const Offset(0, -400),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(action), before);
+      expect(find.text('مشخصات'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('missing product is explicit and does not show a gallery', (
     tester,

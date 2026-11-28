@@ -124,10 +124,7 @@ void main() {
           await expectDecodedFrame(tester, ValueKey(details.images[1].id));
           await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
           await tester.pumpAndSettle();
-          expect(
-            viewer.transformationController!.value.getMaxScaleOnAxis(),
-            1,
-          );
+          expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
           await tester.tap(find.byTooltip('بستن گالری'));
           await tester.pumpAndSettle();
           expect(find.text('2 / 300'), findsOneWidget);
@@ -138,10 +135,7 @@ void main() {
         controller?.jumpToPage(entry.value - 1);
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images.last.id));
-        expect(
-          find.text('${entry.value} / ${entry.value}'),
-          findsOneWidget,
-        );
+        expect(find.text('${entry.value} / ${entry.value}'), findsOneWidget);
         expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());

@@ -71,9 +71,12 @@ class _ProductGalleryState extends State<ProductGallery> {
             final height = min(320.0, max(220.0, constraints.maxWidth * 0.72));
             final decodeEdge = min(
               1200,
-              max(1, (max(height, constraints.maxWidth) *
-                      MediaQuery.devicePixelRatioOf(context))
-                  .ceil()),
+              max(
+                1,
+                (max(height, constraints.maxWidth) *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .ceil(),
+              ),
             );
             final placeholder = ColoredBox(
               color: colorScheme.surfaceContainerLowest,
@@ -116,8 +119,12 @@ class _ProductGalleryState extends State<ProductGallery> {
                               fit: BoxFit.contain,
                               excludeFromSemantics: true,
                               frameBuilder:
-                                  (context, child, frame, synchronouslyLoaded) =>
-                                      frame == null ? placeholder : child,
+                                  (
+                                    context,
+                                    child,
+                                    frame,
+                                    synchronouslyLoaded,
+                                  ) => frame == null ? placeholder : child,
                               errorBuilder: (context, error, stackTrace) =>
                                   placeholder,
                             ),

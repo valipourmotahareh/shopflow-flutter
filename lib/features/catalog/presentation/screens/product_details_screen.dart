@@ -202,15 +202,9 @@ class _SpecificationRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            flex: 2,
-            child: Text(label, style: textTheme.bodyMedium),
-          ),
+          Expanded(flex: 2, child: Text(label, style: textTheme.bodyMedium)),
           const SizedBox(width: 16),
-          Expanded(
-            flex: 3,
-            child: Text(value, style: textTheme.bodyMedium),
-          ),
+          Expanded(flex: 3, child: Text(value, style: textTheme.bodyMedium)),
         ],
       ),
     );
