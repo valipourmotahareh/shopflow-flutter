@@ -37,6 +37,18 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
 
   void _close() => Navigator.of(context).pop(_selectedIndex);
 
+  void _swipeImage(double delta) {
+    if (_isZoomed || _multiTouch || !_pageController.hasClients) return;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final next = _selectedIndex + ((delta > 0) == isRtl ? 1 : -1);
+    if (next < 0 || next >= widget.images.length) return;
+    _pageController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
   void _resetZoom() {
     setState(() {
       _isZoomed = false;
@@ -96,7 +108,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
               });
             },
             itemBuilder: (context, index) => _ZoomableGalleryImage(
-              key: ValueKey(widget.images[index].id),
+              key: ValueKey('zoom-page-${widget.images[index].id}'),
               reference: widget.images[index],
               active: index == _selectedIndex,
               resetGeneration: _resetGeneration,
@@ -110,6 +122,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
                   setState(() => _multiTouch = multiTouch);
                 }
               },
+              onHorizontalSwipe: _swipeImage,
             ),
           ),
         ),
@@ -126,6 +139,7 @@ class _ZoomableGalleryImage extends StatefulWidget {
     required this.resetGeneration,
     required this.onZoomChanged,
     required this.onMultiTouchChanged,
+    required this.onHorizontalSwipe,
   });
 
   final ProductImageReference reference;
@@ -133,6 +147,7 @@ class _ZoomableGalleryImage extends StatefulWidget {
   final int resetGeneration;
   final ValueChanged<bool> onZoomChanged;
   final ValueChanged<bool> onMultiTouchChanged;
+  final ValueChanged<double> onHorizontalSwipe;
 
   @override
   State<_ZoomableGalleryImage> createState() => _ZoomableGalleryImageState();
@@ -145,6 +160,8 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
   bool _isZoomed = false;
   bool _highResolution = false;
   bool _updatingWidget = false;
+  bool _gestureHadMultiplePointers = false;
+  Offset _singleFingerDelta = Offset.zero;
 
   @override
   void initState() {
@@ -158,6 +175,8 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
     if (oldWidget.active != widget.active ||
         oldWidget.resetGeneration != widget.resetGeneration) {
       _pointers.clear();
+      _gestureHadMultiplePointers = false;
+      _singleFingerDelta = Offset.zero;
       _highResolution = false;
       _isZoomed = false;
       _updatingWidget = true;
@@ -200,6 +219,7 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
     } else {
       _pointers.remove(event.pointer);
     }
+    if (_pointers.length > 1) _gestureHadMultiplePointers = true;
     if (widget.active) widget.onMultiTouchChanged(_pointers.length > 1);
   }
 
@@ -246,10 +266,27 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
             minScale: 1,
             maxScale: 4,
             panEnabled: _isZoomed,
+            onInteractionStart: (_) {
+              _singleFingerDelta = Offset.zero;
+              _gestureHadMultiplePointers = _pointers.length > 1;
+            },
+            onInteractionUpdate: (details) {
+              if (!_isZoomed && !_gestureHadMultiplePointers) {
+                _singleFingerDelta += details.focalPointDelta;
+              }
+            },
             onInteractionEnd: (_) {
               if (_isZoomed && !_highResolution) {
                 setState(() => _highResolution = true);
+              } else if (!_isZoomed &&
+                  !_gestureHadMultiplePointers &&
+                  _singleFingerDelta.dx.abs() > 60 &&
+                  _singleFingerDelta.dx.abs() >
+                      _singleFingerDelta.dy.abs() * 1.2 &&
+                  widget.active) {
+                widget.onHorizontalSwipe(_singleFingerDelta.dx);
               }
+              _singleFingerDelta = Offset.zero;
             },
             child: Semantics(
               label: widget.reference.label,
