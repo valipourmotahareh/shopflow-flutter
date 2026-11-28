@@ -76,8 +76,10 @@ final class AppRouter extends WidgetsBindingObserver {
   }
 
   @override
-  Future<bool> didPushRouteInformation(RouteInformation information) async {
-    unawaited(open(parseAppLink(information.uri.toString())));
+  Future<bool> didPushRouteInformation(
+    RouteInformation routeInformation,
+  ) async {
+    unawaited(open(parseAppLink(routeInformation.uri.toString())));
     return true;
   }
 
