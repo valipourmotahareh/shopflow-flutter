@@ -1,8 +1,8 @@
-import '../../../../core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/app_message_code.dart';
 import '../../../../core/telemetry/analytics.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
@@ -276,9 +276,10 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
               await _platformReady;
               await _platform.cancel(id);
             } catch (_) {
-              /* Read receipt remains valid if OS dismissal fails. */
+              // The persisted read receipt remains valid.
             }
           }
+          if (version != _scopeVersion) return null;
           _analytics.track(
             AnalyticsEvent.notificationOpen,
             parameters: {

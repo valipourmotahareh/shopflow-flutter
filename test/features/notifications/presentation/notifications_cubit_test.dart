@@ -170,6 +170,28 @@ void main() {
     },
   );
 
+  test('account change during tray dismissal invalidates an old tap', () async {
+    await cubit.setUser('alice');
+    await cubit.deliver(DemoNotificationType.account);
+    final item = cubit.state.items.single;
+    platform.cancelGate = Completer<void>();
+    final opening = cubit.open(
+      NotificationTap(id: item.id, ownerId: 'alice'),
+    );
+    await platform.cancelStarted.future;
+    final logout = cubit.setUser(null);
+    platform.cancelGate!.complete();
+
+    expect(await opening, isNull);
+    await logout;
+    expect(cubit.state.userId, isNull);
+    expect(cubit.state.items, isEmpty);
+    expect(analytics.events.map((event) => event.name), [
+      'notification_received',
+    ]);
+    expect((await repository.load('alice')).single.isRead, isTrue);
+  });
+
   test(
     'simultaneous duplicates and taps serialize; analytics counts only persisted new receipts and interactions',
     () async {

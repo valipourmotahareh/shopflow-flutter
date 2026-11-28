@@ -1,10 +1,10 @@
-import '../core/errors/app_message_code.dart';
-import '../core/localization/localized_message.dart';
-import '../core/localization/localizations_context.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/errors/app_message_code.dart';
+import '../core/localization/localizations_context.dart';
+import '../core/localization/localized_message.dart';
 import '../core/navigation/app_destination.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
 import '../features/favorites/presentation/cubit/favorites_cubit.dart';
@@ -112,9 +112,11 @@ final class NotificationAction {
         return;
       }
     }
-    await notifications.setUser(auth.state.user?.id);
+    final userId = auth.state.user?.id;
+    await notifications.setUser(userId);
+    if (!isActive() || auth.state.user?.id != userId) return;
     final notification = await notifications.open(tap);
-    if (!isActive()) return;
+    if (!isActive() || auth.state.user?.id != userId) return;
     if (notification == null) {
       _showMessage(AppMessageCode.notificationOpenFailed);
       return;

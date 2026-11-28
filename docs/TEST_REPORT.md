@@ -2,7 +2,7 @@
 
 ## شواهد خودکار
 
-[CI موفق نسخه گالری](https://github.com/valipourmotahareh/shopflow-flutter/actions/runs/46150676049)، commit `bf478e3b72df6948aca25aee48d959a7a2b989fd`: format (۱۲۲ فایل)، analyze بدون issue، تست‌های Flutter (۳۰۷ طبق گزارش اجرا)، Android Release APK (۹۵٫۵ MB) و upload موفق. این نتیجه مربوط به سورس پیش از پاک‌سازی مستندات است؛ وضعیت commit تحویلی را از [Actions](https://github.com/valipourmotahareh/shopflow-flutter/actions) بررسی کنید.
+[CI موفق نسخه بهینه‌سازی Thumbnail](https://github.com/valipourmotahareh/shopflow-flutter/actions/runs/46167575898)، commit `367c8969e0b476e750f20af74f275ec0b66f75ef`: lockfile، format، analyze، تست‌های Flutter، Android Release APK و upload موفق. وضعیت commit تحویلی را از [Actions](https://github.com/valipourmotahareh/shopflow-flutter/actions) بررسی کنید.
 
 | حوزه | شواهد تست خودکار |
 |---|---|
@@ -41,7 +41,9 @@ adb shell dumpsys meminfo dev.motinadev.shopflow
 ## محدودیت‌ها و شواهد قبلی
 
 - اجرای debug محدود قبلی روی Samsung SM A750F انجام شد؛ یک Surface سیاه پس از نصب مجدد با اجرای سرد رفع ظاهری شد و علت قطعی مشخص نیست. هشدار skipped frames مشاهده شد. تلاش profile به دلیل DNS دریافت engine artifact ناموفق بود؛ هیچ peak memory یا frame-time معتبر ثبت نشده است.
-- کاربر در تست دستگاه مشکل Zoom/Scroll و Flickering گزارش کرد؛ اصلاحات در CI موفق‌اند اما پذیرش مجدد و مقایسه Performance هنوز ثبت نشده است.
+- در تست دستگاه، مشکل Zoom/Scroll، Flickering و Overflow گزارش و اصلاح شد؛ پذیرش کامل همه سناریوها هنوز ثبت نشده است.
+- دو گزارش Profile Mode بعدی: Raster P50 از ۱۶٫۲۳ به ۱۰٫۰۶ ms، P95 از ۲۴٫۳۴ به ۱۹٫۲۶ ms و سهم فریم‌های Raster بالاتر از ۱۶٫۶۷ ms از ۴۶٫۲٪ به ۱۵٫۲٪ رسید. نمونه‌ها به‌ترتیب ۳۷۷ و ۲۴۴۱ فریم دارند و workload همسان تأیید نشده است؛ این اعداد نتیجه مشاهده‌شده‌اند، نه benchmark کنترل‌شده.
+- نمونه Memory: Dart Heap گزارش‌شده ۱۸٫۴ MB، ۱۰٬۰۲۰ Product، ۳۰۰ ProductImageReference و ۵ نمونه ZoomableGalleryImageState. حافظه Native/GPU و نبود memory leak از این snapshot قابل اثبات نیست.
 - iOS build و تست Native آن تأیید نشده؛ Firebase live به تنظیمات واقعی نیاز دارد. تست adapter اثبات ارسال نیست.
 - تصاویر واقعی ۲–۹ عکس دارند؛ سه benchmark از تصاویر محصولات مختلف‌اند. حقوق استفاده عمومی تصاویر مستقلاً تأیید نشده است.
 - APK دمو با تنظیمات امضای debug ساخته می‌شود؛ برای انتشار فروشگاهی امضای release واقعی لازم است.

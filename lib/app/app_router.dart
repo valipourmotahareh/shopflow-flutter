@@ -41,7 +41,8 @@ final class AppRouter extends WidgetsBindingObserver {
   Future<void> open(AppDestination destination) async {
     final version = ++_navigationVersion;
     await restoration;
-    final protected =
+    if (!isActive() || version != _navigationVersion) return;
+    final requiresLogin =
         destination is SectionDestination &&
         {
           AppSection.favorites,
@@ -49,8 +50,8 @@ final class AppRouter extends WidgetsBindingObserver {
           AppSection.profile,
           AppSection.login,
         }.contains(destination.section);
-    if (!protected) authentication.cancelForPublicDestination();
-    if (protected && !await authentication.authenticate()) return;
+    if (!requiresLogin) authentication.cancelForPublicDestination();
+    if (requiresLogin && !await authentication.authenticate()) return;
     if (!isActive() || version != _navigationVersion) return;
     final navigator = navigatorKey.currentState;
     if (navigator == null) return;

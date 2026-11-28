@@ -19,7 +19,7 @@ lib/
 
 - Cubit برای جریان‌های فرمان/وضعیت، stateهای immutable و Equatable برای مقایسه مقادیر. BlocSelector/buildWhen در نقاط مرتبط برای محدود کردن rebuild.
 - `AppCompositionRoot` از `GetIt.asNewInstance()` استفاده می‌کند؛ instance مستقل برای هر اپ، constructor injection در Featureها، singleton/lazy singleton برای وابستگی مشترک و factory پارامتردار برای ProductDetailsCubit.
-- AppSession راه‌اندازی و binding حساب را مدیریت می‌کند و در dispose پس از لغو subscription، AppCompositionRoot و Cubitهای app-scoped را می‌بندد؛ Cubit جزئیات route-scoped است. AppRouter مالک Navigator اصلی، route history و انتخاب تب‌هاست؛ FavoriteAction و NotificationAction جریان‌های ورود و تعامل اختصاصی خود را هماهنگ می‌کنند. تست DI جداسازی instanceها و close را بررسی می‌کند.
+- AppSession راه‌اندازی و binding حساب را مدیریت می‌کند و در dispose لغو subscription و بستن AppCompositionRoot و Cubitهای app-scoped را آغاز می‌کند؛ Cubit جزئیات route-scoped است. AppRouter مالک Navigator اصلی، route history و انتخاب تب‌هاست؛ FavoriteAction و NotificationAction جریان‌های ورود و تعامل اختصاصی خود را هماهنگ می‌کنند. تست DI جداسازی instanceها و close را بررسی می‌کند.
 
 ## کاتالوگ و کارایی
 
@@ -29,7 +29,7 @@ CatalogCubit با query version پاسخ قدیمی را رد می‌کند؛ ب
 
 ## تصاویر و حافظه
 
-تصاویر محلی WebP با سقف ضلع ۱۶۰۰ پیکسل، SHA-256 و dedup ذخیره شده‌اند؛ metadata کامل گالری از منبع جزئیات می‌آید، نه همه bitmapها. PageView.builder و ResizeImage برای Decode متناسب، allowImplicitScrolling برای آماده‌سازی محدود صفحات مجاور و Cache Key پایه یکسان در دو نمایش استفاده می‌شوند. هیچ Precache صریح یا Cache Manager اختصاصی وجود ندارد. Zoom فقط در نمایشگر مستقل؛ پس از بزرگ‌نمایی معنادار یا Double Tap کیفیت تا سقف ۱۶۰۰ ارتقا می‌یابد و gaplessPlayback فریم همان تصویر را حفظ می‌کند. اندازه Decode پایه بر اساس عرض صفحه/DPR تا ۱۲۰۰ است و ممکن است برای گالری داخلی کمی بیش از نیاز باشد. ImageCache می‌تواند صفحات قبلی را نگه دارد؛ تعداد ویجت‌ها معادل سقف حافظه نیست. نتیجه واقعی در دستگاه هنوز نیازمند profiling است.
+تصاویر محلی WebP با سقف ضلع ۱۶۰۰ پیکسل، SHA-256 و dedup ذخیره شده‌اند؛ metadata کامل گالری از منبع جزئیات می‌آید، نه همه bitmapها. PageView.builder و ResizeImage برای Decode متناسب، allowImplicitScrolling برای آماده‌سازی محدود صفحات مجاور و Cache Key پایه یکسان در دو نمایش استفاده می‌شوند. هیچ Precache صریح یا Cache Manager اختصاصی وجود ندارد. Zoom فقط در نمایشگر مستقل؛ پس از بزرگ‌نمایی معنادار یا Double Tap کیفیت تا سقف ۱۶۰۰ ارتقا می‌یابد و gaplessPlayback فریم همان تصویر را حفظ می‌کند. اندازه Decode پایه بر اساس عرض صفحه/DPR تا ۱۲۰۰ است و ممکن است برای گالری داخلی کمی بیش از نیاز باشد. ImageCache می‌تواند صفحات قبلی را نگه دارد؛ تعداد ویجت‌ها معادل سقف حافظه نیست. Thumbnail کاتالوگ تراکم Decode را به ۲ محدود می‌کند؛ گالری و سایر مصرف‌کنندگان همان رفتار قبلی را دارند. گزارش Profile دستگاه کاهش Jank را نشان داده است، ولی مقایسه کنترل‌شده و peak memory هنوز تأیید نشده‌اند.
 
 ## ذخیره‌سازی و مالکیت
 

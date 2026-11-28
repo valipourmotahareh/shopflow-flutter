@@ -21,6 +21,8 @@ class FakeSystemNotifications implements SystemNotificationGateway {
   final cancelled = <int>[];
   Completer<void>? showGate;
   final showStarted = Completer<void>();
+  Completer<void>? cancelGate;
+  final cancelStarted = Completer<void>();
 
   @override
   Future<NotificationTap?> initialize(
@@ -48,6 +50,8 @@ class FakeSystemNotifications implements SystemNotificationGateway {
 
   @override
   Future<void> cancel(int id) async {
+    if (!cancelStarted.isCompleted) cancelStarted.complete();
+    await cancelGate?.future;
     if (failCancel) throw StateError('system cancellation failed');
     cancelled.add(id);
   }
