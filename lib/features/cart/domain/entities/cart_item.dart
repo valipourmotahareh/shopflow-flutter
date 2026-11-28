@@ -19,14 +19,5 @@ final class CartItem extends Equatable {
   int get totalAmount => product.price * quantity;
 
   @override
-  List<Object?> get props => [
-    product.id,
-    product.name,
-    product.price,
-    product.categoryId,
-    product.stock,
-    product.thumbnailPath,
-    product.createdAt,
-    quantity,
-  ];
+  List<Object?> get props => [product, quantity];
 }

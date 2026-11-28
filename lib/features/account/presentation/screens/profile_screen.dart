@@ -1,3 +1,5 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,9 +14,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text('پروفایل آزمایشی')),
+      appBar: AppBar(title: Text(context.l10n.accountProfileTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<AuthCubit, AuthState>(
@@ -44,17 +46,15 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'شناسهٔ آزمایشی: ${user.id}',
+                        context.l10n.accountProfileId(user.id),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'این پروفایل ساختگی و مخصوص نمایش آفلاین برنامه است.',
-                      ),
+                      Text(context.l10n.accountDemoProfileDescription),
                       const SizedBox(height: 24),
                       if (failure is AuthOperationFailure) ...[
                         Text(
-                          failure.message,
+                          localizeMessage(context.l10n, failure.code),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
                           ),
@@ -66,7 +66,11 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: busy
                             ? null
                             : context.read<AuthCubit>().logout,
-                        child: Text(busy ? 'در حال خروج…' : 'خروج از حساب'),
+                        child: Text(
+                          busy
+                              ? context.l10n.accountSigningOut
+                              : context.l10n.accountSignOut,
+                        ),
                       ),
                     ],
                   ),

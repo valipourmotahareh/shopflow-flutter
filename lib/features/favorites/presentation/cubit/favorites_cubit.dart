@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/telemetry/analytics.dart';
@@ -76,8 +77,10 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
     });
   }
 
-  Future<void> add(String productId) => _change(productId, true);
-  Future<void> remove(String productId) => _change(productId, false);
+  Future<void> add(String productId) =>
+      _change(productId, FavoritesOperation.add);
+  Future<void> remove(String productId) =>
+      _change(productId, FavoritesOperation.remove);
   Future<void> toggle(String productId) => _change(productId, null);
 
   Future<void> retryOperation(FavoritesOperation operation, String productId) =>
@@ -118,16 +121,14 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       if (version != _sessionVersion) return false;
       emit(
         state.copyWith(
-          status: const FavoritesFailure(
-            'بازیابی علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.',
-          ),
+          status: const FavoritesFailure(AppMessageCode.favoritesRestoreFailed),
         ),
       );
       return false;
     }
   }
 
-  Future<void> _change(String productId, bool? shouldAdd) {
+  Future<void> _change(String productId, FavoritesOperation? requested) {
     final version = _sessionVersion;
     return _enqueue(() async {
       if (version != _sessionVersion) return;
@@ -135,11 +136,9 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
         emit(
           state.copyWith(
             operationStatus: FavoritesOperationFailure(
-              shouldAdd == false
-                  ? FavoritesOperation.remove
-                  : FavoritesOperation.add,
+              requested ?? FavoritesOperation.add,
               productId,
-              'برای علاقه‌مندی‌ها وارد حساب شوید.',
+              AppMessageCode.favoritesSignInRequired,
             ),
           ),
         );
@@ -149,10 +148,12 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       if (version != _sessionVersion) return;
       final repository = _activeRepository;
       if (repository == null) return;
-      final adding = shouldAdd ?? !state.isFavorite(productId);
-      final operation = adding
-          ? FavoritesOperation.add
-          : FavoritesOperation.remove;
+      final operation =
+          requested ??
+          (state.isFavorite(productId)
+              ? FavoritesOperation.remove
+              : FavoritesOperation.add);
+      final adding = operation == FavoritesOperation.add;
       emit(
         state.copyWith(
           operationStatus: FavoritesOperationLoading(operation, productId),
@@ -171,7 +172,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
                 operationStatus: FavoritesOperationFailure(
                   operation,
                   productId,
-                  'محصول پیدا نشد.',
+                  AppMessageCode.appProductNotFound,
                 ),
               ),
             );
@@ -209,8 +210,8 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
               operation,
               productId,
               persisting
-                  ? 'ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.'
-                  : 'دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.',
+                  ? AppMessageCode.favoritesSaveFailed
+                  : AppMessageCode.favoritesProductLoadFailed,
             ),
           ),
         );

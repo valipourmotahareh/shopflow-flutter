@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../domain/entities/demo_notification.dart';
@@ -8,31 +10,40 @@ import 'notification_payload.dart';
 
 final class FlutterSystemNotificationGateway
     implements SystemNotificationGateway {
-  FlutterSystemNotificationGateway({FlutterLocalNotificationsPlugin? plugin})
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  FlutterSystemNotificationGateway({
+    FlutterLocalNotificationsPlugin? plugin,
+    Locale locale = const Locale('fa'),
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _locale = locale;
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final Locale _locale;
+  AppLocalizations? _localizations;
+  Future<AppLocalizations> get _strings async =>
+      _localizations ??= await AppLocalizations.delegate.load(_locale);
   final _handledTapIds = <String>{};
   void Function(NotificationTap)? _onTap;
   bool _disposed = false;
 
-  static const _channels = {
+  Map<DemoNotificationType, AndroidNotificationChannel> _channels(
+    AppLocalizations text,
+  ) => {
     DemoNotificationType.product: AndroidNotificationChannel(
       'shopflow_product_v1',
-      'محصولات',
-      description: 'اعلان‌های نمایشی محصول',
+      text.appCatalogTitle,
+      description: text.notificationProductChannelDescription,
       importance: Importance.high,
     ),
     DemoNotificationType.general: AndroidNotificationChannel(
       'shopflow_general_v1',
-      'پیام‌های عمومی',
-      description: 'پیام‌های عمومی نمایشی شاپ‌فلو',
+      text.notificationGeneralChannel,
+      description: text.notificationGeneralChannelDescription,
       importance: Importance.high,
     ),
     DemoNotificationType.account: AndroidNotificationChannel(
       'shopflow_account_v1',
-      'حساب کاربری',
-      description: 'اعلان‌های خصوصی نمایشی حساب',
+      text.appAccountTitle,
+      description: text.notificationAccountChannelDescription,
       importance: Importance.high,
     ),
   };
@@ -81,7 +92,7 @@ final class FlutterSystemNotificationGateway
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
-    for (final channel in _channels.values) {
+    for (final channel in _channels(await _strings).values) {
       await android?.createNotificationChannel(channel);
     }
     final launch = await _plugin.getNotificationAppLaunchDetails();
@@ -120,17 +131,35 @@ final class FlutterSystemNotificationGateway
     if (systemId == null) {
       throw const FormatException('Missing system identity');
     }
-    final channel = _channels[notification.type];
+    final text = await _strings;
+    if (_disposed) return;
+    final channel = _channels(text)[notification.type];
     if (channel == null) {
       throw const FormatException('Unknown notification channel');
     }
     final private = notification.type == DemoNotificationType.account;
     // Private contents never leave the inbox. Even if OS cancellation fails,
     // a guest/other account only sees a generic sign-in prompt in the tray.
+    final isDemoProduct =
+        notification.type == DemoNotificationType.product &&
+        notification.id.startsWith('demo-product-');
+    final isDemoGeneral =
+        notification.type == DemoNotificationType.general &&
+        notification.id.startsWith('demo-general-');
+    final title = isDemoProduct
+        ? text.notificationDemoProductTitle
+        : isDemoGeneral
+        ? text.notificationDemoGeneralTitle
+        : notification.title;
+    final message = isDemoProduct
+        ? text.notificationDemoProductMessage
+        : isDemoGeneral
+        ? text.notificationDemoGeneralMessage
+        : notification.message;
     await _plugin.show(
       systemId,
-      private ? 'پیام حساب کاربری ShopFlow' : notification.title,
-      private ? 'برای مشاهده، وارد حساب مرتبط شوید.' : notification.message,
+      private ? text.notificationPrivateTitle : title,
+      private ? text.notificationPrivateMessage : message,
       NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,

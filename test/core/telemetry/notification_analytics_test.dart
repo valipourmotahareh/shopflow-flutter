@@ -22,7 +22,7 @@ void main() {
           preferences: preferences,
         );
         final gateway = FakeSystemNotifications();
-        Widget app() => MyApp(
+        Widget app() => ShopFlowApp(
           analytics: Analytics(service),
           productRepository: MockProductRepository(products: []),
           favoritesRepository: MemoryFavorites(),

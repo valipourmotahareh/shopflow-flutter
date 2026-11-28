@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -41,7 +42,7 @@ Widget app(
   FakeSystemNotifications? gateway,
 }) => DefaultAssetBundle(
   bundle: NoImages(),
-  child: MyApp(
+  child: ShopFlowApp(
     notificationRepository: SharedPreferencesNotificationRepository(
       preferences: preferences,
     ),
@@ -126,7 +127,12 @@ void main() {
     await tester.pumpWidget(
       BlocProvider.value(
         value: cubit,
-        child: const MaterialApp(home: NotificationsScreen()),
+        child: MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NotificationsScreen(),
+        ),
       ),
     );
     expect(find.text('اعلانی برای نمایش وجود ندارد.'), findsOneWidget);
@@ -241,6 +247,24 @@ void main() {
       expect(find.byType(Navigator), findsOneWidget);
     },
   );
+
+  testWidgets('a pending cold tap cannot navigate after app disposal', (
+    tester,
+  ) async {
+    preferences.control.readGate = Completer<void>();
+    final gateway = FakeSystemNotifications()
+      ..launchTap = const NotificationTap(id: 'demo-product-001');
+    await tester.pumpWidget(app(preferences, products, gateway: gateway));
+    await tester.pump();
+    expect(find.text('در حال بازیابی نشست آزمایشی…'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    preferences.control.readGate?.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProductDetailsScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'private system tap resumes after login and refuses another owner',

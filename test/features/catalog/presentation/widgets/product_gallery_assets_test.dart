@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:shopflow/features/catalog/data/sources/mock_product_details_sour
 import 'package:shopflow/features/catalog/presentation/cubit/product_details_cubit.dart';
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/catalog/presentation/widgets/product_gallery.dart';
+import 'package:shopflow/features/catalog/presentation/widgets/fullscreen_product_gallery.dart';
 import 'package:shopflow/features/cart/domain/entities/cart.dart';
 import 'package:shopflow/features/cart/domain/repositories/cart_repository.dart';
 import 'package:shopflow/features/cart/presentation/cubit/cart_cubit.dart';
@@ -82,6 +84,9 @@ void main() {
         expect(() => details.images.clear(), throwsUnsupportedError);
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Center(
                 child: SizedBox(
@@ -95,15 +100,46 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
         expect(find.byKey(ValueKey(details.images.last.id)), findsNothing);
+        expect(
+          tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling,
+          isTrue,
+        );
         await expectDecodedFrame(tester, ValueKey(details.images.first.id));
-        await tester.tap(find.byTooltip('تصویر بعدی'));
+        await tester.drag(find.byType(PageView), const Offset(280, 0));
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images[1].id));
+        final inlineFinder = find.byKey(ValueKey(details.images[1].id));
+        final inlineProvider = tester.widget<Image>(inlineFinder).image;
+        final inlineKey = await tester.runAsync(
+          () => inlineProvider.obtainKey(
+            createLocalImageConfiguration(tester.element(inlineFinder)),
+          ),
+        );
         if (entry.value == 300) {
-          final viewer = tester.widget<InteractiveViewer>(
-            find.byType(InteractiveViewer),
+          await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+          await tester.pumpAndSettle();
+          expect(find.byType(FullscreenProductGallery), findsOneWidget);
+          expect(
+            tester
+                .widget<PageView>(find.byType(PageView))
+                .allowImplicitScrolling,
+            isTrue,
           );
-          viewer.transformationController?.value = Matrix4.diagonal3Values(
+          final imageFinder = find.byKey(ValueKey(details.images[1].id));
+          final viewerFinder = find.ancestor(
+            of: imageFinder,
+            matching: find.byType(InteractiveViewer),
+          );
+          final fullscreenProvider = tester.widget<Image>(imageFinder).image;
+          final fullscreenKey = await tester.runAsync(
+            () => fullscreenProvider.obtainKey(
+              createLocalImageConfiguration(tester.element(imageFinder)),
+            ),
+          );
+          expect(fullscreenKey, inlineKey);
+          expect(tester.widget<Image>(imageFinder).gaplessPlayback, isTrue);
+          final viewer = tester.widget<InteractiveViewer>(viewerFinder);
+          viewer.transformationController!.value = Matrix4.diagonal3Values(
             2,
             2,
             1,
@@ -111,28 +147,27 @@ void main() {
           await tester.pump();
           viewer.onInteractionEnd?.call(ScaleEndDetails());
           await tester.pump();
-          final selected = tester.widget<Image>(
-            find.byKey(ValueKey(details.images[1].id)),
-          );
+          final selected = tester.widget<Image>(imageFinder);
           expect((selected.image as ResizeImage).width, 1600);
-          for (final image in tester.widgetList<Image>(find.byType(Image))) {
-            if (image.key != selected.key) {
-              expect((image.image as ResizeImage).width, lessThan(1600));
-            }
-          }
-          await expectDecodedFrame(tester, ValueKey(details.images[1].id));
-          await tester.tap(find.text('بازنشانی بزرگ‌نمایی'));
-          await tester.pump();
           expect(
-            (tester
-                        .widget<Image>(
-                          find.byKey(ValueKey(details.images[1].id)),
-                        )
-                        .image
-                    as ResizeImage)
-                .width,
-            lessThan(1600),
+            (selected.image as ResizeImage).width,
+            greaterThan((inlineProvider as ResizeImage).width!),
           );
+          expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
+          await expectDecodedFrame(tester, ValueKey(details.images[1].id));
+          await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
+          await tester.pumpAndSettle();
+          expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+          final resetProvider = tester.widget<Image>(imageFinder).image;
+          final resetKey = await tester.runAsync(
+            () => resetProvider.obtainKey(
+              createLocalImageConfiguration(tester.element(imageFinder)),
+            ),
+          );
+          expect(resetKey, inlineKey);
+          await tester.tap(find.byTooltip('بستن گالری'));
+          await tester.pumpAndSettle();
+          expect(find.text('2 / 300'), findsOneWidget);
         }
         final controller = tester
             .widget<PageView>(find.byType(PageView))
@@ -140,10 +175,7 @@ void main() {
         controller?.jumpToPage(entry.value - 1);
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images.last.id));
-        expect(
-          find.text('تصویر ${entry.value} از ${entry.value}'),
-          findsOneWidget,
-        );
+        expect(find.text('${entry.value} / ${entry.value}'), findsOneWidget);
         expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
@@ -180,13 +212,18 @@ void main() {
             ),
             BlocProvider.value(value: cubit),
           ],
-          child: const MaterialApp(home: ProductDetailsScreen(productId: id)),
+          child: MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ProductDetailsScreen(productId: id),
+          ),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text(benchmarkProductNames[id] ?? ''), findsOneWidget);
       expect(find.byType(ProductGallery), findsOneWidget);
-      expect(find.text('تصویر 1 از 300'), findsOneWidget);
+      expect(find.text('1 / 300'), findsOneWidget);
       await expectDecodedFrame(tester, const ValueKey('$id-image-1'));
       expect(tester.takeException(), isNull);
     },
@@ -199,6 +236,9 @@ void main() {
       for (final size in [const Size(72, 72), const Size(150, 120)]) {
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('fa'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Center(
               child: SizedBox.fromSize(
                 size: size,

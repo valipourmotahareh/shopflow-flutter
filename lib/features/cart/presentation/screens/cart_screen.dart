@@ -1,10 +1,12 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
 import '../widgets/cart_item_card.dart';
+import '../widgets/cart_summary.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -33,9 +35,9 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text('سبد خرید')),
+      appBar: AppBar(title: Text(context.l10n.appCartTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<CartCubit, CartState>(
@@ -47,16 +49,19 @@ class _CartScreenState extends State<CartScreen> {
                 loading ||
                 state.operationStatus is CartOperationLoading;
             final message = switch (state.status) {
-              CartFailure(:final message) => message,
+              CartFailure(:final code) => localizeMessage(context.l10n, code),
               _ => switch (state.operationStatus) {
-                CartOperationFailure(:final message) => message,
+                CartOperationFailure(:final code) => localizeMessage(
+                  context.l10n,
+                  code,
+                ),
                 _ => null,
               },
             };
             if (loading && state.items.isEmpty) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: 'بازیابی سبد خرید',
+                  semanticsLabel: context.l10n.cartRestore,
                 ),
               );
             }
@@ -68,8 +73,8 @@ class _CartScreenState extends State<CartScreen> {
                     SizedBox(
                       height: 4,
                       child: busy
-                          ? const LinearProgressIndicator(
-                              semanticsLabel: 'در حال ذخیرهٔ سبد خرید',
+                          ? LinearProgressIndicator(
+                              semanticsLabel: context.l10n.cartSaving,
                             )
                           : null,
                     ),
@@ -77,41 +82,14 @@ class _CartScreenState extends State<CartScreen> {
                       child: CustomScrollView(
                         slivers: [
                           if (message != null)
-                            SliverToBoxAdapter(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      message,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'برای بررسی آخرین وضعیت ذخیره‌شده، سبد را بازیابی کنید.',
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    TextButton.icon(
-                                      key: const ValueKey('cart-restore'),
-                                      onPressed: busy
-                                          ? null
-                                          : () => _run(
-                                              (cubit) => cubit.restore(),
-                                            ),
-                                      icon: const Icon(Icons.refresh),
-                                      label: const Text('بازیابی سبد خرید'),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                            _CartFailureNotice(
+                              message: message,
+                              onRetry: busy
+                                  ? null
+                                  : () => _run((cubit) => cubit.restore()),
                             ),
                           if (state.items.isEmpty)
-                            const SliverFillRemaining(
+                            SliverFillRemaining(
                               hasScrollBody: false,
                               child: Center(
                                 child: Padding(
@@ -124,7 +102,7 @@ class _CartScreenState extends State<CartScreen> {
                                         size: 64,
                                       ),
                                       SizedBox(height: 16),
-                                      Text('سبد خرید شما خالی است.'),
+                                      Text(context.l10n.cartEmpty),
                                     ],
                                   ),
                                 ),
@@ -168,28 +146,44 @@ class _CartScreenState extends State<CartScreen> {
                         ],
                       ),
                     ),
-                    if (state.items.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text('تعداد کل: ${state.totalItemCount}'),
-                            const SizedBox(height: 8),
-                            Text(
-                              'مبلغ کل: ${formatToman(state.totalAmount)}',
-                              key: const ValueKey('cart-total'),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ],
-                        ),
-                      ),
+                    if (state.items.isNotEmpty) CartSummary(state: state),
                   ],
                 ),
               ),
             );
           },
         ),
+      ),
+    ),
+  );
+}
+
+class _CartFailureNotice extends StatelessWidget {
+  const _CartFailureNotice({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          const SizedBox(height: 8),
+          Text(context.l10n.cartRestoreHint, textAlign: TextAlign.center),
+          TextButton.icon(
+            key: const ValueKey('cart-restore'),
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: Text(context.l10n.cartRestore),
+          ),
+        ],
       ),
     ),
   );

@@ -1,3 +1,4 @@
+import 'package:shopflow/l10n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -131,7 +132,12 @@ void main() {
           )..restore(),
         ),
       ],
-      child: const MaterialApp(home: CatalogScreen()),
+      child: MaterialApp(
+        locale: const Locale('fa'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CatalogScreen(),
+      ),
     ),
   );
 

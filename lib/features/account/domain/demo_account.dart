@@ -1,3 +1,4 @@
+import '../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 final class DemoUser extends Equatable {
@@ -22,21 +23,21 @@ const demoUser = DemoUser(
 );
 
 final class DemoLoginException implements Exception {
-  const DemoLoginException(this.message);
+  const DemoLoginException(this.code);
 
-  final String message;
+  final AppMessageCode code;
 }
 
-String? validateDemoEmail(String email) {
-  if (email.trim().isEmpty) return 'ایمیل را وارد کنید.';
+AppMessageCode? validateDemoEmail(String email) {
+  if (email.trim().isEmpty) return AppMessageCode.accountEmailRequired;
   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.trim())) {
-    return 'یک ایمیل معتبر وارد کنید.';
+    return AppMessageCode.accountEmailInvalid;
   }
   return null;
 }
 
-String? validateDemoPassword(String password) =>
-    password.trim().isEmpty ? 'رمز عبور را وارد کنید.' : null;
+AppMessageCode? validateDemoPassword(String password) =>
+    password.trim().isEmpty ? AppMessageCode.accountPasswordRequired : null;
 
 DemoUser authenticateDemoAccount({
   required String email,
@@ -45,7 +46,7 @@ DemoUser authenticateDemoAccount({
   final inputError = validateDemoEmail(email) ?? validateDemoPassword(password);
   if (inputError != null) throw DemoLoginException(inputError);
   if (email.trim().toLowerCase() != demoEmail || password != demoPassword) {
-    throw const DemoLoginException('ایمیل یا رمز عبور آزمایشی نادرست است.');
+    throw const DemoLoginException(AppMessageCode.accountInvalidCredentials);
   }
   return demoUser;
 }

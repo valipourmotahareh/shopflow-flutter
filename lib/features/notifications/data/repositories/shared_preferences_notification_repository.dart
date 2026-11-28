@@ -48,47 +48,9 @@ final class SharedPreferencesNotificationRepository
     final ids = <String>{};
     final systemIds = <int>{};
     for (final value in decoded['items'] as List<Object?>) {
-      if (value is! Map<String, Object?>) {
-        throw const FormatException('Invalid notification record');
-      }
-      final id = value['id'];
-      final type = value['type'];
-      final title = value['title'];
-      final message = value['message'];
-      final timestamp = value['timestamp'];
-      final route = value['route'];
-      final owner = value['owner'];
-      final systemId = value['systemId'];
-      final isRead = value['isRead'];
-      if (id is! String ||
-          type is! String ||
-          title is! String ||
-          message is! String ||
-          timestamp is! String ||
-          route is! String ||
-          (owner != null && owner is! String) ||
-          systemId is! int ||
-          isRead is! bool) {
-        throw const FormatException('Invalid notification fields');
-      }
-      final kind = DemoNotificationType.values
-          .where((kind) => kind.name == type)
-          .firstOrNull;
-      if (kind == null) {
-        throw const FormatException('Unknown notification type');
-      }
-      final item = DemoNotification(
-        id: id,
-        type: kind,
-        title: title,
-        message: message,
-        timestamp: DateTime.parse(timestamp).toUtc(),
-        destination: parseAppLink(route),
-        recipientUserId: owner as String?,
-        systemId: systemId,
-        isRead: isRead,
-      );
-      item.validateDelivery();
+      final item = _decodeRecord(value);
+      final id = item.id;
+      final systemId = item.systemId!;
       if (!ids.add(id) || !systemIds.add(systemId)) {
         throw const FormatException('Duplicate notification identity');
       }
@@ -99,6 +61,51 @@ final class SharedPreferencesNotificationRepository
       throw const FormatException('Invalid notification sequence');
     }
     return (nextId: nextId, items: items);
+  }
+
+  DemoNotification _decodeRecord(Object? value) {
+    if (value is! Map<String, Object?>) {
+      throw const FormatException('Invalid notification record');
+    }
+    final id = value['id'];
+    final type = value['type'];
+    final title = value['title'];
+    final message = value['message'];
+    final timestamp = value['timestamp'];
+    final route = value['route'];
+    final owner = value['owner'];
+    final systemId = value['systemId'];
+    final isRead = value['isRead'];
+    if (id is! String ||
+        type is! String ||
+        title is! String ||
+        message is! String ||
+        timestamp is! String ||
+        route is! String ||
+        (owner != null && owner is! String) ||
+        systemId is! int ||
+        isRead is! bool) {
+      throw const FormatException('Invalid notification fields');
+    }
+    final kind = DemoNotificationType.values
+        .where((kind) => kind.name == type)
+        .firstOrNull;
+    if (kind == null) {
+      throw const FormatException('Unknown notification type');
+    }
+    final notification = DemoNotification(
+      id: id,
+      type: kind,
+      title: title,
+      message: message,
+      timestamp: DateTime.parse(timestamp).toUtc(),
+      destination: parseAppLink(route),
+      recipientUserId: owner as String?,
+      systemId: systemId,
+      isRead: isRead,
+    );
+    notification.validateDelivery();
+    return notification;
   }
 
   Future<void> _write(int nextId, List<DemoNotification> items) =>

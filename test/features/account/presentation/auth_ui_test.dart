@@ -36,7 +36,7 @@ class NoImages extends CachingAssetBundle {
 Widget app(MemoryPreferences preferences, MockProductRepository products) =>
     DefaultAssetBundle(
       bundle: NoImages(),
-      child: MyApp(
+      child: ShopFlowApp(
         productRepository: products,
         favoritesRepository: SharedPreferencesFavoritesRepository(
           userId: 'demo-user-001',

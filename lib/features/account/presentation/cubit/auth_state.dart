@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/demo_account.dart';
@@ -31,12 +32,12 @@ final class AuthAuthenticated extends AuthSessionStatus {
 }
 
 final class AuthRestoreFailure extends AuthSessionStatus {
-  const AuthRestoreFailure(this.message);
+  const AuthRestoreFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 enum AuthOperation { login, logout }
@@ -71,13 +72,13 @@ final class AuthOperationSuccess extends AuthOperationStatus {
 }
 
 final class AuthOperationFailure extends AuthOperationStatus {
-  const AuthOperationFailure(this.operation, this.message);
+  const AuthOperationFailure(this.operation, this.code);
 
   final AuthOperation operation;
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [operation, message];
+  List<Object?> get props => [operation, code];
 }
 
 final class AuthState extends Equatable {

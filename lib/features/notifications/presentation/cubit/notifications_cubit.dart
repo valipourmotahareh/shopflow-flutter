@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/errors/app_message_code.dart';
 import '../../../../core/telemetry/analytics.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
@@ -46,7 +47,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             platform: const NotificationPlatformUnavailable(
-              'اعلان دستگاه در دسترس نیست؛ صندوق داخل برنامه فعال می‌ماند.',
+              AppMessageCode.notificationPlatformUnavailable,
             ),
           ),
         );
@@ -96,7 +97,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           status: const NotificationsFailure(
-            'بازیابی اعلان‌ها انجام نشد. دوباره تلاش کنید.',
+            AppMessageCode.notificationRestoreFailed,
           ),
         ),
       );
@@ -116,7 +117,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           platform: const NotificationPlatformUnavailable(
-            'پاک‌سازی اعلان دستگاه انجام نشد. متن اعلان حساب در دستگاه عمومی و محافظت‌شده است.',
+            AppMessageCode.notificationCleanupFailed,
           ),
         ),
       );
@@ -146,7 +147,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
       emit(
         state.copyWith(
           platform: const NotificationPlatformUnavailable(
-            'مجوز یا نمایش اعلان دستگاه در دسترس نیست.',
+            AppMessageCode.notificationPermissionUnavailable,
           ),
         ),
       );
@@ -163,7 +164,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             operation: const NotificationOperationFailure(
-              'برای اعلان حساب ابتدا وارد حساب شوید.',
+              AppMessageCode.notificationAccountRequired,
             ),
           ),
         );
@@ -203,7 +204,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             operation: const NotificationOperationFailure(
-              'ذخیرهٔ اعلان انجام نشد؛ دریافت موفق گزارش نشد. دوباره تلاش کنید.',
+              AppMessageCode.notificationSaveFailed,
             ),
           ),
         );
@@ -227,7 +228,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
     if (version != _scopeVersion) return;
     await _restore(version);
     if (version != _scopeVersion) return;
-    var message = 'اعلان در صندوق ذخیره شد؛ مجوز اعلان دستگاه داده نشده است.';
+    var code = AppMessageCode.notificationSavedWithoutPermission;
     if (await _requestPermission()) {
       if (version != _scopeVersion) return;
       try {
@@ -236,16 +237,14 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
           if (notification.systemId case final id?) await _platform.cancel(id);
           return;
         }
-        message = 'اعلان ذخیره شد و درخواست نمایش در دستگاه ارسال شد.';
+        code = AppMessageCode.notificationSavedAndRequested;
       } catch (_) {
-        message = 'اعلان ذخیره شد؛ نمایش دستگاه ناموفق بود.';
-        emit(
-          state.copyWith(platform: NotificationPlatformUnavailable(message)),
-        );
+        code = AppMessageCode.notificationDisplayFailed;
+        emit(state.copyWith(platform: NotificationPlatformUnavailable(code)));
       }
     }
     if (version == _scopeVersion) {
-      emit(state.copyWith(operation: NotificationOperationSuccess(message)));
+      emit(state.copyWith(operation: NotificationOperationSuccess(code)));
     }
   }
 
@@ -277,9 +276,10 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
               await _platformReady;
               await _platform.cancel(id);
             } catch (_) {
-              /* Read receipt remains valid if OS dismissal fails. */
+              // The persisted read receipt remains valid.
             }
           }
+          if (version != _scopeVersion) return null;
           _analytics.track(
             AnalyticsEvent.notificationOpen,
             parameters: {
@@ -294,7 +294,7 @@ final class NotificationsCubit extends Cubit<NotificationsState> {
             emit(
               state.copyWith(
                 operation: const NotificationOperationFailure(
-                  'ثبت خواندن اعلان انجام نشد. دوباره تلاش کنید.',
+                  AppMessageCode.notificationReadFailed,
                 ),
               ),
             );

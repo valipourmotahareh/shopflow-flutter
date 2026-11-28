@@ -1,7 +1,7 @@
 # ShopFlow — Agent Engineering Guidelines
 
 ## Mission and source of truth
-Build the Flutter technical assignment correctly, testably, and with maintainable code. The sources of truth are `docs/PRD.md`, `docs/NFR.md`, `docs/ARCHITECTURE.md`, and accepted ADRs in `docs/adr/`. If they conflict, **stop and report the conflict** rather than inventing a requirement. Do not add features outside the assignment.
+Build the Flutter technical assignment correctly, testably, and with maintainable code. The sources of truth are `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md`. If they conflict, **stop and report the conflict** rather than inventing a requirement. Do not add features outside the assignment.
 
 ## Working agreement
 - Work only on the explicitly assigned, narrowly scoped task. Do not continue to another task autonomously.
@@ -17,15 +17,15 @@ Build the Flutter technical assignment correctly, testably, and with maintainabl
 - `Presentation` owns widgets, screen state, and interaction orchestration; it must not contain mock-data filtering, persistence logic, or business rules.
 - `Domain` owns business entities, rules, and repository contracts. Keep it independent of Flutter UI and storage packages.
 - `Data` owns mock data sources, persistence adapters, model mapping, and repository implementations.
-- Dependency direction: Presentation -> Domain <- Data. Wire implementations at the composition root.
+- Dependency direction: Presentation -> Domain <- Data. Wire implementations at the composition root with `get_it` scoped to one app instance; resolve registrations only at that boundary and pass them to features through constructors.
 - Do not introduce interfaces, use cases, abstractions, or generic base classes without a concrete reason.
 
 ## Accepted technology and data decisions
-- Flutter; `flutter_bloc` (Cubit by default, Bloc when event coordination justifies it); `go_router` for navigation.
+- Flutter; `flutter_bloc` (Cubit by default, Bloc when event coordination justifies it); app-owned Material Navigator with typed destinations as documented in ARCHITECTURE.md.
 - Catalog: deterministic mock data containing at least 10,001 lightweight products. Query the entire catalog using search, combined filters, deterministic sorting (stable tie-breaker), then paginate with a page size of 20. Do not paginate before filtering/sorting.
 - Keep the mock catalog behind a repository contract that could later be implemented using an API. Do not add SQLite, Drift, or Hive to the assignment without a reviewed change to the architecture.
 - Persist small demo cart/favorites/session state through `SharedPreferencesAsync`. Never store real passwords or secrets there. Treat persistence as nontransactional.
-- Product details expose the full list of 100–300 image references per product; only render/decode images on demand. Use local, appropriately licensed sample assets rather than relying on third-party image hosts.
+- Product details expose all available image references; support 100–300-image galleries with three explicit benchmark datasets. Only render/decode images on demand. Use local, appropriately licensed sample assets rather than relying on third-party image hosts.
 - Firebase-related paths must exist in source and be testable without production credentials. Do not claim events were received by real Firebase when not configured.
 
 ## Code quality

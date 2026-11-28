@@ -1,3 +1,4 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/models/product_query.dart';
@@ -54,7 +55,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -72,7 +73,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'فیلتر و مرتب‌سازی',
+                  context.l10n.catalogFilterTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
@@ -80,14 +81,14 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   key: const ValueKey('catalog-category'),
                   initialValue: _category,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'دسته‌بندی',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogCategory,
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: '',
-                      child: Text('همهٔ دسته‌ها'),
+                      child: Text(context.l10n.catalogAllCategories),
                     ),
                     for (final entry in catalogCategoryLabels.entries)
                       DropdownMenuItem(
@@ -110,11 +111,11 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'حداقل قیمت (تومان)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogMinPrice,
                     border: OutlineInputBorder(),
                   ),
-                  validator: (value) => _priceError(value ?? ''),
+                  validator: (value) => _priceError(value ?? '', context),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -123,19 +124,19 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'حداکثر قیمت (تومان)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogMaxPrice,
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
-                    final error = _priceError(value ?? '');
+                    final error = _priceError(value ?? '', context);
                     if (error != null) return error;
                     final minimum = _parseToman(_minimum.text);
                     final maximum = _parseToman(value ?? '');
                     return minimum != null &&
                             maximum != null &&
                             minimum > maximum
-                        ? 'حداکثر قیمت نباید کمتر از حداقل باشد.'
+                        ? context.l10n.catalogInvalidRange
                         : null;
                   },
                 ),
@@ -144,12 +145,12 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   key: const ValueKey('catalog-sort'),
                   initialValue: _sort,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'مرتب‌سازی',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogSort,
                     border: OutlineInputBorder(),
                   ),
                   items: [
-                    for (final entry in catalogSortLabels.entries)
+                    for (final entry in catalogSortLabels(context).entries)
                       DropdownMenuItem(
                         value: entry.key,
                         child: Text(entry.value),
@@ -163,7 +164,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                 FilledButton(
                   key: const ValueKey('catalog-apply-filters'),
                   onPressed: _apply,
-                  child: const Text('اعمال فیلترها'),
+                  child: Text(context.l10n.catalogApplyFilters),
                 ),
               ],
             ),
@@ -180,10 +181,10 @@ String _tomanInput(int? rials) => rials == null
     ? '${rials ~/ 10}'
     : '${rials ~/ 10}.${rials % 10}';
 
-String? _priceError(String value) =>
+String? _priceError(String value, BuildContext context) =>
     value.trim().isEmpty || _parseToman(value) != null
     ? null
-    : 'مبلغ نامنفی معتبر با حداکثر یک رقم اعشار وارد کنید.';
+    : context.l10n.catalogInvalidPrice;
 
 int? _parseToman(String value) {
   var normalized = value.trim();

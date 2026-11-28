@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -73,14 +74,17 @@ void main() {
       await cubit.login(email: '', password: '');
       expect(
         cubit.state.operation,
-        const AuthOperationFailure(AuthOperation.login, 'ایمیل را وارد کنید.'),
+        const AuthOperationFailure(
+          AuthOperation.login,
+          AppMessageCode.accountEmailRequired,
+        ),
       );
       await cubit.login(email: demoEmail, password: 'wrong');
       expect(
         cubit.state.operation,
         const AuthOperationFailure(
           AuthOperation.login,
-          'ایمیل یا رمز عبور آزمایشی نادرست است.',
+          AppMessageCode.accountInvalidCredentials,
         ),
       );
       expect(cubit.state.session, const AuthAnonymous());
@@ -98,7 +102,7 @@ void main() {
         cubit.state.operation,
         const AuthOperationFailure(
           AuthOperation.login,
-          'ذخیرهٔ نشست انجام نشد. دوباره تلاش کنید.',
+          AppMessageCode.accountSessionSaveFailed,
         ),
       );
       await cubit.login(email: demoEmail, password: demoPassword);
@@ -118,7 +122,7 @@ void main() {
         cubit.state.operation,
         const AuthOperationFailure(
           AuthOperation.logout,
-          'خروج از حساب ذخیره نشد. دوباره تلاش کنید.',
+          AppMessageCode.accountLogoutSaveFailed,
         ),
       );
       expect(preferences.values[key], demoUser.id);
@@ -247,12 +251,22 @@ void main() {
       expect(loggedOut.user, isNull);
       expect(loggedOut, isNot(state));
       expect(
-        const AuthOperationFailure(AuthOperation.login, 'failed'),
-        isNot(const AuthOperationFailure(AuthOperation.logout, 'failed')),
+        const AuthOperationFailure(
+          AuthOperation.login,
+          AppMessageCode.accountSessionRestoreFailed,
+        ),
+        isNot(
+          const AuthOperationFailure(
+            AuthOperation.logout,
+            AppMessageCode.accountSessionRestoreFailed,
+          ),
+        ),
       );
       expect(
-        const AuthRestoreFailure('failed'),
-        isNot(const AuthRestoreFailure('other')),
+        const AuthRestoreFailure(AppMessageCode.accountSessionRestoreFailed),
+        isNot(
+          const AuthRestoreFailure(AppMessageCode.accountSessionSaveFailed),
+        ),
       );
     },
   );

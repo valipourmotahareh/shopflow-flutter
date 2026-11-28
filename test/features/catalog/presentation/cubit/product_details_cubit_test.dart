@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -70,9 +71,7 @@ void main() {
     await cubit.load('cream');
     expect(
       cubit.state,
-      const ProductDetailsFailure(
-        'بارگذاری جزئیات محصول انجام نشد. دوباره تلاش کنید.',
-      ),
+      const ProductDetailsFailure(AppMessageCode.catalogDetailsFailed),
     );
     await cubit.load('cream');
     expect(cubit.state, ProductDetailsSuccess(details()));

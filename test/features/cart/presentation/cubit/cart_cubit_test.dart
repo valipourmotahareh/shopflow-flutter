@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -137,7 +138,7 @@ void main() {
         isA<CartOperationFailure>()
             .having((s) => s.operation, 'operation', CartOperation.add)
             .having((s) => s.productId, 'productId', id)
-            .having((s) => s.message, 'message', isNotEmpty),
+            .having((s) => s.code, 'code', isA<AppMessageCode>()),
       );
       expect(cubit.state.items, isEmpty);
     }
@@ -157,7 +158,7 @@ void main() {
         const CartOperationFailure(
           CartOperation.increment,
           'limited',
-          'تعداد درخواستی بیشتر از موجودی محصول است.',
+          AppMessageCode.cartQuantityExceedsStock,
         ),
       );
       await cubit.addProduct('limited');
@@ -280,7 +281,7 @@ void main() {
       await cubit.addProduct('cream');
       expect(
         cubit.state.status,
-        isA<CartFailure>().having((s) => s.message, 'message', isNotEmpty),
+        isA<CartFailure>().having((s) => s.code, 'code', isA<AppMessageCode>()),
       );
       expect(repository.writes, 0);
 

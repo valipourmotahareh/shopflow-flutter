@@ -20,16 +20,5 @@ final class Favorites extends Equatable {
   );
 
   @override
-  List<Object?> get props => [
-    for (final product in products.values)
-      (
-        product.id,
-        product.name,
-        product.price,
-        product.categoryId,
-        product.stock,
-        product.thumbnailPath,
-        product.createdAt,
-      ),
-  ];
+  List<Object?> get props => [products.values];
 }

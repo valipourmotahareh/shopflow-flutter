@@ -1,7 +1,7 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/navigation/app_navigation.dart';
-import '../screens/login_screen.dart';
 
 class SignInPrompt extends StatelessWidget {
   const SignInPrompt({super.key, required this.title, required this.message});
@@ -29,20 +29,9 @@ class SignInPrompt extends StatelessWidget {
             const SizedBox(height: 20),
             FilledButton.icon(
               key: const ValueKey('sign-in-action'),
-              onPressed: () {
-                final navigation = AppNavigation.maybeOf(context);
-                if (navigation != null) {
-                  navigation.authenticate();
-                } else {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<bool>(
-                      builder: (_) => const LoginScreen(returnOnSuccess: true),
-                    ),
-                  );
-                }
-              },
+              onPressed: () => AppNavigation.of(context).authenticate(),
               icon: const Icon(Icons.login),
-              label: const Text('ورود به حساب'),
+              label: Text(context.l10n.accountSignInToAccount),
             ),
           ],
         ),

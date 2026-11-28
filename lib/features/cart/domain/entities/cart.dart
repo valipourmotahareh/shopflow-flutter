@@ -1,12 +1,13 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/errors/app_message_code.dart';
 import '../../../catalog/domain/entities/product.dart';
 import 'cart_item.dart';
 
 final class CartRuleViolation implements Exception {
-  const CartRuleViolation(this.message);
+  const CartRuleViolation(this.code);
 
-  final String message;
+  final AppMessageCode code;
 }
 
 final class Cart extends Equatable {
@@ -69,18 +70,16 @@ final class Cart extends Equatable {
 
   CartItem _requireItem(String productId) {
     final index = items.indexWhere((item) => item.product.id == productId);
-    if (index < 0) throw const CartRuleViolation('محصول در سبد خرید نیست.');
+    if (index < 0) throw const CartRuleViolation(AppMessageCode.cartNotInCart);
     return items[index];
   }
 
   Cart _setQuantity(Product product, int quantity) {
     if (!product.isAvailable) {
-      throw const CartRuleViolation('این محصول موجود نیست.');
+      throw const CartRuleViolation(AppMessageCode.cartOutOfStock);
     }
     if (quantity > product.stock) {
-      throw const CartRuleViolation(
-        'تعداد درخواستی بیشتر از موجودی محصول است.',
-      );
+      throw const CartRuleViolation(AppMessageCode.cartQuantityExceedsStock);
     }
     final replacement = CartItem(product: product, quantity: quantity);
     final index = items.indexWhere((item) => item.product.id == product.id);

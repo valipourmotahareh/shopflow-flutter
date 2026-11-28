@@ -1,3 +1,4 @@
+import '../localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'app_navigation.dart';
 import 'app_destination.dart';
@@ -7,9 +8,9 @@ class InvalidLinkScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: Directionality.of(context),
     child: Scaffold(
-      appBar: AppBar(title: const Text('لینک نامعتبر')),
+      appBar: AppBar(title: Text(context.l10n.appInvalidLinkTitle)),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -18,23 +19,16 @@ class InvalidLinkScreen extends StatelessWidget {
             children: [
               const Icon(Icons.link_off, size: 56),
               const SizedBox(height: 16),
-              const Text(
-                'این لینک معتبر نیست یا پشتیبانی نمی‌شود.',
+              Text(
+                context.l10n.appInvalidLinkMessage,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () {
-                  final navigation = AppNavigation.maybeOf(context);
-                  if (navigation != null) {
-                    navigation.open(
-                      const SectionDestination(AppSection.catalog),
-                    );
-                  } else {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  }
-                },
-                child: const Text('بازگشت به محصولات'),
+                onPressed: () => AppNavigation.of(
+                  context,
+                ).open(const SectionDestination(AppSection.catalog)),
+                child: Text(context.l10n.appBackToProducts),
               ),
             ],
           ),

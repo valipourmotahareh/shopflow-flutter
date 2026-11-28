@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopflow/features/catalog/domain/entities/product.dart';
 import 'package:shopflow/features/cart/domain/entities/cart.dart';
@@ -54,7 +55,7 @@ void main() {
         operationStatus: const CartOperationFailure(
           CartOperation.add,
           'cream',
-          'Failed',
+          AppMessageCode.cartRestoreFailed,
         ),
       );
       final copy = state.copyWith(operationStatus: const CartOperationIdle());
@@ -67,23 +68,56 @@ void main() {
   );
 
   test('typed failures compare messages, operation and product ID', () {
-    expect(const CartFailure('failed'), CartFailure('failed'));
-    expect(const CartFailure('failed'), isNot(const CartFailure('other')));
-    const failure = CartOperationFailure(CartOperation.add, 'cream', 'failed');
-    expect(failure, CartOperationFailure(CartOperation.add, 'cream', 'failed'));
+    expect(
+      const CartFailure(AppMessageCode.cartRestoreFailed),
+      CartFailure(AppMessageCode.cartRestoreFailed),
+    );
+    expect(
+      const CartFailure(AppMessageCode.cartRestoreFailed),
+      isNot(const CartFailure(AppMessageCode.cartOperationFailed)),
+    );
+    const failure = CartOperationFailure(
+      CartOperation.add,
+      'cream',
+      AppMessageCode.cartRestoreFailed,
+    );
     expect(
       failure,
-      isNot(
-        const CartOperationFailure(CartOperation.remove, 'cream', 'failed'),
+      CartOperationFailure(
+        CartOperation.add,
+        'cream',
+        AppMessageCode.cartRestoreFailed,
       ),
     );
     expect(
       failure,
-      isNot(const CartOperationFailure(CartOperation.add, 'shampoo', 'failed')),
+      isNot(
+        const CartOperationFailure(
+          CartOperation.remove,
+          'cream',
+          AppMessageCode.cartRestoreFailed,
+        ),
+      ),
     );
     expect(
       failure,
-      isNot(const CartOperationFailure(CartOperation.add, 'cream', 'other')),
+      isNot(
+        const CartOperationFailure(
+          CartOperation.add,
+          'shampoo',
+          AppMessageCode.cartRestoreFailed,
+        ),
+      ),
+    );
+    expect(
+      failure,
+      isNot(
+        const CartOperationFailure(
+          CartOperation.add,
+          'cream',
+          AppMessageCode.cartOperationFailed,
+        ),
+      ),
     );
     expect(
       const CartOperationLoading(CartOperation.add, 'cream'),

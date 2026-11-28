@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/models/product_details.dart';
@@ -31,10 +32,10 @@ final class ProductDetailsNotFound extends ProductDetailsStatus {
 }
 
 final class ProductDetailsFailure extends ProductDetailsStatus {
-  const ProductDetailsFailure(this.message);
+  const ProductDetailsFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }

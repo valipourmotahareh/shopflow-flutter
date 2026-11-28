@@ -1,9 +1,12 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
+import '../widgets/demo_account_panel.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.returnOnSuccess = false});
@@ -29,6 +32,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _fillDemoCredentials() {
+    _email.text = demoEmail;
+    _password.text = demoPassword;
+  }
+
   @override
   void dispose() {
     _email.dispose();
@@ -52,9 +60,9 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: Directionality.of(context),
         child: Scaffold(
-          appBar: AppBar(title: const Text('ورود آزمایشی')),
+          appBar: AppBar(title: Text(context.l10n.accountLoginTitle)),
           body: SafeArea(
             top: false,
             child: BlocBuilder<AuthCubit, AuthState>(
@@ -73,28 +81,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                'حساب نمایشی ShopFlow',
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'این حساب ساختگی است و ورود به‌صورت آفلاین انجام می‌شود.',
-                              ),
-                              const SizedBox(height: 8),
-                              const SelectableText(
-                                'ایمیل: $demoEmail\nرمز عبور: $demoPassword',
-                                textDirection: TextDirection.ltr,
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: busy
-                                    ? null
-                                    : () {
-                                        _email.text = demoEmail;
-                                        _password.text = demoPassword;
-                                      },
-                                icon: const Icon(Icons.science_outlined),
-                                label: const Text('استفاده از حساب نمایشی'),
+                              DemoAccountPanel(
+                                onUseDemo: busy ? null : _fillDemoCredentials,
                               ),
                               const SizedBox(height: 24),
                               TextFormField(
@@ -105,12 +93,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
                                 autocorrect: false,
-                                decoration: const InputDecoration(
-                                  labelText: 'ایمیل',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.accountEmail,
                                   border: OutlineInputBorder(),
                                 ),
-                                validator: (value) =>
-                                    validateDemoEmail(value ?? ''),
+                                validator: (value) {
+                                  final code = validateDemoEmail(value ?? '');
+                                  return code == null
+                                      ? null
+                                      : localizeMessage(context.l10n, code);
+                                },
                               ),
                               const SizedBox(height: 16),
                               TextFormField(
@@ -124,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.done,
                                 decoration: InputDecoration(
                                   suffixIcon: IconButton(
-                                    tooltip: 'نمایش یا پنهان کردن رمز',
+                                    tooltip: context.l10n.accountTogglePassword,
                                     onPressed: busy
                                         ? null
                                         : () => setState(
@@ -137,17 +129,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                           : Icons.visibility_off_outlined,
                                     ),
                                   ),
-                                  labelText: 'رمز عبور',
+                                  labelText: context.l10n.accountPassword,
                                   border: OutlineInputBorder(),
                                 ),
-                                validator: (value) =>
-                                    validateDemoPassword(value ?? ''),
+                                validator: (value) {
+                                  final code = validateDemoPassword(
+                                    value ?? '',
+                                  );
+                                  return code == null
+                                      ? null
+                                      : localizeMessage(context.l10n, code);
+                                },
                                 onFieldSubmitted: (_) => _submit(),
                               ),
                               const SizedBox(height: 16),
                               if (failure is AuthOperationFailure) ...[
                                 Text(
-                                  failure.message,
+                                  localizeMessage(context.l10n, failure.code),
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.error,
                                   ),
@@ -157,7 +155,11 @@ class _LoginScreenState extends State<LoginScreen> {
                               FilledButton(
                                 key: const ValueKey('login-submit'),
                                 onPressed: busy ? null : _submit,
-                                child: Text(busy ? 'در حال ورود…' : 'ورود'),
+                                child: Text(
+                                  busy
+                                      ? context.l10n.accountSigningIn
+                                      : context.l10n.accountSignIn,
+                                ),
                               ),
                             ],
                           ),

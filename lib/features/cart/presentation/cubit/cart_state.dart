@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/cart.dart';
@@ -23,12 +24,12 @@ final class CartReady extends CartStatus {
 }
 
 final class CartFailure extends CartStatus {
-  const CartFailure(this.message);
+  const CartFailure(this.code);
 
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 enum CartOperation { add, remove, increment, decrement }
@@ -65,14 +66,14 @@ final class CartOperationSuccess extends CartOperationStatus {
 }
 
 final class CartOperationFailure extends CartOperationStatus {
-  const CartOperationFailure(this.operation, this.productId, this.message);
+  const CartOperationFailure(this.operation, this.productId, this.code);
 
   final CartOperation operation;
   final String productId;
-  final String message;
+  final AppMessageCode code;
 
   @override
-  List<Object?> get props => [operation, productId, message];
+  List<Object?> get props => [operation, productId, code];
 }
 
 final class CartState extends Equatable {

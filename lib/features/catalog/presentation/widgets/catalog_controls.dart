@@ -1,3 +1,4 @@
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/models/product_query.dart';
@@ -6,11 +7,11 @@ import '../../domain/models/product_category.dart';
 export '../../domain/models/product_category.dart' show catalogCategoryLabels;
 import '../formatters/format_toman.dart';
 
-const catalogSortLabels = <ProductSort, String>{
-  ProductSort.priceAscending: 'ارزان‌ترین',
-  ProductSort.priceDescending: 'گران‌ترین',
-  ProductSort.newestFirst: 'جدیدترین',
-  ProductSort.oldestFirst: 'قدیمی‌ترین',
+Map<ProductSort, String> catalogSortLabels(BuildContext context) => {
+  ProductSort.priceAscending: context.l10n.catalogPriceAscending,
+  ProductSort.priceDescending: context.l10n.catalogPriceDescending,
+  ProductSort.newestFirst: context.l10n.catalogNewestFirst,
+  ProductSort.oldestFirst: context.l10n.catalogOldestFirst,
 };
 
 class CatalogControls extends StatelessWidget {
@@ -18,7 +19,6 @@ class CatalogControls extends StatelessWidget {
     super.key,
     required this.searchController,
     required this.query,
-    required this.loadedCount,
     required this.onSearchChanged,
     required this.onClearSearch,
     required this.onOpenFilters,
@@ -28,7 +28,6 @@ class CatalogControls extends StatelessWidget {
 
   final TextEditingController searchController;
   final ProductQuery query;
-  final int loadedCount;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearSearch;
   final VoidCallback onOpenFilters;
@@ -51,13 +50,13 @@ class CatalogControls extends StatelessWidget {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => onQueryChanged(query),
                 decoration: InputDecoration(
-                  labelText: 'جست‌وجوی نام محصول',
+                  labelText: context.l10n.catalogSearch,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: searchController.text.isEmpty
                       ? null
                       : IconButton(
                           key: const ValueKey('catalog-search-clear'),
-                          tooltip: 'پاک کردن جست‌وجو',
+                          tooltip: context.l10n.catalogClearSearch,
                           onPressed: onClearSearch,
                           icon: const Icon(Icons.clear),
                         ),
@@ -74,7 +73,7 @@ class CatalogControls extends StatelessWidget {
                     key: const ValueKey('catalog-filters'),
                     onPressed: onOpenFilters,
                     icon: const Icon(Icons.tune),
-                    label: const Text('فیلتر و ترتیب'),
+                    label: Text(context.l10n.catalogFilterButton),
                   ),
                   TextButton(
                     key: const ValueKey('catalog-reset'),
@@ -83,12 +82,14 @@ class CatalogControls extends StatelessWidget {
                             searchController.text.isEmpty
                         ? null
                         : onReset,
-                    child: const Text('حذف همه'),
+                    child: Text(context.l10n.catalogClearFilters),
                   ),
                 ],
               ),
               Text(
-                'مرتب‌سازی: ${catalogSortLabels[query.sort]}',
+                context.l10n.catalogSortLabel(
+                  catalogSortLabels(context)[query.sort] ?? '',
+                ),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               Wrap(
@@ -99,7 +100,7 @@ class CatalogControls extends StatelessWidget {
                     InputChip(
                       key: const ValueKey('catalog-active-search'),
                       label: Text(
-                        'جست‌وجو: $search',
+                        context.l10n.catalogSearchLabel(search),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -115,21 +116,29 @@ class CatalogControls extends StatelessWidget {
                   if (query.minPrice case final minimum?)
                     InputChip(
                       key: const ValueKey('catalog-active-min'),
-                      label: Text('از ${formatToman(minimum)}'),
+                      label: Text(
+                        context.l10n.catalogMinimumLabel(
+                          formatToman(minimum, l10n: context.l10n),
+                        ),
+                      ),
                       onDeleted: () =>
                           onQueryChanged(query.copyWith(clearMinPrice: true)),
                     ),
                   if (query.maxPrice case final maximum?)
                     InputChip(
                       key: const ValueKey('catalog-active-max'),
-                      label: Text('تا ${formatToman(maximum)}'),
+                      label: Text(
+                        context.l10n.catalogMaximumLabel(
+                          formatToman(maximum, l10n: context.l10n),
+                        ),
+                      ),
                       onDeleted: () =>
                           onQueryChanged(query.copyWith(clearMaxPrice: true)),
                     ),
                   if (query.sort != ProductSort.newestFirst)
                     InputChip(
                       key: const ValueKey('catalog-active-sort'),
-                      label: Text(catalogSortLabels[query.sort] ?? ''),
+                      label: Text(catalogSortLabels(context)[query.sort] ?? ''),
                       onDeleted: () => onQueryChanged(
                         query.copyWith(sort: ProductSort.newestFirst),
                       ),

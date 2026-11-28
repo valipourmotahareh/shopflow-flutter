@@ -1,0 +1,336 @@
+{
+  "@@locale": "fa",
+  "appCatalogTitle": "محصولات",
+  "appStoreTitle": "فروشگاه",
+  "appCartTitle": "سبد خرید",
+  "appFavoritesTitle": "علاقه‌مندی‌ها",
+  "appAccountTitle": "حساب کاربری",
+  "appRetry": "تلاش دوباره",
+  "appProductNotFound": "محصول پیدا نشد.",
+  "appUnavailable": "ناموجود",
+  "appInvalidLinkTitle": "لینک نامعتبر",
+  "appInvalidLinkMessage": "این لینک معتبر نیست یا پشتیبانی نمی‌شود.",
+  "appBackToProducts": "بازگشت به محصولات",
+  "appImageUnavailable": "تصویر محصول در دسترس نیست",
+  "accountRestoreSession": "بازیابی نشست",
+  "accountRestoringSessionLabel": "بازیابی نشست آزمایشی",
+  "accountRestoringSession": "در حال بازیابی نشست آزمایشی…",
+  "accountLoginTitle": "ورود آزمایشی",
+  "accountDemoAccountTitle": "حساب نمایشی ShopFlow",
+  "accountDemoAccountDescription": "این حساب ساختگی است و ورود به‌صورت آفلاین انجام می‌شود.",
+  "accountUseDemoAccount": "استفاده از حساب نمایشی",
+  "accountEmail": "ایمیل",
+  "accountPassword": "رمز عبور",
+  "accountTogglePassword": "نمایش یا پنهان کردن رمز",
+  "accountSigningIn": "در حال ورود…",
+  "accountSignIn": "ورود",
+  "accountProfileTitle": "پروفایل آزمایشی",
+  "accountDemoProfileDescription": "این پروفایل ساختگی و مخصوص نمایش آفلاین برنامه است.",
+  "accountSigningOut": "در حال خروج…",
+  "accountSignOut": "خروج از حساب",
+  "accountSignInToAccount": "ورود به حساب",
+  "accountSessionSaveFailed": "ذخیرهٔ نشست انجام نشد. دوباره تلاش کنید.",
+  "accountLogoutSaveFailed": "خروج از حساب ذخیره نشد. دوباره تلاش کنید.",
+  "accountSessionRestoreFailed": "بازیابی نشست آزمایشی انجام نشد. دوباره تلاش کنید.",
+  "accountEmailRequired": "ایمیل را وارد کنید.",
+  "accountEmailInvalid": "یک ایمیل معتبر وارد کنید.",
+  "accountPasswordRequired": "رمز عبور را وارد کنید.",
+  "accountInvalidCredentials": "ایمیل یا رمز عبور آزمایشی نادرست است.",
+  "cartRestore": "بازیابی سبد خرید",
+  "cartSaving": "در حال ذخیرهٔ سبد خرید",
+  "cartRestoreHint": "برای بررسی آخرین وضعیت ذخیره‌شده، سبد را بازیابی کنید.",
+  "cartEmpty": "سبد خرید شما خالی است.",
+  "cartRestoreShort": "بازیابی سبد",
+  "cartCannotAdd": "افزودن ممکن نیست",
+  "cartStockLimit": "سقف موجودی",
+  "cartAdd": "افزودن",
+  "cartAddToCart": "افزودن به سبد",
+  "cartRestoreFailed": "بازیابی سبد خرید انجام نشد. دوباره تلاش کنید.",
+  "cartOperationFailed": "انجام عملیات سبد خرید ممکن نشد. دوباره تلاش کنید.",
+  "cartRemove": "حذف",
+  "cartNotInCart": "محصول در سبد خرید نیست.",
+  "cartOutOfStock": "این محصول موجود نیست.",
+  "cartQuantityExceedsStock": "تعداد درخواستی بیشتر از موجودی محصول است.",
+  "catalogResultsUnavailable": "نتایج در دسترس نیست",
+  "catalogLoadingResults": "در حال دریافت نتایج…",
+  "catalogLoadMore": "بارگذاری محصولات بیشتر",
+  "catalogRetryMore": "تلاش دوباره برای محصولات بیشتر",
+  "catalogAllLoaded": "همهٔ محصولات نمایش داده شد.",
+  "catalogLoadingProducts": "بارگذاری محصولات",
+  "catalogEmpty": "محصولی پیدا نشد.",
+  "catalogPriceAscending": "ارزان‌ترین",
+  "catalogPriceDescending": "گران‌ترین",
+  "catalogNewestFirst": "جدیدترین",
+  "catalogOldestFirst": "قدیمی‌ترین",
+  "catalogSearch": "جست‌وجوی نام محصول",
+  "catalogClearSearch": "پاک کردن جست‌وجو",
+  "catalogFilterButton": "فیلتر و ترتیب",
+  "catalogClearFilters": "حذف همه",
+  "catalogFilterTitle": "فیلتر و مرتب‌سازی",
+  "catalogCategory": "دسته‌بندی",
+  "catalogAllCategories": "همهٔ دسته‌ها",
+  "catalogMinPrice": "حداقل قیمت (تومان)",
+  "catalogMaxPrice": "حداکثر قیمت (تومان)",
+  "catalogInvalidRange": "حداکثر قیمت نباید کمتر از حداقل باشد.",
+  "catalogSort": "مرتب‌سازی",
+  "catalogApplyFilters": "اعمال فیلترها",
+  "catalogInvalidPrice": "مبلغ نامنفی معتبر با حداکثر یک رقم اعشار وارد کنید.",
+  "catalogDetailsTitle": "جزئیات محصول",
+  "catalogLoadingDetails": "بارگذاری جزئیات محصول",
+  "catalogDescription": "توضیحات",
+  "catalogSpecifications": "مشخصات",
+  "catalogCloseGallery": "بستن گالری",
+  "catalogResetZoom": "بازنشانی بزرگ‌نمایی",
+  "catalogAvailable": "موجود",
+  "catalogEmptyGallery": "تصویری در دسترس نیست.",
+  "catalogFullscreen": "نمایش تمام‌صفحه",
+  "catalogLoadFailed": "بارگذاری محصولات انجام نشد. دوباره تلاش کنید.",
+  "catalogLoadMoreFailed": "بارگذاری محصولات بیشتر انجام نشد. دوباره تلاش کنید.",
+  "catalogDetailsFailed": "بارگذاری جزئیات محصول انجام نشد. دوباره تلاش کنید.",
+  "favoritesPersonalFavorites": "علاقه‌مندی‌های شخصی شما",
+  "favoritesSignInHint": "برای ذخیره و مشاهدهٔ علاقه‌مندی‌ها وارد حساب شوید.",
+  "favoritesRestore": "بازیابی علاقه‌مندی‌ها",
+  "favoritesUnavailable": "علاقه‌مندی‌ها قابل بازیابی نیستند.",
+  "favoritesEmpty": "هنوز علاقه‌مندی‌ای ندارید.",
+  "favoritesRestoreFailed": "بازیابی علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.",
+  "favoritesSignInRequired": "برای علاقه‌مندی‌ها وارد حساب شوید.",
+  "favoritesSaveFailed": "ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.",
+  "favoritesProductLoadFailed": "دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.",
+  "favoritesRestoring": "در حال بازیابی علاقه‌مندی‌ها",
+  "favoritesRemove": "حذف از علاقه‌مندی‌ها",
+  "favoritesAdd": "افزودن به علاقه‌مندی‌ها",
+  "notificationWrongOwner": "این اعلان در حساب فعلی در دسترس نیست.",
+  "notificationOpenFailed": "اعلان در دسترس نیست یا ثبت خواندن آن انجام نشد.",
+  "notificationPlatformUnavailable": "اعلان دستگاه در دسترس نیست؛ صندوق داخل برنامه فعال می‌ماند.",
+  "notificationRestoreFailed": "بازیابی اعلان‌ها انجام نشد. دوباره تلاش کنید.",
+  "notificationCleanupFailed": "پاک‌سازی اعلان دستگاه انجام نشد. متن اعلان حساب در دستگاه عمومی و محافظت‌شده است.",
+  "notificationPermissionUnavailable": "مجوز یا نمایش اعلان دستگاه در دسترس نیست.",
+  "notificationAccountRequired": "برای اعلان حساب ابتدا وارد حساب شوید.",
+  "notificationSaveFailed": "ذخیرهٔ اعلان انجام نشد؛ دریافت موفق گزارش نشد. دوباره تلاش کنید.",
+  "notificationSavedWithoutPermission": "اعلان در صندوق ذخیره شد؛ مجوز اعلان دستگاه داده نشده است.",
+  "notificationSavedAndRequested": "اعلان ذخیره شد و درخواست نمایش در دستگاه ارسال شد.",
+  "notificationDisplayFailed": "اعلان ذخیره شد؛ نمایش دستگاه ناموفق بود.",
+  "notificationReadFailed": "ثبت خواندن اعلان انجام نشد. دوباره تلاش کنید.",
+  "notificationInboxTitle": "اعلان‌های نمایشی",
+  "notificationDemoControls": "ابزار اعلان نمایشی",
+  "notificationRestoring": "بازیابی اعلان‌ها",
+  "notificationPermissionHint": "مجوز اعلان دستگاه داده نشده؛ تاریخچه و دریافت داخل برنامه فعال است.",
+  "notificationEmpty": "اعلانی برای نمایش وجود ندارد.",
+  "notificationRead": "خوانده‌شده",
+  "notificationUnread": "خوانده‌نشده",
+  "notificationDemoHint": "هر دکمه یک دریافت محلی تازه ایجاد می‌کند؛ این ابزار push سرور نیست.",
+  "notificationSendProduct": "ارسال اعلان محصول",
+  "notificationSendGeneral": "ارسال اعلان عمومی",
+  "notificationSendAccount": "ارسال اعلان حساب",
+  "notificationAccountSignIn": "برای اعلان حساب وارد شوید",
+  "notificationRequestPermission": "درخواست مجوز اعلان دستگاه",
+  "notificationInbox": "اعلان‌ها",
+  "notificationProductChannelDescription": "اعلان‌های نمایشی محصول",
+  "notificationGeneralChannel": "پیام‌های عمومی",
+  "notificationGeneralChannelDescription": "پیام‌های عمومی نمایشی شاپ‌فلو",
+  "notificationAccountChannelDescription": "اعلان‌های خصوصی نمایشی حساب",
+  "notificationPrivateTitle": "پیام حساب کاربری ShopFlow",
+  "notificationPrivateMessage": "برای مشاهده، وارد حساب مرتبط شوید.",
+  "accountDemoCredentials": "ایمیل: {email}\nرمز عبور: {password}",
+  "@accountDemoCredentials": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "accountProfileId": "شناسهٔ آزمایشی: {id}",
+  "@accountProfileId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "appCartCount": "{count, plural, other{سبد خرید، {count} کالا}}",
+  "@appCartCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotalCount": "تعداد کل: {count}",
+  "@cartTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartTotalAmount": "مبلغ کل: {amount}",
+  "@cartTotalAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartAddQuantity": "افزودن ({quantity})",
+  "@cartAddQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "cartUnitPrice": "قیمت واحد: {price}",
+  "@cartUnitPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "cartIncrement": "افزایش تعداد {productName}",
+  "@cartIncrement": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartQuantity": "تعداد: {count}",
+  "@cartQuantity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartRemoveLast": "حذف آخرین عدد {productName}",
+  "@cartRemoveLast": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDecrement": "کاهش تعداد {productName}",
+  "@cartDecrement": {
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "cartItemTotal": "جمع این محصول: {amount}",
+  "@cartItemTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogResultCount": "{total} نتیجه · {loaded} نمایش داده شده",
+  "@catalogResultCount": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "loaded": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogSortLabel": "مرتب‌سازی: {label}",
+  "@catalogSortLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogSearchLabel": "جست‌وجو: {query}",
+  "@catalogSearchLabel": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogMinimumLabel": "از {amount}",
+  "@catalogMinimumLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogMaximumLabel": "تا {amount}",
+  "@catalogMaximumLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogStock": "موجودی: {quantity}",
+  "@catalogStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogFullscreenLabel": "نمایش تمام‌صفحه {label}",
+  "@catalogFullscreenLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogImagePosition": "تصویر {position} از {total}",
+  "@catalogImagePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogToman": "{amount} تومان",
+  "@catalogToman": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSummary": "{total} اعلان · {unread} خوانده‌نشده",
+  "@notificationSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "unread": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationUnreadCount": "{count, plural, other{اعلان‌ها؛ {count} خوانده‌نشده}}",
+  "@notificationUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationDemoProductTitle": "یک محصول برای شما",
+  "notificationDemoProductMessage": "جزئیات و گالری خط چشم سرژه را در کاتالوگ نمایشی ببینید.",
+  "notificationDemoAccountTitle": "پروفایل آزمایشی شما",
+  "notificationDemoAccountMessage": "برای مشاهدهٔ پروفایل، با حساب نمایشی ShopFlow وارد شوید.",
+  "notificationDemoGeneralTitle": "به ShopFlow خوش آمدید",
+  "notificationDemoGeneralMessage": "محصولات آرایشی و بهداشتی کاتالوگ نمایشی را مرور کنید."
+}

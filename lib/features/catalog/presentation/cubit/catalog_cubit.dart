@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/telemetry/analytics.dart';
@@ -55,9 +56,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
 
       emit(
         state.copyWith(
-          status: const CatalogFailure(
-            'بارگذاری محصولات انجام نشد. دوباره تلاش کنید.',
-          ),
+          status: const CatalogFailure(AppMessageCode.catalogLoadFailed),
         ),
       );
     }
@@ -97,7 +96,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
       emit(
         state.copyWith(
           paginationStatus: const PaginationFailure(
-            'بارگذاری محصولات بیشتر انجام نشد. دوباره تلاش کنید.',
+            AppMessageCode.catalogLoadMoreFailed,
           ),
         ),
       );

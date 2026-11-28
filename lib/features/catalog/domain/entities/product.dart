@@ -1,4 +1,6 @@
-final class Product {
+import 'package:equatable/equatable.dart';
+
+final class Product extends Equatable {
   const Product({
     required this.id,
     required this.name,
@@ -18,4 +20,15 @@ final class Product {
   final DateTime createdAt;
 
   bool get isAvailable => stock > 0;
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    price,
+    categoryId,
+    stock,
+    thumbnailPath,
+    createdAt,
+  ];
 }

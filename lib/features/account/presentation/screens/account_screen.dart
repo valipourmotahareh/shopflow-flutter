@@ -1,3 +1,5 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,21 +19,24 @@ class AccountScreen extends StatelessWidget {
       AuthInitial() || AuthRestoring() => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
-      AuthRestoreFailure(:final message) => Directionality(
-        textDirection: TextDirection.rtl,
+      AuthRestoreFailure(:final code) => Directionality(
+        textDirection: Directionality.of(context),
         child: Scaffold(
-          appBar: AppBar(title: const Text('حساب کاربری')),
+          appBar: AppBar(title: Text(context.l10n.appAccountTitle)),
           body: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(message, textAlign: TextAlign.center),
+                  Text(
+                    localizeMessage(context.l10n, code),
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: context.read<AuthCubit>().restore,
-                    child: const Text('تلاش دوباره'),
+                    child: Text(context.l10n.appRetry),
                   ),
                 ],
               ),

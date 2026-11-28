@@ -1,3 +1,4 @@
+import 'package:shopflow/core/errors/app_message_code.dart';
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -108,7 +109,7 @@ void main() {
 
       expect(
         cubit.state.status,
-        const CatalogFailure('بارگذاری محصولات انجام نشد. دوباره تلاش کنید.'),
+        const CatalogFailure(AppMessageCode.catalogLoadFailed),
       );
       expect(cubit.state.paginationStatus, const PaginationIdle());
       expect(cubit.state.products, isEmpty);
@@ -184,7 +185,7 @@ void main() {
         cubit.state,
         before.copyWith(
           paginationStatus: const PaginationFailure(
-            'بارگذاری محصولات بیشتر انجام نشد. دوباره تلاش کنید.',
+            AppMessageCode.catalogLoadMoreFailed,
           ),
         ),
       );

@@ -91,7 +91,7 @@ void main() {
       ),
     );
   });
-  Widget app() => MyApp(
+  Widget app() => ShopFlowApp(
     notificationRepository: SharedPreferencesNotificationRepository(
       preferences: preferences,
     ),
@@ -318,6 +318,49 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  for (final (width, scale) in [
+    (320.0, 1.0),
+    (360.0, 1.15),
+    (360.0, 1.3),
+    (414.0, 1.5),
+    (414.0, 2.0),
+    (720.0, 2.0),
+  ]) {
+    testWidgets('catalog cards fit long text at $width / $scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 850);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      products = MockProductRepository(
+        products: List.generate(
+          50,
+          (index) => Product(
+            id: 'long-$index',
+            name: 'سرم آبرسان پوست هیالورونیک اسید تراست ۲۰ میل $index',
+            price: 9790000,
+            categoryId: 'skincare',
+            stock: 5,
+            thumbnailPath: productThumbnailPath('long-$index', 'skincare'),
+            createdAt: DateTime.utc(2026).subtract(Duration(days: index)),
+          ),
+        ),
+      );
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final scroll = find.byKey(const PageStorageKey('catalog-scroll'));
+      for (var index = 0; index < 5; index++) {
+        await tester.drag(scroll, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.byType(ProductCard), findsWidgets);
+    });
+  }
   for (final width in [320.0, 360.0, 414.0]) {
     testWidgets(
       'RTL shell and login remain usable at width $width with large text and keyboard',

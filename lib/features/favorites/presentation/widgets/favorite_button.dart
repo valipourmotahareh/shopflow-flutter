@@ -1,3 +1,5 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -46,9 +48,9 @@ class FavoriteButton extends StatelessWidget {
         final navigation = AppNavigation.maybeOf(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(failure.message),
+            content: Text(localizeMessage(context.l10n, failure.code)),
             action: SnackBarAction(
-              label: 'تلاش دوباره',
+              label: context.l10n.appRetry,
               onPressed: () => navigation != null
                   ? navigation.favorite(productId)
                   : cubit.retryOperation(failure.operation, productId),
@@ -62,41 +64,39 @@ class FavoriteButton extends StatelessWidget {
         final restoring =
             state.status is FavoritesInitial ||
             state.status is FavoritesLoading;
-        final restoreFailure = state.status;
-        final operationFailure = state.operationStatus;
+        final status = state.status;
+        final operation = state.operationStatus;
         return IconButton(
           key: ValueKey('favorite-$productId'),
           isSelected: selected,
           icon: Icon(
-            restoreFailure is FavoritesFailure
-                ? Icons.refresh
-                : Icons.favorite_border,
+            status is FavoritesFailure ? Icons.refresh : Icons.favorite_border,
           ),
           selectedIcon: Icon(
-            restoreFailure is FavoritesFailure ? Icons.refresh : Icons.favorite,
+            status is FavoritesFailure ? Icons.refresh : Icons.favorite,
           ),
           color: selected ? Theme.of(context).colorScheme.primary : null,
-          tooltip: restoreFailure is FavoritesFailure
-              ? restoreFailure.message
+          tooltip: status is FavoritesFailure
+              ? localizeMessage(context.l10n, status.code)
               : restoring
-              ? 'در حال بازیابی علاقه‌مندی‌ها'
+              ? context.l10n.favoritesRestoring
               : selected
-              ? 'حذف از علاقه‌مندی‌ها'
-              : 'افزودن به علاقه‌مندی‌ها',
+              ? context.l10n.favoritesRemove
+              : context.l10n.favoritesAdd,
           onPressed:
               restoring ||
-                  (operationFailure is FavoritesOperationLoading &&
-                      operationFailure.productId == productId)
+                  (operation is FavoritesOperationLoading &&
+                      operation.productId == productId)
               ? null
               : () {
                   final navigation = AppNavigation.maybeOf(context);
                   if (navigation != null) {
                     navigation.favorite(productId);
-                  } else if (restoreFailure is FavoritesFailure) {
+                  } else if (status is FavoritesFailure) {
                     cubit.restore();
-                  } else if (operationFailure is FavoritesOperationFailure &&
-                      operationFailure.productId == productId) {
-                    cubit.retryOperation(operationFailure.operation, productId);
+                  } else if (operation is FavoritesOperationFailure &&
+                      operation.productId == productId) {
+                    cubit.retryOperation(operation.operation, productId);
                   } else {
                     cubit.toggle(productId);
                   }

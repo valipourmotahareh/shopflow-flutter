@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_message_code.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/demo_notification.dart';
@@ -21,10 +22,10 @@ final class NotificationsReady extends NotificationsStatus {
 }
 
 final class NotificationsFailure extends NotificationsStatus {
-  const NotificationsFailure(this.message);
-  final String message;
+  const NotificationsFailure(this.code);
+  final AppMessageCode code;
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 sealed class NotificationOperationStatus extends Equatable {
@@ -42,17 +43,17 @@ final class NotificationOperationLoading extends NotificationOperationStatus {
 }
 
 final class NotificationOperationSuccess extends NotificationOperationStatus {
-  const NotificationOperationSuccess(this.message);
-  final String message;
+  const NotificationOperationSuccess(this.code);
+  final AppMessageCode code;
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 final class NotificationOperationFailure extends NotificationOperationStatus {
-  const NotificationOperationFailure(this.message);
-  final String message;
+  const NotificationOperationFailure(this.code);
+  final AppMessageCode code;
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 sealed class NotificationPlatformStatus extends Equatable {
@@ -74,10 +75,10 @@ final class NotificationPermissionDenied extends NotificationPlatformStatus {
 }
 
 final class NotificationPlatformUnavailable extends NotificationPlatformStatus {
-  const NotificationPlatformUnavailable(this.message);
-  final String message;
+  const NotificationPlatformUnavailable(this.code);
+  final AppMessageCode code;
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }
 
 final class NotificationsState extends Equatable {

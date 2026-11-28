@@ -1,0 +1,162 @@
+import 'package:get_it/get_it.dart';
+import 'package:flutter/widgets.dart';
+
+import '../telemetry/analytics.dart';
+import '../../features/account/data/repositories/shared_preferences_auth_repository.dart';
+import '../../features/account/domain/demo_account.dart';
+import '../../features/account/domain/repositories/auth_repository.dart';
+import '../../features/account/presentation/cubit/auth_cubit.dart';
+import '../../features/cart/data/repositories/shared_preferences_cart_repository.dart';
+import '../../features/cart/domain/repositories/cart_repository.dart';
+import '../../features/cart/presentation/cubit/cart_cubit.dart';
+import '../../features/catalog/data/repositories/mock_product_repository.dart';
+import '../../features/catalog/data/sources/mock_product_details_source.dart';
+import '../../features/catalog/domain/repositories/product_repository.dart';
+import '../../features/catalog/presentation/cubit/catalog_cubit.dart';
+import '../../features/catalog/presentation/cubit/product_details_cubit.dart';
+import '../../features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
+import '../../features/favorites/domain/repositories/favorites_repository.dart';
+import '../../features/favorites/presentation/cubit/favorites_cubit.dart';
+import '../../features/notifications/data/platform/flutter_system_notification_gateway.dart';
+import '../../features/notifications/data/repositories/shared_preferences_notification_repository.dart';
+import '../../features/notifications/domain/repositories/notification_repository.dart';
+import '../../features/notifications/domain/services/system_notification_gateway.dart';
+import '../../features/notifications/presentation/cubit/notifications_cubit.dart';
+
+/// Owns dependency registrations and app-scoped resource disposal.
+final class AppCompositionRoot {
+  AppCompositionRoot({
+    ProductRepository? productRepository,
+    FavoritesRepository? favoritesRepository,
+    FavoritesRepository Function(String userId)? favoritesRepositoryForUser,
+    AuthRepository? authRepository,
+    CartRepository? cartRepository,
+    Analytics analytics = const Analytics(),
+    NotificationRepository? notificationRepository,
+    SystemNotificationGateway? notificationGateway,
+    Locale locale = const Locale('fa'),
+  }) : _container = GetIt.asNewInstance() {
+    _container.registerSingleton<Analytics>(analytics);
+    _registerRepositories(
+      productRepository: productRepository,
+      authRepository: authRepository,
+      cartRepository: cartRepository,
+      notificationRepository: notificationRepository,
+      notificationGateway: notificationGateway,
+      locale: locale,
+    );
+    _registerCubits(
+      favoritesRepository: favoritesRepository,
+      favoritesRepositoryForUser: favoritesRepositoryForUser,
+    );
+  }
+
+  final GetIt _container;
+
+  void _registerRepositories({
+    required ProductRepository? productRepository,
+    required AuthRepository? authRepository,
+    required CartRepository? cartRepository,
+    required NotificationRepository? notificationRepository,
+    required SystemNotificationGateway? notificationGateway,
+    required Locale locale,
+  }) {
+    _container.registerSingleton<ProductRepository>(
+      productRepository ?? MockProductRepository(),
+    );
+    _container.registerSingleton<AuthRepository>(
+      authRepository ?? SharedPreferencesAuthRepository(),
+    );
+    _container.registerSingleton<NotificationRepository>(
+      notificationRepository ?? SharedPreferencesNotificationRepository(),
+    );
+    _container.registerSingleton<SystemNotificationGateway>(
+      notificationGateway ?? FlutterSystemNotificationGateway(locale: locale),
+    );
+    _container.registerLazySingleton<CartRepository>(
+      () =>
+          cartRepository ??
+          SharedPreferencesCartRepository(productRepository: products),
+    );
+  }
+
+  void _registerCubits({
+    required FavoritesRepository? favoritesRepository,
+    required FavoritesRepository Function(String userId)?
+    favoritesRepositoryForUser,
+  }) {
+    final analytics = _container<Analytics>();
+    _container.registerLazySingleton<AuthCubit>(
+      () => AuthCubit(
+        repository: _container<AuthRepository>(),
+        analytics: analytics,
+      ),
+      dispose: (cubit) => cubit.close(),
+    );
+    _container.registerLazySingleton<FavoritesCubit>(
+      () => FavoritesCubit(
+        repositoryForUser: (userId) => _resolveFavoritesRepository(
+          userId,
+          favoritesRepository: favoritesRepository,
+          favoritesRepositoryForUser: favoritesRepositoryForUser,
+        ),
+        productRepository: products,
+        analytics: analytics,
+      ),
+      dispose: (cubit) => cubit.close(),
+    );
+    _container.registerLazySingleton<CartCubit>(
+      () => CartCubit(
+        cartRepository: _container<CartRepository>(),
+        productRepository: products,
+        analytics: analytics,
+      ),
+      dispose: (cubit) => cubit.close(),
+    );
+    _container.registerLazySingleton<CatalogCubit>(
+      () => CatalogCubit(repository: products, analytics: analytics),
+      dispose: (cubit) => cubit.close(),
+    );
+    _container.registerLazySingleton<NotificationsCubit>(
+      () => NotificationsCubit(
+        repository: _container<NotificationRepository>(),
+        platform: _container<SystemNotificationGateway>(),
+        analytics: analytics,
+      ),
+      dispose: (cubit) => cubit.close(),
+    );
+    _container.registerFactoryParam<ProductDetailsCubit, String, void>(
+      (productId, _) => ProductDetailsCubit(
+        analytics: analytics,
+        loadDetails: MockProductDetailsSource(
+          productRepository: products,
+        ).getDetails,
+      )..load(productId),
+    );
+  }
+
+  FavoritesRepository _resolveFavoritesRepository(
+    String userId, {
+    required FavoritesRepository? favoritesRepository,
+    required FavoritesRepository Function(String userId)?
+    favoritesRepositoryForUser,
+  }) =>
+      favoritesRepositoryForUser?.call(userId) ??
+      (userId == demoUser.id ? favoritesRepository : null) ??
+      SharedPreferencesFavoritesRepository(
+        productRepository: products,
+        userId: userId,
+      );
+
+  ProductRepository get products => _container<ProductRepository>();
+  AuthCubit get auth => _container<AuthCubit>();
+  FavoritesCubit get favorites => _container<FavoritesCubit>();
+  CartCubit get cart => _container<CartCubit>();
+  CatalogCubit get catalog => _container<CatalogCubit>();
+  NotificationsCubit get notifications => _container<NotificationsCubit>();
+
+  ProductDetailsCubit createProductDetailsCubit(String productId) =>
+      _container<ProductDetailsCubit>(param1: productId);
+
+  Future<void> dispose() => _container.reset(dispose: true);
+}

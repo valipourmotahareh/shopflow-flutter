@@ -1,3 +1,5 @@
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,10 +12,12 @@ class AddToCartButton extends StatefulWidget {
     super.key,
     required this.product,
     this.compact = false,
+    this.style,
   });
 
   final Product product;
   final bool compact;
+  final ButtonStyle? style;
 
   @override
   State<AddToCartButton> createState() => _AddToCartButtonState();
@@ -75,9 +79,11 @@ class _AddToCartButtonState extends State<AddToCartButton> {
           operation.operation == CartOperation.add &&
           operation.productId == widget.product.id &&
           ModalRoute.of(context)?.isCurrent == true) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(operation.message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizeMessage(context.l10n, operation.code)),
+          ),
+        );
       }
     },
     builder: (context, state) {
@@ -97,12 +103,14 @@ class _AddToCartButtonState extends State<AddToCartButton> {
       final atLimit = quantity >= widget.product.stock;
       return FilledButton.tonalIcon(
         key: ValueKey('cart-add-${widget.product.id}'),
-        style: widget.compact
-            ? FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                minimumSize: const Size(0, 48),
-              )
-            : null,
+        style:
+            widget.style ??
+            (widget.compact
+                ? FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 48),
+                  )
+                : null),
         onPressed:
             !busy && (restoring || (widget.product.isAvailable && !atLimit))
             ? () => _submit(restoring: restoring)
@@ -118,16 +126,18 @@ class _AddToCartButtonState extends State<AddToCartButton> {
               ),
         label: Text(
           restoring
-              ? 'بازیابی سبد'
+              ? context.l10n.cartRestoreShort
               : !widget.product.isAvailable
-              ? (widget.compact ? 'ناموجود' : 'افزودن ممکن نیست')
+              ? (widget.compact
+                    ? context.l10n.appUnavailable
+                    : context.l10n.cartCannotAdd)
               : atLimit
-              ? 'سقف موجودی'
+              ? context.l10n.cartStockLimit
               : quantity > 0
-              ? 'افزودن ($quantity)'
+              ? context.l10n.cartAddQuantity(quantity)
               : widget.compact
-              ? 'افزودن'
-              : 'افزودن به سبد',
+              ? context.l10n.cartAdd
+              : context.l10n.cartAddToCart,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

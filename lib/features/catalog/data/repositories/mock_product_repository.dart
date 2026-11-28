@@ -15,6 +15,9 @@ final class MockProductRepository implements ProductRepository {
     for (final product in _products) product.id: product,
   };
 
+  ProductQuery? _cachedQuery;
+  List<Product> _cachedResults = const [];
+
   @override
   Future<Product?> getProductById(String id) async => _productsById[id];
 
@@ -24,6 +27,30 @@ final class MockProductRepository implements ProductRepository {
       throw ArgumentError.value(query.page, 'page', 'Must be at least 1');
     }
 
+    final criteria = query.copyWith(page: 1);
+    if (_cachedQuery != criteria) {
+      _cachedResults = _matchingProducts(criteria);
+      _cachedQuery = criteria;
+    }
+    final filtered = _cachedResults;
+
+    final start = (query.page - 1) * ProductQuery.pageSize;
+    if (start >= filtered.length) {
+      return ProductPage(
+        items: const [],
+        hasMore: false,
+        totalCount: filtered.length,
+      );
+    }
+
+    return ProductPage(
+      items: filtered.skip(start).take(ProductQuery.pageSize).toList(),
+      hasMore: start + ProductQuery.pageSize < filtered.length,
+      totalCount: filtered.length,
+    );
+  }
+
+  List<Product> _matchingProducts(ProductQuery query) {
     final search = query.search?.trim().toLowerCase() ?? '';
     final categoryId = query.categoryId;
     final minPrice = query.minPrice;
@@ -45,19 +72,6 @@ final class MockProductRepository implements ProductRepository {
       return comparison != 0 ? comparison : a.id.compareTo(b.id);
     });
 
-    final start = (query.page - 1) * ProductQuery.pageSize;
-    if (start >= filtered.length) {
-      return ProductPage(
-        items: const [],
-        hasMore: false,
-        totalCount: filtered.length,
-      );
-    }
-
-    return ProductPage(
-      items: filtered.skip(start).take(ProductQuery.pageSize).toList(),
-      hasMore: start + ProductQuery.pageSize < filtered.length,
-      totalCount: filtered.length,
-    );
+    return filtered;
   }
 }
