@@ -76,7 +76,7 @@ Featureها: `catalog`، `cart`، `favorites`، `account`، `notifications`. ب�
 
 **تصمیم بسته شد؛ تغییر معماری فقط با مشاهده نقص یا نتیجه تست توجیه می‌شود.**
 
-## سیاست مصوب TASK 29
+## سیاست مرور مهمان و حساب
 
 ADR-0003 سیاست قدیمیِ نامشخص احراز هویت و ردیف اولیهٔ navigation را جایگزین می‌کند.
 مرور و سبد عمومی، Favorites و account خصوصی‌اند. FavoritesCubit هویت/نسل درخواست
@@ -85,9 +85,9 @@ user ID است و legacy بدون مالک خودکار migrate نمی‌شود.
 FavoritesCubit و CatalogCubit در composition root ساخته و dispose می‌شوند.
 IndexedStack controller/query/scroll تب‌ها را حفظ می‌کند. شمار total پیش از pagination
 محاسبه و همراه ProductPage برمی‌گردد. هیچ isolate/cache/بستهٔ routing تازه اضافه نشده؛
-performance دستگاه طبق APP_PERFORMANCE.md هنوز تأییدنشده است.
+performance دستگاه طبق TEST_REPORT.md هنوز تأییدنشده است.
 
-## اعلان‌های محلی — مصوبهٔ TASK 30
+## اعلان‌های محلی
 
 یک NotificationsCubit مشترک، تاریخچهٔ immutable و وضعیت‌های مستقل restore/operation/platform
 را ارائه می‌کند. Data مسئول mock source، SharedPreferencesAsync، مالکیت رکوردها و adapter

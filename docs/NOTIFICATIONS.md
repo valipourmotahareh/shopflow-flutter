@@ -1,4 +1,4 @@
-# اعلان‌های محلی نمایشی — TASK 30
+# اعلان‌های محلی نمایشی
 
 ## دامنه و معماری
 
@@ -104,4 +104,4 @@ exactly-once بین این سیستم‌ها نمی‌دهد. restore عمداً
     tray taps و cancellation باید جداگانه تأیید شوند؛ widget/channel tests جایگزین آن نیستند.
 
 تست‌ها از clock و SharedPreferences درون‌حافظه‌ای، gateway fake و channel mock استفاده
-می‌کنند؛ هیچ app/emulator اجرا، native build یا دریافت زندهٔ Firebase در TASK 30 تأیید نشده است.
+می‌کنند؛ هیچ app/emulator اجرا، native build یا دریافت زندهٔ Firebase در بررسی اولیه تأیید نشده است.

@@ -25,7 +25,7 @@ Build the Flutter technical assignment correctly, testably, and with maintainabl
 - Catalog: deterministic mock data containing at least 10,001 lightweight products. Query the entire catalog using search, combined filters, deterministic sorting (stable tie-breaker), then paginate with a page size of 20. Do not paginate before filtering/sorting.
 - Keep the mock catalog behind a repository contract that could later be implemented using an API. Do not add SQLite, Drift, or Hive to the assignment without a reviewed change to the architecture.
 - Persist small demo cart/favorites/session state through `SharedPreferencesAsync`. Never store real passwords or secrets there. Treat persistence as nontransactional.
-- Product details expose the full list of 100–300 image references per product; only render/decode images on demand. Use local, appropriately licensed sample assets rather than relying on third-party image hosts.
+- Product details expose all available image references; support 100–300-image galleries with three explicit benchmark datasets. Only render/decode images on demand. Use local, appropriately licensed sample assets rather than relying on third-party image hosts.
 - Firebase-related paths must exist in source and be testable without production credentials. Do not claim events were received by real Firebase when not configured.
 
 ## Code quality

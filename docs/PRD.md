@@ -43,7 +43,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** Product information and gallery are accessible; navigation among the available images and enlarged viewing work; add-to-favorites and add-to-cart actions operate on the selected product.
 
-**Approved demo decision (TASK 28):** Three explicitly labeled synthetic benchmark entries expose 100/200/300 distinct existing local files. Real product galleries preserve available 2–9 images. This does not establish 100–300 photographs of every real product. See IMAGE_PERFORMANCE.md.
+**Approved demo decision:** Three explicitly labeled synthetic benchmark entries expose 100/200/300 distinct existing local files. Real product galleries preserve available 2–9 images. This does not establish 100–300 photographs of every real product. See TEST_REPORT.md.
 
 ### FR-04 — Favorites
 
@@ -65,7 +65,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** A valid demo login exposes account information; logout updates session state; app restart restores the persisted account state as appropriate.
 
-**Approved product decision (TASK 29):** Guest browsing/cart are public; favorites, account information and account notifications require authentication. Login is on demand; restore is immediate IO without artificial delay. See ADR-0003 for identity ownership and cancellation.
+**Approved product decision:** Guest browsing/cart are public; favorites, account information and account notifications require authentication. Login is on demand; restore is immediate IO without artificial delay. See ADR-0003 for identity ownership and cancellation.
 
 ### FR-07 — Notifications and notification center
 
@@ -73,7 +73,7 @@ The assignment requires **mock data and services provided within the project**; 
 
 **Acceptance:** All three notification categories can be demonstrated and route to the appropriate destinations; received demo notifications appear in the notification center.
 
-**Approved delivery decision (TASK 30):** Dynamic local demo delivery with persisted, owner-scoped history/read status and Android/iOS system notifications. No remote push or new delivery while terminated. See [notification architecture and manual acceptance steps](NOTIFICATIONS.md) for payload, permissions and tap behavior.
+**Approved delivery decision:** Dynamic local demo delivery with persisted, owner-scoped history/read status and Android/iOS system notifications. No remote push or new delivery while terminated. See [notification architecture and manual acceptance steps](NOTIFICATIONS.md) for payload, permissions and tap behavior.
 
 ### FR-08 — Incoming links
 
@@ -156,7 +156,7 @@ A feature is reported as complete only when its implemented behavior matches its
 
 **Document status:** Draft for engineering review. The assignment is the source of truth; this document makes explicit interpretations and testable criteria without silently converting assumptions into requirements.
 
-## TASK 29 — Approved product policy
+## Approved guest and account policy
 
 These are approved product decisions beyond the original assignment's unspecified
 access policy: public Catalog/Query/Details/Gallery/Cart and product/general
@@ -171,4 +171,4 @@ Cart belongs to the device installation and remains the same across guest/login/
 and restart, with no merge or clear. NavigationBar has Catalog/Favorites/Cart/Account;
 query and scroll survive tab changes. Matching total comes from the full filtered
 repository result and is displayed separately from loaded items. Details/inbox use
-the same Navigator. See ADR-0003 and APP_PERFORMANCE.md for acceptance and evidence limits.
+the same Navigator. See ADR-0003 and TEST_REPORT.md for acceptance and evidence limits.
