@@ -17,23 +17,17 @@ class NotificationsScreen extends StatelessWidget {
     BuildContext context,
     DemoNotification notification,
   ) async {
-    final navigation = AppNavigation.maybeOf(context);
-    final tap = NotificationTap(
-      id: notification.id,
-      ownerId: notification.recipientUserId,
-    );
-    if (navigation?.openNotification case final open?) {
-      await open(tap);
-    } else {
-      final item = await context.read<NotificationsCubit>().open(tap);
-      if (item != null && context.mounted) {
-        if (navigation != null) {
-          await navigation.open(item.destination);
-        } else {
-          await Navigator.of(context).pushNamed(item.destination.routeName);
-        }
-      }
+    final navigation = AppNavigation.of(context);
+    final open = navigation.openNotification;
+    if (open == null) {
+      throw StateError('Notification navigation is not configured.');
     }
+    await open(
+      NotificationTap(
+        id: notification.id,
+        ownerId: notification.recipientUserId,
+      ),
+    );
   }
 
   @override

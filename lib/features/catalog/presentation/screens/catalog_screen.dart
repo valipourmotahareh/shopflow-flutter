@@ -111,16 +111,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
         title: Text(context.l10n.appCatalogTitle),
         actions: [
           NotificationInboxButton(
-            onPressed: () {
-              final navigation = AppNavigation.maybeOf(context);
-              if (navigation != null) {
-                navigation.open(
-                  const SectionDestination(AppSection.notifications),
-                );
-              } else {
-                Navigator.of(context).pushNamed('/notifications');
-              }
-            },
+            onPressed: () => AppNavigation.of(context).open(
+              const SectionDestination(AppSection.notifications),
+            ),
           ),
         ],
       ),
@@ -218,21 +211,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               (context, index) => ProductCard(
                                 key: ValueKey(state.products[index].id),
                                 product: state.products[index],
-                                onTap: () {
-                                  final productId = state.products[index].id;
-                                  final navigation = AppNavigation.maybeOf(
-                                    context,
-                                  );
-                                  if (navigation != null) {
-                                    navigation.open(
-                                      ProductDestination(productId),
-                                    );
-                                  } else {
-                                    Navigator.of(context).pushNamed(
-                                      '/products/${Uri.encodeComponent(productId)}',
-                                    );
-                                  }
-                                },
+                                onTap: () => AppNavigation.of(context).open(
+                                  ProductDestination(state.products[index].id),
+                                ),
                               ),
                               childCount: state.products.length,
                             ),

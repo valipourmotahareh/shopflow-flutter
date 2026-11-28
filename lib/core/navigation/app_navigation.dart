@@ -19,6 +19,14 @@ class AppNavigation extends InheritedWidget {
   final Future<void> Function(String productId) favorite;
   final Future<void> Function(NotificationTap tap)? openNotification;
 
+  static AppNavigation of(BuildContext context) {
+    final navigation = maybeOf(context);
+    if (navigation == null) {
+      throw StateError('AppNavigation is missing from the widget tree.');
+    }
+    return navigation;
+  }
+
   static AppNavigation? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppNavigation>();
 

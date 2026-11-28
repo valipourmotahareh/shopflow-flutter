@@ -115,20 +115,9 @@ class FavoritesScreen extends StatelessWidget {
                                   ),
                                 ),
                                 trailing: FavoriteButton(productId: product.id),
-                                onTap: () {
-                                  final navigation = AppNavigation.maybeOf(
-                                    context,
-                                  );
-                                  if (navigation != null) {
-                                    navigation.open(
-                                      ProductDestination(product.id),
-                                    );
-                                  } else {
-                                    Navigator.of(context).pushNamed(
-                                      '/products/${Uri.encodeComponent(product.id)}',
-                                    );
-                                  }
-                                },
+                                onTap: () => AppNavigation.of(
+                                  context,
+                                ).open(ProductDestination(product.id)),
                               );
                             },
                           ),

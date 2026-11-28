@@ -32,14 +32,9 @@ class ProductDetailsScreen extends StatelessWidget {
           ),
           actions: [
             CartBadgeButton(
-              onPressed: () {
-                final navigation = AppNavigation.maybeOf(context);
-                if (navigation != null) {
-                  navigation.open(const SectionDestination(AppSection.cart));
-                } else {
-                  Navigator.of(context).pushNamed('/cart');
-                }
-              },
+              onPressed: () => AppNavigation.of(
+                context,
+              ).open(const SectionDestination(AppSection.cart)),
             ),
             BlocBuilder<ProductDetailsCubit, ProductDetailsStatus>(
               builder: (context, status) => status is ProductDetailsSuccess

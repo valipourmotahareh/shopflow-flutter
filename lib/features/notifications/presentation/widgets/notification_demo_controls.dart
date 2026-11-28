@@ -66,7 +66,7 @@ class NotificationDemoControls extends StatelessWidget {
                 TextButton(
                   onPressed: busy
                       ? null
-                      : () => AppNavigation.maybeOf(context)?.authenticate(),
+                      : () => AppNavigation.of(context).authenticate(),
                   child: Text(context.l10n.notificationAccountSignIn),
                 ),
               TextButton.icon(

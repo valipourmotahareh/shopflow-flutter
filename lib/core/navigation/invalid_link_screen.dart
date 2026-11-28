@@ -25,16 +25,9 @@ class InvalidLinkScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: () {
-                  final navigation = AppNavigation.maybeOf(context);
-                  if (navigation != null) {
-                    navigation.open(
-                      const SectionDestination(AppSection.catalog),
-                    );
-                  } else {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                  }
-                },
+                onPressed: () => AppNavigation.of(
+                  context,
+                ).open(const SectionDestination(AppSection.catalog)),
                 child: Text(context.l10n.appBackToProducts),
               ),
             ],
