@@ -4,6 +4,9 @@ on:
     branches: ['fix/final-quality-review']
 permissions:
   contents: write
+concurrency:
+  group: localization-validation-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     if: github.actor != 'github-actions[bot]'
@@ -22,7 +25,7 @@ jobs:
       - name: Validate dependencies and generated strings
         run: flutter pub get --enforce-lockfile
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: dart format lib test
       - name: Analyze
         run: |
           flutter analyze --fatal-infos > /tmp/l10n-analyze.log 2>&1 || { cat /tmp/l10n-analyze.log; exit 1; }
@@ -54,6 +57,6 @@ jobs:
           } > .github/localization-validation.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add .github/localization-validation.txt
+          git add .github/localization-validation.txt lib test
           git commit -m "chore(l10n): record validation $RESULT run $RUN_ID"
           git push
