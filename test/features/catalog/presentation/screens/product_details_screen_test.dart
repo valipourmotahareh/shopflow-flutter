@@ -15,6 +15,9 @@ import 'package:shopflow/features/catalog/presentation/screens/catalog_screen.da
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/catalog/presentation/widgets/product_card.dart';
 import 'package:shopflow/features/catalog/presentation/widgets/product_gallery.dart';
+import 'package:shopflow/features/catalog/presentation/widgets/fullscreen_product_gallery.dart';
+import 'package:shopflow/features/cart/presentation/widgets/add_to_cart_button.dart';
+import 'package:shopflow/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:shopflow/main.dart';
 import 'package:shopflow/features/cart/domain/entities/cart.dart';
 import 'package:shopflow/features/cart/domain/repositories/cart_repository.dart';
@@ -91,7 +94,7 @@ Widget galleryApp(ProductDetails value) => withoutAssets(
   ),
 );
 
-Widget screenApp(ProductDetailsCubit cubit) => withoutAssets(
+Widget screenApp(ProductDetailsCubit cubit, {TextScaler? textScaler}) => withoutAssets(
   MultiBlocProvider(
     providers: [
       BlocProvider(
@@ -111,7 +114,14 @@ Widget screenApp(ProductDetailsCubit cubit) => withoutAssets(
     child: MaterialApp(
       home: BlocProvider.value(
         value: cubit,
-        child: const ProductDetailsScreen(productId: 'cream'),
+        child: textScaler == null
+            ? const ProductDetailsScreen(productId: 'cream')
+            : Builder(
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+                  child: const ProductDetailsScreen(productId: 'cream'),
+                ),
+              ),
       ),
     ),
   ),
@@ -119,89 +129,75 @@ Widget screenApp(ProductDetailsCubit cubit) => withoutAssets(
 
 void main() {
   testWidgets(
-    'gallery lazily builds a bounded number of resized image widgets with placeholders',
+    'inline gallery builds only nearby contained images and has no zoom',
     (tester) async {
       await tester.pumpWidget(galleryApp(details()));
       await tester.pumpAndSettle();
 
-      expect(find.text('تصویر 1 از 300'), findsOneWidget);
+      expect(find.text('1 / 300'), findsOneWidget);
+      expect(find.byType(InteractiveViewer), findsNothing);
       expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
       expect(find.byKey(const ValueKey('image-300')), findsNothing);
       expect(find.byIcon(Icons.image_outlined), findsWidgets);
-      final provider = tester.widget<Image>(find.byType(Image).first).image;
+      final image = tester.widget<Image>(find.byType(Image).first);
+      expect(image.fit, BoxFit.contain);
       expect(
-        provider,
+        image.image,
         isA<ResizeImage>()
-            .having(
-              (image) => image.width,
-              'decode width',
-              lessThanOrEqualTo(1600),
-            )
-            .having(
-              (image) => image.height,
-              'decode height',
-              lessThanOrEqualTo(1600),
-            )
-            .having(
-              (image) => image.policy,
-              'resize policy',
-              ResizeImagePolicy.fit,
-            ),
+            .having((provider) => provider.width, 'decode width', lessThanOrEqualTo(1200))
+            .having((provider) => provider.policy, 'resize policy', ResizeImagePolicy.fit),
       );
-      final previous = tester.widget<IconButton>(
-        find.byWidgetPredicate(
-          (widget) => widget is IconButton && widget.tooltip == 'تصویر قبلی',
-        ),
-      );
-      expect(previous.onPressed, isNull);
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets(
-    'gallery supports RTL swiping, next and previous buttons, and last-image indication',
-    (tester) async {
-      await tester.pumpWidget(galleryApp(details()));
-      await tester.pumpAndSettle();
-
-      await tester.drag(find.byType(PageView), const Offset(280, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('تصویر 2 از 300'), findsOneWidget);
-      await tester.tap(find.byTooltip('تصویر بعدی'));
-      await tester.pumpAndSettle();
-      expect(find.text('تصویر 3 از 300'), findsOneWidget);
-      await tester.tap(find.byTooltip('تصویر قبلی'));
-      await tester.pumpAndSettle();
-      expect(find.text('تصویر 2 از 300'), findsOneWidget);
-
-      final pageController = tester
-          .widget<PageView>(find.byType(PageView))
-          .controller;
-      pageController?.jumpToPage(299);
-      await tester.pumpAndSettle();
-      expect(find.text('تصویر 300 از 300'), findsOneWidget);
-      expect(
-        tester
-            .widget<IconButton>(
-              find.byWidgetPredicate(
-                (widget) =>
-                    widget is IconButton && widget.tooltip == 'تصویر بعدی',
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
-      expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('pinch zoom enables panning and reset restores gallery paging', (
+  testWidgets('RTL paging and full-screen close preserve the selected image', (
     tester,
   ) async {
     await tester.pumpWidget(galleryApp(details()));
     await tester.pumpAndSettle();
-    final center = tester.getCenter(find.byType(InteractiveViewer));
+
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 300'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FullscreenProductGallery), findsOneWidget);
+    expect(find.text('2 / 300'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 300'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('بستن گالری'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FullscreenProductGallery), findsNothing);
+    expect(find.text('3 / 300'), findsOneWidget);
+    expect(find.byKey(const ValueKey('image-3')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('image-3')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(FullscreenProductGallery), findsNothing);
+    expect(find.text('4 / 300'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('zoom and pan stay in full screen and reset before changing page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(galleryApp(details()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+    await tester.pumpAndSettle();
+    final firstViewer = find.ancestor(
+      of: find.byKey(const ValueKey('image-1')),
+      matching: find.byType(InteractiveViewer),
+    );
+    final center = tester.getCenter(firstViewer);
 
     final first = await tester.startGesture(
       center - const Offset(40, 0),
@@ -223,27 +219,71 @@ void main() {
     await tester.pumpAndSettle();
 
     final viewer = tester.widget<InteractiveViewer>(
-      find.byType(InteractiveViewer),
+      firstViewer,
     );
-    expect(
-      viewer.transformationController?.value.getMaxScaleOnAxis(),
-      greaterThan(1),
-    );
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), greaterThan(1));
     expect(viewer.panEnabled, isTrue);
     expect(
       tester.widget<PageView>(find.byType(PageView)).physics,
       isA<NeverScrollableScrollPhysics>(),
     );
-    await tester.drag(find.byType(InteractiveViewer), const Offset(40, 0));
+    await tester.drag(firstViewer, const Offset(100, 0));
     await tester.pumpAndSettle();
-    expect(find.text('تصویر 1 از 300'), findsOneWidget);
+    expect(find.text('1 / 300'), findsOneWidget);
 
-    await tester.tap(find.text('بازنشانی بزرگ‌نمایی'));
+    await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
     await tester.pumpAndSettle();
-    expect(viewer.transformationController?.value.getMaxScaleOnAxis(), 1);
-    await tester.tap(find.byTooltip('تصویر بعدی'));
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+    await tester.tap(firstViewer);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(firstViewer);
     await tester.pumpAndSettle();
-    expect(find.text('تصویر 2 از 300'), findsOneWidget);
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), greaterThan(1));
+    await tester.tap(firstViewer);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tap(firstViewer);
+    await tester.pumpAndSettle();
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 300'), findsOneWidget);
+    expect(
+      tester.widget<InteractiveViewer>(
+        find.ancestor(
+          of: find.byKey(const ValueKey('image-2')),
+          matching: find.byType(InteractiveViewer),
+        ),
+      ).transformationController!.value.getMaxScaleOnAxis(),
+      1,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('vertical drag on inline gallery scrolls the details content', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      withoutAssets(MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                ProductGallery(images: details(imageCount: 3).images),
+                const SizedBox(height: 1200),
+              ],
+            ),
+          ),
+        ),
+      )),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ProductGallery), const Offset(0, -240));
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels,
+      greaterThan(0),
+    );
+    expect(find.byType(InteractiveViewer), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -263,7 +303,7 @@ void main() {
 
       expect(find.text('کرم نمایشی'), findsOneWidget);
       expect(find.text('۱۲۳٬۴۵۶٫۷ تومان'), findsOneWidget);
-      expect(find.text('دسته‌بندی: مراقبت پوست'), findsOneWidget);
+      expect(find.text('مراقبت پوست'), findsOneWidget);
       expect(find.text('موجودی: 3'), findsOneWidget);
       expect(find.text('توضیحات محصول نمایشی'), findsOneWidget);
       expect(find.text('مشخصات'), findsOneWidget);
@@ -276,6 +316,42 @@ void main() {
     },
   );
 
+  testWidgets('fixed cart action remains visible with long text and larger fonts', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final base = details(imageCount: 3);
+    final value = ProductDetails(
+      product: base.product,
+      categoryName: base.categoryName,
+      description: List.filled(70, 'توضیح طولانی محصول').join(' '),
+      specifications: {
+        'مشخصات بسیار طولانی محصول': List.filled(20, 'مقدار').join(' '),
+      },
+      images: base.images,
+    );
+    final cubit = ProductDetailsCubit(loadDetails: (_) async => value);
+    addTearDown(cubit.close);
+    await cubit.load('cream');
+    await tester.pumpWidget(screenApp(cubit, textScaler: const TextScaler.linear(1.8)));
+    await tester.pumpAndSettle();
+
+    final action = find.byType(AddToCartButton);
+    expect(action, findsOneWidget);
+    final before = tester.getTopLeft(action);
+    await tester.drag(
+      find.byKey(const ValueKey('product-details-scroll')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(action), before);
+    expect(find.text('مشخصات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('missing product is explicit and does not show a gallery', (
     tester,
   ) async {
@@ -286,6 +362,8 @@ void main() {
 
     expect(find.text('محصول پیدا نشد.'), findsOneWidget);
     expect(find.byType(ProductGallery), findsNothing);
+    expect(find.byType(FavoriteButton), findsNothing);
+    expect(find.byType(AddToCartButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

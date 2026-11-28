@@ -10,6 +10,7 @@ import 'package:shopflow/features/catalog/data/sources/mock_product_details_sour
 import 'package:shopflow/features/catalog/presentation/cubit/product_details_cubit.dart';
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/catalog/presentation/widgets/product_gallery.dart';
+import 'package:shopflow/features/catalog/presentation/widgets/fullscreen_product_gallery.dart';
 import 'package:shopflow/features/cart/domain/entities/cart.dart';
 import 'package:shopflow/features/cart/domain/repositories/cart_repository.dart';
 import 'package:shopflow/features/cart/presentation/cubit/cart_cubit.dart';
@@ -96,14 +97,20 @@ void main() {
         expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
         expect(find.byKey(ValueKey(details.images.last.id)), findsNothing);
         await expectDecodedFrame(tester, ValueKey(details.images.first.id));
-        await tester.tap(find.byTooltip('تصویر بعدی'));
+        await tester.drag(find.byType(PageView), const Offset(-280, 0));
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images[1].id));
         if (entry.value == 300) {
-          final viewer = tester.widget<InteractiveViewer>(
-            find.byType(InteractiveViewer),
+          await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+          await tester.pumpAndSettle();
+          expect(find.byType(FullscreenProductGallery), findsOneWidget);
+          final imageFinder = find.byKey(ValueKey(details.images[1].id));
+          final viewerFinder = find.ancestor(
+            of: imageFinder,
+            matching: find.byType(InteractiveViewer),
           );
-          viewer.transformationController?.value = Matrix4.diagonal3Values(
+          final viewer = tester.widget<InteractiveViewer>(viewerFinder);
+          viewer.transformationController!.value = Matrix4.diagonal3Values(
             2,
             2,
             1,
@@ -111,28 +118,19 @@ void main() {
           await tester.pump();
           viewer.onInteractionEnd?.call(ScaleEndDetails());
           await tester.pump();
-          final selected = tester.widget<Image>(
-            find.byKey(ValueKey(details.images[1].id)),
-          );
+          final selected = tester.widget<Image>(imageFinder);
           expect((selected.image as ResizeImage).width, 1600);
-          for (final image in tester.widgetList<Image>(find.byType(Image))) {
-            if (image.key != selected.key) {
-              expect((image.image as ResizeImage).width, lessThan(1600));
-            }
-          }
+          expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
           await expectDecodedFrame(tester, ValueKey(details.images[1].id));
-          await tester.tap(find.text('بازنشانی بزرگ‌نمایی'));
-          await tester.pump();
+          await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
+          await tester.pumpAndSettle();
           expect(
-            (tester
-                        .widget<Image>(
-                          find.byKey(ValueKey(details.images[1].id)),
-                        )
-                        .image
-                    as ResizeImage)
-                .width,
-            lessThan(1600),
+            viewer.transformationController!.value.getMaxScaleOnAxis(),
+            1,
           );
+          await tester.tap(find.byTooltip('بستن گالری'));
+          await tester.pumpAndSettle();
+          expect(find.text('2 / 300'), findsOneWidget);
         }
         final controller = tester
             .widget<PageView>(find.byType(PageView))
@@ -141,7 +139,7 @@ void main() {
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images.last.id));
         expect(
-          find.text('تصویر ${entry.value} از ${entry.value}'),
+          find.text('${entry.value} / ${entry.value}'),
           findsOneWidget,
         );
         expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
@@ -186,7 +184,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(benchmarkProductNames[id] ?? ''), findsOneWidget);
       expect(find.byType(ProductGallery), findsOneWidget);
-      expect(find.text('تصویر 1 از 300'), findsOneWidget);
+      expect(find.text('1 / 300'), findsOneWidget);
       await expectDecodedFrame(tester, const ValueKey('$id-image-1'));
       expect(tester.takeException(), isNull);
     },

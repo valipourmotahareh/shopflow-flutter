@@ -10,10 +10,12 @@ class AddToCartButton extends StatefulWidget {
     super.key,
     required this.product,
     this.compact = false,
+    this.style,
   });
 
   final Product product;
   final bool compact;
+  final ButtonStyle? style;
 
   @override
   State<AddToCartButton> createState() => _AddToCartButtonState();
@@ -97,12 +99,13 @@ class _AddToCartButtonState extends State<AddToCartButton> {
       final atLimit = quantity >= widget.product.stock;
       return FilledButton.tonalIcon(
         key: ValueKey('cart-add-${widget.product.id}'),
-        style: widget.compact
+        style: widget.style ??
+            (widget.compact
             ? FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 minimumSize: const Size(0, 48),
               )
-            : null,
+            : null),
         onPressed:
             !busy && (restoring || (widget.product.isAvailable && !atLimit))
             ? () => _submit(restoring: restoring)

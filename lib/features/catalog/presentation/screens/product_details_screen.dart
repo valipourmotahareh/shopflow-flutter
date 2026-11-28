@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/navigation/app_destination.dart';
+import '../../../../core/navigation/app_navigation.dart';
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
 import '../../../cart/presentation/widgets/cart_badge_button.dart';
-import '../../../../core/navigation/app_navigation.dart';
-import '../../../../core/navigation/app_destination.dart';
+import '../../../favorites/presentation/widgets/favorite_button.dart';
 import '../cubit/product_details_cubit.dart';
 import '../cubit/product_details_status.dart';
 import '../formatters/format_toman.dart';
 import '../widgets/product_gallery.dart';
-import '../../../favorites/presentation/widgets/favorite_button.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   const ProductDetailsScreen({super.key, required this.productId});
@@ -18,12 +18,16 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('جزئیات محصول'),
+          title: const Text(
+            'جزئیات محصول',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           actions: [
             CartBadgeButton(
               onPressed: () {
@@ -35,7 +39,11 @@ class ProductDetailsScreen extends StatelessWidget {
                 }
               },
             ),
-            FavoriteButton(productId: productId),
+            BlocBuilder<ProductDetailsCubit, ProductDetailsStatus>(
+              builder: (context, status) => status is ProductDetailsSuccess
+                  ? FavoriteButton(productId: status.details.product.id)
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
         body: SafeArea(
@@ -69,54 +77,70 @@ class ProductDetailsScreen extends StatelessWidget {
                 ),
               ),
               ProductDetailsSuccess(:final details) => SingleChildScrollView(
+                key: const ValueKey('product-details-scroll'),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            details.product.name,
-                            style: textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            formatToman(details.product.price),
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text('دسته‌بندی: ${details.categoryName}'),
-                          Text(
-                            details.product.isAvailable
-                                ? 'موجودی: ${details.product.stock}'
-                                : 'ناموجود',
-                          ),
-                          const SizedBox(height: 16),
                           ProductGallery(
                             key: ValueKey(details.product.id),
                             images: details.images,
                           ),
-                          AddToCartButton(product: details.product),
                           const SizedBox(height: 24),
-                          Text('توضیحات', style: textTheme.titleMedium),
+                          Text(
+                            details.product.name,
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 16,
+                            runSpacing: 8,
+                            children: [
+                              Text(
+                                details.categoryName,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(
+                                details.product.isAvailable
+                                    ? 'موجودی: ${details.product.stock}'
+                                    : 'ناموجود',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: details.product.isAvailable
+                                      ? theme.colorScheme.onSurfaceVariant
+                                      : theme.colorScheme.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Text(
+                            formatToman(details.product.price),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          Text('توضیحات', style: theme.textTheme.titleMedium),
                           const SizedBox(height: 8),
-                          Text(details.description),
-                          const SizedBox(height: 24),
-                          Text('مشخصات', style: textTheme.titleMedium),
+                          Text(
+                            details.description,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          const SizedBox(height: 28),
+                          Text('مشخصات', style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 8),
                           for (final specification
                               in details.specifications.entries)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: Text(specification.key)),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: Text(specification.value)),
-                                ],
-                              ),
+                            _SpecificationRow(
+                              label: specification.key,
+                              value: specification.value,
                             ),
                         ],
                       ),
@@ -127,6 +151,67 @@ class ProductDetailsScreen extends StatelessWidget {
             },
           ),
         ),
+        bottomNavigationBar:
+            BlocBuilder<ProductDetailsCubit, ProductDetailsStatus>(
+              builder: (context, status) {
+                if (status is! ProductDetailsSuccess) {
+                  return const SizedBox.shrink();
+                }
+                return SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Center(
+                    heightFactor: 1,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 688),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: AddToCartButton(
+                          product: status.details.product,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            minimumSize: const Size.fromHeight(52),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+      ),
+    );
+  }
+}
+
+class _SpecificationRow extends StatelessWidget {
+  const _SpecificationRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(label, style: textTheme.bodyMedium),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            flex: 3,
+            child: Text(value, style: textTheme.bodyMedium),
+          ),
+        ],
       ),
     );
   }
