@@ -22,7 +22,7 @@
 - **Domain:** مدل‌های مستقل، قوانین محاسبه مبلغ و موجودی، قراردادهای Repository.
 - **Data:** پیاده‌سازی Repository، منبع داده آزمایشی، ذخیره‌سازی محلی و Adapterهای سرویس.
 
-جهت وابستگی در کد: `Presentation → Domain ← Data`؛ اتصال پیاده‌سازی‌ها در Composition Root با DI انجام می‌شود. UseCase فقط برای قانون یا گردش‌کار معنادار و قابل تست ایجاد می‌شود؛ نه برای هر Getter.
+جهت وابستگی در کد: `Presentation → Domain ← Data`؛ اتصال پیاده‌سازی‌ها در Composition Root با `get_it` انجام می‌شود. هر app instance یک container مستقل می‌سازد؛ فقط Composition Root از locator resolve می‌کند و Cubitها/Featureها وابستگی را از Constructor می‌گیرند. UseCase فقط برای قانون یا گردش‌کار معنادار و قابل تست ایجاد می‌شود؛ نه برای هر Getter.
 
 Featureها: `catalog`، `cart`، `favorites`، `account`، `notifications`. بخش `core` شامل Router، DI، خدمات Analytics/Crash و اجزای واقعاً مشترک خواهد بود.
 

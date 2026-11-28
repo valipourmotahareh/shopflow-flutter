@@ -1,0 +1,20 @@
+# ماتریس ردیابی نیازمندی‌های تسک
+
+مرجع نیازمندی‌ها PDF شرکت و `docs/PRD.md` است. PASS در این جدول به شواهد سورس/تست خودکار اشاره دارد؛ کنترل‌های دستگاه واقعی و Credentialهای Firebase جداگانه مشخص شده‌اند.
+
+| نیازمندی | پیاده‌سازی اصلی | شواهد خودکار | وضعیت |
+|---|---|---|---|
+| FR-01 کاتالوگ بیش از ۱۰٬۰۰۰ کالا، صفحه‌ی ۲۰تایی و پیمایش | `mock_product_generator.dart`, `mock_product_repository.dart`, `catalog_cubit.dart` | `mock_product_repository_test.dart`, `catalog_cubit_test.dart`, `app_experience_test.dart` | PASS در داده و Pagination؛ پیمایش نهایی روی گوشی نیازمند پذیرش دستی |
+| FR-02 جست‌وجو، فیلتر ترکیبی، مرتب‌سازی و Reset | Repository و `catalog_filter_sheet.dart` | `product_query_test.dart`, `catalog_filters_test.dart`, `product_matching_count_test.dart` | PASS در تست‌های خودکار |
+| FR-03 جزئیات و گالری تصاویر | `mock_product_details_source.dart`, `product_gallery.dart` | `product_details_cubit_test.dart`, `product_gallery_assets_test.dart`, `benchmark_product_images_test.dart` | PASS برای viewer و benchmarkهای ۱۰۰/۲۰۰/۳۰۰ تصویر؛ گالری واقعی کالاها ۲–۹ عکس دارد؛ peak memory دستگاه هنوز اندازه‌گیری نشده |
+| FR-04 علاقه‌مندی‌ها و ماندگاری | Favorites Repository/Cubit با namespace کاربر | تست‌های repository، ownership، state و UI در `test/features/favorites` | PASS در تست خودکار؛ restart روی گوشی در پذیرش دستی |
+| FR-05 سبد خرید، مبلغ و محدودیت موجودی | `cart.dart`, `cart_cubit.dart`, SharedPreferences Repository | تست‌های entity، repository، cubit و UI در `test/features/cart` | PASS در تست خودکار |
+| FR-06 ورود/خروج، اطلاعات کاربر و حفظ نشست | `auth_cubit.dart`, `shared_preferences_auth_repository.dart` | تست‌های account و `app_experience_test.dart` | PASS برای حساب نمایشی؛ سناریوی restart دستگاه در پذیرش دستی |
+| FR-07 اعلان‌های محصول/عمومی/حساب و Inbox | Notifications Source/Repository/Cubit، adapter محلی Android/iOS | تست‌های repository، Cubit، adapter و routing در `test/features/notifications` | PASS برای جریان محلی آزمایشی؛ مجوز، tray و tapهای Native باید روی هر پلتفرم پذیرش شوند؛ Push سرور در Scope نیست |
+| FR-08 Deep Link به بخش‌ها و محصول | `app_link_parser.dart`, `AppDestination`, Android manifest و iOS URL scheme | `app_link_parser_test.dart`, routing در `app_experience_test.dart` | PASS برای parser و مقصدهای پشتیبانی‌شده؛ Cold/Warm Start Native روی دستگاه هنوز بررسی نشده |
+| FR-09 Firebase Analytics و Crashlytics | `firebase_telemetry.dart`, `error_reporting.dart` | `firebase_adapters_test.dart`, `event_dispatch_test.dart`, `telemetry_test.dart` | PASS برای مسیر کد و adapterها؛ ارسال به Console به‌علت نبود Credential واقعی BLOCKED |
+| FR-10 داده و سرویس آزمایشی درون پروژه | تولید قطعی ۱۰٬۰۲۰ کالا، assets محلی، حساب نمایشی و Mock Notification Source | تست‌های کاتالوگ، assets، account، persistence و notifications | PASS برای اجرای بدون Backend/API محصول؛ مجوز تصاویر طبق مستندات مالک‌ارائه‌شده و محدود به تکلیف است |
+
+## خلاصه‌ی CI
+
+آخرین اجرای CI روی SHA ثبت‌شده در گزارش نهایی شامل format، analyzer، تست‌های خودکار و Android Release Build است. نتیجه و شماره‌ی اجرای نهایی باید پس از آخرین commit از تب Actions تأیید شود. تست‌های Native روی دستگاه واقعی، iOS build و ارسال زنده‌ی Firebase از CI این سند استنباط نمی‌شوند.

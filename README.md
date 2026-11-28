@@ -1,2 +1,89 @@
-# shopflow-flutter
-A Flutter product catalog and shopping cart application
+# ShopFlow
+
+اپلیکیشن Flutter آزمایشی برای مشاهده و مدیریت کاتالوگ کالا؛ پیاده‌سازی بر اساس صورت‌مسئله‌ی **Flutter Developer Technical Assignment** ایران هتل آنلاین.
+
+## اجرا
+
+نیازمندی‌های نسخه‌ای: Flutter **3.35.1**، Dart **3.9.x** و JDK **17**.
+
+```bash
+flutter pub get --enforce-lockfile
+flutter run
+```
+
+برای ساخت نسخه‌ی Release اندروید:
+
+```bash
+flutter build apk --release --no-pub
+```
+
+برنامه برای داده‌ی کاتالوگ، محصولات، تصاویر و عملیات آزمایشی به Backend یا API محصول وابسته نیست.
+
+## حساب نمایشی
+
+- ایمیل: `demo@shopflow.example`
+- رمز: `ShopFlowDemo123!`
+
+ورود آفلاین است. رمز در Session ذخیره نمی‌شود.
+
+## قابلیت‌ها
+
+- ۱۰٬۰۲۰ محصول با صفحه‌بندی ۲۰تایی، بارگذاری پیوسته، جست‌وجو، فیلتر ترکیبی و مرتب‌سازی پایدار.
+- جزئیات کالا، دسته‌بندی، قیمت، موجودی، مشخصات و گالری قابل پیمایش/بزرگ‌نمایی.
+- سبد خرید و علاقه‌مندی‌های ماندگار؛ کنترل سقف موجودی و محاسبه‌ی مبلغ با عدد صحیح ریال.
+- نشست آزمایشی ماندگار، صندوق اعلان و مسیرهای typed برای اعلان و Deep Link.
+- Adapterهای Firebase Analytics و Crashlytics که بدون Credential واقعی خاموش می‌مانند.
+
+اطلاعات فنی و محدودیت‌های هر بخش در [PRD](docs/PRD.md)، [معماری](docs/ARCHITECTURE.md)، [نیازمندی‌های غیرعملکردی](docs/NFR.md) و [ماتریس ردیابی نیازمندی‌ها](docs/REQUIREMENTS_TRACEABILITY.md) آمده است.
+
+## داده و تصاویر
+
+کاتالوگ ۱۰٬۰۲۰ رکورد دارد: محصولات منتخب و داده‌ی ساختگی قطعی. تصاویر محلی WebP هستند و اجرای اصلی برنامه به شبکه نیاز ندارد. برای برخی کالاهای ساختگی، تصویر واقعی مرتبط با دسته به‌صورت مشترک استفاده می‌شود.
+
+گالری محصولات واقعی منبع ۲ تا ۹ فایل دارد. سه کالای مصنوعی ویژه به‌ترتیب ۱۰۰، ۲۰۰ و ۳۰۰ فایل محلی متمایز را برای آزمون پیمایش، بزرگ‌نمایی و حافظه ارائه می‌کنند؛ این تصاویر متعلق به محصولات متفاوت‌اند و ادعای گالری ۱۰۰ تا ۳۰۰ عکس واقعی برای هر کالای برنددار نیستند. جزئیات provenance و مجوز محدود به این تکلیف در [مستند تصاویر](docs/PRODUCT_IMAGES.md) و [ثبت مجوز مالک‌ارائه‌شده](docs/LIATEAM_IMAGE_AUTHORIZATION.md) آمده است.
+
+## اعلان‌ها
+
+اعلان‌های محصول، عمومی و حساب از ابزار نمایشی در صندوق اعلان تولید می‌شوند و داخل برنامه ذخیره می‌شوند. این قابلیت **local notification** است؛ Push از سرور یا دریافت اعلان جدید هنگام بسته‌بودن برنامه پیاده‌سازی نشده است. برای آزمون اعلان سیستم‌عامل، در اپ روی صندوق اعلان بزنید، ابزار آزمایشی را باز کنید و مجوز را بدهید. مراحل کامل در [NOTIFICATIONS.md](docs/NOTIFICATIONS.md) آمده است.
+
+## Deep Link
+
+Scheme پشتیبانی‌شده: `shopflow://`. نمونه‌ها:
+
+```text
+shopflow://products/liateam-p01-01
+shopflow://catalog
+shopflow://favorites
+shopflow://cart
+shopflow://notifications
+shopflow://account
+shopflow://profile
+```
+
+لینک‌های HTTPS، query، fragment و مقصدهای ناشناخته پشتیبانی نمی‌شوند. پیکربندی Native در Android و iOS برای scheme موجود است.
+
+## Firebase
+
+اتصال Firebase به‌صورت پیش‌فرض غیرفعال است تا برنامه بدون فایل‌های محرمانه و پروژه‌ی Console اجرا شود. برای پیکربندی واقعی، مراحل [FIREBASE.md](docs/FIREBASE.md) را دنبال کنید و `FIREBASE_ENABLED=true` را فقط همراه تنظیمات واقعی Firebase فعال کنید. تست Adapterها اثبات دریافت داده در Firebase Console نیست.
+
+## تست و CI
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test --concurrency=2 --coverage
+flutter build apk --release --no-pub
+```
+
+GitHub Actions همین بررسی‌ها را روی شاخه‌های `main` و `fix/**` اجرا و APK را به‌شکل Artifact منتشر می‌کند. نتیجه‌ی آخرین اجرای CI و فایل APK را از تب Actions مخزن دریافت کنید. تست UI خودکار جای تست پذیرش روی دستگاه واقعی را نمی‌گیرد.
+
+## محدودیت‌های بررسی
+
+- اجرای اپ روی گوشی واقعی، روانی پیمایش طولانی، peak memory در گالری ۳۰۰تایی و اعلان‌های Native در این محیط اثبات نشده‌اند؛ از [چک‌لیست پذیرش اعلان‌ها](docs/NOTIFICATIONS.md) و [روش اندازه‌گیری تصویر](docs/IMAGE_PERFORMANCE.md) استفاده کنید.
+- Build iOS و رفتار Native آن در این گردش CI اجرا نشده است؛ سورس و پیکربندی iOS در Repository موجودند.
+- ارسال واقعی Analytics/Crashlytics بدون Credential آزمایش نشده است.
+- Build Release در CI، نصب و تجربه‌ی بصری روی دستگاه را تأیید نمی‌کند.
+
+## مجوز
+
+مجوز تصاویر واقعی، طبق مستند پروژه، تأیید مالک پروژه و محدود به همین تکلیف است؛ این تأیید مجوز عمومی، بازفروش یا استفاده‌ی مجدد در دیتاست نیست.
