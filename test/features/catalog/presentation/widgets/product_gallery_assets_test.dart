@@ -105,7 +105,7 @@ void main() {
           isTrue,
         );
         await expectDecodedFrame(tester, ValueKey(details.images.first.id));
-        await tester.drag(find.byType(PageView), const Offset(-280, 0));
+        await tester.drag(find.byType(PageView), const Offset(280, 0));
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images[1].id));
         final inlineFinder = find.byKey(ValueKey(details.images[1].id));
