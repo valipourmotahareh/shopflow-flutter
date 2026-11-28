@@ -192,10 +192,11 @@ void main() {
             .onPressed,
         isNull,
       );
-      await tester.pageBack();
+      expect(ModalRoute.of(tester.element(find.byType(CartScreen)))?.isFirst, isFalse);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('سقف موجودی'), findsOneWidget);
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('سقف موجودی'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('سبد خرید، 3 کالا')), findsOneWidget);
