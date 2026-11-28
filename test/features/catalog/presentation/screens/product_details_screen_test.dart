@@ -139,6 +139,7 @@ void main() {
 
       expect(find.text('1 / 300'), findsOneWidget);
       expect(find.byType(InteractiveViewer), findsNothing);
+      expect(tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling, isTrue);
       expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
       expect(find.byKey(const ValueKey('image-300')), findsNothing);
       expect(find.byIcon(Icons.image_outlined), findsWidgets);
@@ -161,6 +162,42 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('empty and single-image galleries keep their boundaries', (
+    tester,
+  ) async {
+    await tester.pumpWidget(galleryApp(details(imageCount: 0)));
+    expect(find.text('تصویری در دسترس نیست.'), findsOneWidget);
+    expect(find.byType(PageView), findsNothing);
+
+    await tester.pumpWidget(galleryApp(details(imageCount: 1)));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 1'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(280, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('بستن گالری'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rapid paging displays only the selected image', (tester) async {
+    await tester.pumpWidget(galleryApp(details(imageCount: 300)));
+    await tester.pumpAndSettle();
+    final controller = tester.widget<PageView>(find.byType(PageView)).controller!;
+    for (final index in [150, 299, 0, 1]) {
+      controller.jumpToPage(index);
+      await tester.pumpAndSettle();
+      expect(find.text('${index + 1} / 300'), findsOneWidget);
+      expect(find.byKey(ValueKey('image-${index + 1}')), findsOneWidget);
+      expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
+    }
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('RTL paging and full-screen close preserve the selected image', (
     tester,

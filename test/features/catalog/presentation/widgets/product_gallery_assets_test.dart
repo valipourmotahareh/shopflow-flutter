@@ -96,19 +96,26 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(Image).evaluate().length, inInclusiveRange(1, 3));
         expect(find.byKey(ValueKey(details.images.last.id)), findsNothing);
+        expect(tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling, isTrue);
         await expectDecodedFrame(tester, ValueKey(details.images.first.id));
         await tester.drag(find.byType(PageView), const Offset(-280, 0));
         await tester.pumpAndSettle();
         await expectDecodedFrame(tester, ValueKey(details.images[1].id));
+        final inlineProvider = tester.widget<Image>(
+          find.byKey(ValueKey(details.images[1].id)),
+        ).image;
         if (entry.value == 300) {
           await tester.tap(find.byTooltip('نمایش تمام‌صفحه'));
           await tester.pumpAndSettle();
           expect(find.byType(FullscreenProductGallery), findsOneWidget);
+          expect(tester.widget<PageView>(find.byType(PageView)).allowImplicitScrolling, isTrue);
           final imageFinder = find.byKey(ValueKey(details.images[1].id));
           final viewerFinder = find.ancestor(
             of: imageFinder,
             matching: find.byType(InteractiveViewer),
           );
+          expect(tester.widget<Image>(imageFinder).image, equals(inlineProvider));
+          expect(tester.widget<Image>(imageFinder).gaplessPlayback, isTrue);
           final viewer = tester.widget<InteractiveViewer>(viewerFinder);
           viewer.transformationController!.value = Matrix4.diagonal3Values(
             2,
@@ -120,11 +127,13 @@ void main() {
           await tester.pump();
           final selected = tester.widget<Image>(imageFinder);
           expect((selected.image as ResizeImage).width, 1600);
+          expect(selected.image, isNot(equals(inlineProvider)));
           expect(find.byType(Image).evaluate().length, lessThanOrEqualTo(3));
           await expectDecodedFrame(tester, ValueKey(details.images[1].id));
           await tester.tap(find.byTooltip('بازنشانی بزرگ‌نمایی'));
           await tester.pumpAndSettle();
           expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 1);
+          expect(tester.widget<Image>(imageFinder).image, equals(inlineProvider));
           await tester.tap(find.byTooltip('بستن گالری'));
           await tester.pumpAndSettle();
           expect(find.text('2 / 300'), findsOneWidget);

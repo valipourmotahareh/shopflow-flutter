@@ -93,6 +93,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
         body: SafeArea(
           child: PageView.builder(
             controller: _pageController,
+            allowImplicitScrolling: true,
             itemCount: widget.images.length,
             physics: const NeverScrollableScrollPhysics(),
             onPageChanged: (index) {
@@ -103,7 +104,7 @@ class _FullscreenProductGalleryState extends State<FullscreenProductGallery> {
               });
             },
             itemBuilder: (context, index) => _ZoomableGalleryImage(
-              key: ValueKey('zoom-page-${widget.images[index].id}'),
+              key: ValueKey('zoom-page-${widget.images[index].id}:${widget.images[index].assetPath}'),
               reference: widget.images[index],
               active: index == _selectedIndex,
               resetGeneration: _resetGeneration,
@@ -249,10 +250,10 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
       final decodeEdge = _highResolution
           ? 1600
           : min(
-              1600,
+              1200,
               max(
                 1,
-                (max(constraints.maxWidth, constraints.maxHeight) *
+                (MediaQuery.sizeOf(context).width *
                         MediaQuery.devicePixelRatioOf(context))
                     .ceil(),
               ),
@@ -281,7 +282,8 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
             maxScale: 4,
             panEnabled: _isZoomed,
             onInteractionEnd: (_) {
-              if (_isZoomed && !_highResolution) {
+              if (_transformationController.value.getMaxScaleOnAxis() >= 1.5 &&
+                  !_highResolution) {
                 setState(() => _highResolution = true);
               }
             },
@@ -291,6 +293,7 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
               child: SizedBox.expand(
                 child: Image(
                   key: ValueKey(widget.reference.id),
+                  gaplessPlayback: true,
                   image: ResizeImage(
                     AssetImage(widget.reference.assetPath),
                     width: decodeEdge,
@@ -300,7 +303,12 @@ class _ZoomableGalleryImageState extends State<_ZoomableGalleryImage> {
                   fit: BoxFit.contain,
                   excludeFromSemantics: true,
                   frameBuilder: (context, child, frame, synchronouslyLoaded) =>
-                      frame == null ? placeholder : child,
+                      frame == null
+                          ? ColoredBox(
+                              color: colorScheme.surfaceContainerLow,
+                              child: child,
+                            )
+                          : child,
                   errorBuilder: (context, error, stackTrace) => placeholder,
                 ),
               ),

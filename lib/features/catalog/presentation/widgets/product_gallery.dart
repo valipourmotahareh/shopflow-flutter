@@ -77,13 +77,13 @@ class _ProductGalleryState extends State<ProductGallery> {
               1200,
               max(
                 1,
-                (max(height, constraints.maxWidth) *
+                (MediaQuery.sizeOf(context).width *
                         MediaQuery.devicePixelRatioOf(context))
                     .ceil(),
               ),
             );
             final placeholder = ColoredBox(
-              color: colorScheme.surfaceContainerLowest,
+              color: colorScheme.surfaceContainerLow,
               child: Center(
                 child: Icon(
                   Icons.image_outlined,
@@ -101,6 +101,7 @@ class _ProductGalleryState extends State<ProductGallery> {
                     borderRadius: BorderRadius.circular(12),
                     child: PageView.builder(
                       controller: _pageController,
+                      allowImplicitScrolling: true,
                       itemCount: widget.images.length,
                       onPageChanged: (index) =>
                           setState(() => _selectedIndex = index),
