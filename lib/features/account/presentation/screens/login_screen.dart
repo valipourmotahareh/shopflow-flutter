@@ -112,8 +112,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   labelText: context.l10n.accountEmail,
                                   border: OutlineInputBorder(),
                                 ),
-                                validator: (value) =>
-                                    validateDemoEmail(value ?? '') case final code? ? localizeMessage(context.l10n, code) : null,
+                                validator: (value) {
+                                  final code = validateDemoEmail(value ?? '');
+                                  return code == null ? null : localizeMessage(context.l10n, code);
+                                },
                               ),
                               const SizedBox(height: 16),
                               TextFormField(
@@ -143,8 +145,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   labelText: context.l10n.accountPassword,
                                   border: OutlineInputBorder(),
                                 ),
-                                validator: (value) =>
-                                    validateDemoPassword(value ?? '') case final code? ? localizeMessage(context.l10n, code) : null,
+                                validator: (value) {
+                                  final code = validateDemoPassword(value ?? '');
+                                  return code == null ? null : localizeMessage(context.l10n, code);
+                                },
                                 onFieldSubmitted: (_) => _submit(),
                               ),
                               const SizedBox(height: 16),
