@@ -1,10 +1,11 @@
-import '../../../../core/localization/localized_message.dart';
-import '../../../../core/localization/localizations_context.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/localized_message.dart';
+import '../../../../core/localization/localizations_context.dart';
 import '../../domain/models/product_query.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../../core/navigation/app_destination.dart';
@@ -137,20 +138,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
               constraints: const BoxConstraints(maxWidth: 720),
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  const gridPadding = 12.0;
+                  const gridSpacing = 12.0;
+                  final availableWidth = constraints.maxWidth - gridPadding * 2;
+                  final minCardWidth = math.max(
+                    140.0,
+                    MediaQuery.textScalerOf(context).scale(14) * 9.5,
+                  );
                   final columns =
-                      constraints.maxWidth < 480 &&
-                          MediaQuery.textScalerOf(context).scale(14) > 19
-                      ? 1
-                      : 2;
+                      (availableWidth - gridSpacing) / 2 >= minCardWidth
+                      ? 2
+                      : 1;
                   final cardWidth =
-                      (constraints.maxWidth - 24 - (columns - 1) * 12) /
-                      columns;
-                  final cardHeight =
-                      cardWidth * 0.8 +
-                      // Reserve a scaled category line in addition to the name,
-                      // wrapped price, availability and existing cart action.
-                      MediaQuery.textScalerOf(context).scale(120) +
-                      92;
+                      (availableWidth - (columns - 1) * gridSpacing) / columns;
+                  final cardHeight = ProductCard.heightFor(context, cardWidth);
                   return CustomScrollView(
                     key: const PageStorageKey('catalog-scroll'),
                     keyboardDismissBehavior:
@@ -204,13 +205,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ),
                       if (state.status is CatalogSuccess) ...[
                         SliverPadding(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(gridPadding),
                           sliver: SliverGrid(
                             gridDelegate:
                                 SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: columns,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
+                                  mainAxisSpacing: gridSpacing,
+                                  crossAxisSpacing: gridSpacing,
                                   mainAxisExtent: cardHeight,
                                 ),
                             delegate: SliverChildBuilderDelegate(

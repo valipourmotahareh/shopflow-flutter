@@ -1,5 +1,8 @@
-import '../../../../core/localization/localizations_context.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/localization/localizations_context.dart';
 
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/product.dart';
@@ -13,6 +16,50 @@ class ProductCard extends StatelessWidget {
 
   final Product product;
   final VoidCallback? onTap;
+
+  static const _imageAspectRatio = 1.25;
+  static const _contentPadding = 12.0;
+  static const _categoryGap = 4.0;
+  static const _sectionGap = 8.0;
+  static const _nameMaxLines = 3;
+  static const _priceMaxLines = 2;
+
+  static double heightFor(BuildContext context, double width) {
+    final textTheme = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    double lineHeight(TextStyle? style) {
+      // Include both scripts to account for fallback font metrics in the grid.
+      final painter = TextPainter(
+        text: TextSpan(text: 'آگ ۱۲۳ ABC', style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        locale: Localizations.localeOf(context),
+        maxLines: 1,
+      )..layout();
+      final height = math.max(
+        painter.height,
+        scaler.scale(style?.fontSize ?? 14) * 1.5,
+      );
+      painter.dispose();
+      return height.ceilToDouble();
+    }
+
+    final buttonHeight = math.max(48.0, lineHeight(textTheme.labelLarge) + 16);
+    final smallLineHeight = lineHeight(textTheme.bodySmall);
+    final priceStyle = textTheme.titleSmall?.copyWith(
+      fontWeight: FontWeight.bold,
+    );
+    return (width / _imageAspectRatio +
+            _contentPadding * 2 +
+            lineHeight(textTheme.bodyMedium) * _nameMaxLines +
+            smallLineHeight * 2 +
+            lineHeight(priceStyle) * _priceMaxLines +
+            _categoryGap +
+            _sectionGap * 2 +
+            buttonHeight +
+            4)
+        .ceilToDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,22 +77,22 @@ class ProductCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AspectRatio(
-                  aspectRatio: 1.25,
+                  aspectRatio: _imageAspectRatio,
                   child: ProductThumbnail(assetPath: product.thumbnailPath),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(_contentPadding),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           product.name,
-                          maxLines: 3,
+                          maxLines: _nameMaxLines,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: _categoryGap),
                         Text(
                           productCategoryLabel(product.categoryId),
                           key: ValueKey('product-category-${product.id}'),
@@ -58,22 +105,26 @@ class ProductCard extends StatelessWidget {
                         const Spacer(),
                         Text(
                           formatToman(product.price, l10n: context.l10n),
+                          maxLines: _priceMaxLines,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: _sectionGap),
                         Text(
                           product.isAvailable
                               ? context.l10n.catalogAvailable
                               : context.l10n.appUnavailable,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: product.isAvailable
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: _sectionGap),
                         SizedBox(
                           width: double.infinity,
                           child: AddToCartButton(
