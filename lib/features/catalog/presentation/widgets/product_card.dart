@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/localizations_context.dart';
-
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/models/product_category.dart';
@@ -18,6 +17,8 @@ class ProductCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   static const _imageAspectRatio = 1.25;
+  // Catalog previews trade excess pixel density for smaller GPU textures.
+  static const _thumbnailDecodePixelRatio = 2.0;
   static const _contentPadding = 12.0;
   static const _categoryGap = 4.0;
   static const _sectionGap = 8.0;
@@ -78,7 +79,10 @@ class ProductCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: _imageAspectRatio,
-                  child: ProductThumbnail(assetPath: product.thumbnailPath),
+                  child: ProductThumbnail(
+                    assetPath: product.thumbnailPath,
+                    maxDecodePixelRatio: _thumbnailDecodePixelRatio,
+                  ),
                 ),
                 Expanded(
                   child: Padding(
