@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/favorites_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../../../core/navigation/app_navigation.dart';
@@ -18,15 +20,15 @@ class FavoritesScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: const Text('علاقه‌مندی‌ها')),
+        appBar: AppBar(title: const Text(AppText.favoritesTitle)),
         body: SafeArea(
           top: false,
           child: BlocBuilder<FavoritesCubit, FavoritesState>(
             builder: (context, state) {
               if (state.status is FavoritesGuest) {
                 return const SignInPrompt(
-                  title: 'علاقه‌مندی‌های شخصی شما',
-                  message: 'برای ذخیره و مشاهدهٔ علاقه‌مندی‌ها وارد حساب شوید.',
+                  title: FavoritesText.personalFavorites,
+                  message: FavoritesText.signInHint,
                 );
               }
               final cubit = context.read<FavoritesCubit>();
@@ -39,7 +41,7 @@ class FavoritesScreen extends StatelessWidget {
               if (loading && products.isEmpty) {
                 return const Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: 'بازیابی علاقه‌مندی‌ها',
+                    semanticsLabel: FavoritesText.restore,
                   ),
                 );
               }
@@ -56,7 +58,7 @@ class FavoritesScreen extends StatelessWidget {
                       actions: [
                         TextButton(
                           onPressed: cubit.restore,
-                          child: const Text('تلاش دوباره'),
+                          child: const Text(AppText.retry),
                         ),
                       ],
                     )
@@ -69,7 +71,7 @@ class FavoritesScreen extends StatelessWidget {
                             operationFailure.operation,
                             operationFailure.productId,
                           ),
-                          child: const Text('تلاش دوباره'),
+                          child: const Text(AppText.retry),
                         ),
                       ],
                     ),
@@ -78,8 +80,8 @@ class FavoritesScreen extends StatelessWidget {
                         ? Center(
                             child: Text(
                               restoreFailure is FavoritesFailure
-                                  ? 'علاقه‌مندی‌ها قابل بازیابی نیستند.'
-                                  : 'هنوز علاقه‌مندی‌ای ندارید.',
+                                  ? FavoritesText.unavailable
+                                  : FavoritesText.empty,
                             ),
                           )
                         : ListView.builder(

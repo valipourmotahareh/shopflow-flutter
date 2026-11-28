@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../core/localization/account_text.dart';
+import '../core/localization/app_text.dart';
 import '../features/cart/presentation/cubit/cart_cubit.dart';
 import '../features/cart/presentation/cubit/cart_state.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
@@ -43,7 +45,7 @@ class AppShell extends StatelessWidget {
                         actions: [
                           TextButton(
                             onPressed: context.read<AuthCubit>().restore,
-                            child: const Text('بازیابی نشست'),
+                            child: const Text(AccountText.restoreSession),
                           ),
                         ],
                       ),
@@ -68,18 +70,18 @@ class AppShell extends StatelessWidget {
                         key: ValueKey('tab-catalog'),
                         icon: Icon(Icons.storefront_outlined),
                         selectedIcon: Icon(Icons.storefront),
-                        label: 'فروشگاه',
+                        label: AppText.storeTitle,
                       ),
                       const NavigationDestination(
                         key: ValueKey('tab-favorites'),
                         icon: Icon(Icons.favorite_border),
                         selectedIcon: Icon(Icons.favorite),
-                        label: 'علاقه‌مندی‌ها',
+                        label: AppText.favoritesTitle,
                       ),
                       NavigationDestination(
                         key: const ValueKey('tab-cart'),
                         icon: Semantics(
-                          label: 'سبد خرید، $count کالا',
+                          label: AppText.cartCount(count),
                           child: Badge(
                             key: const ValueKey('cart-access'),
                             isLabelVisible: count > 0,
@@ -87,13 +89,13 @@ class AppShell extends StatelessWidget {
                             child: const Icon(Icons.shopping_bag_outlined),
                           ),
                         ),
-                        label: 'سبد خرید',
+                        label: AppText.cartTitle,
                       ),
                       const NavigationDestination(
                         key: ValueKey('account-access'),
                         icon: Icon(Icons.person_outline),
                         selectedIcon: Icon(Icons.person),
-                        label: 'حساب کاربری',
+                        label: AppText.accountTitle,
                       ),
                     ],
                   ),
@@ -108,10 +110,10 @@ class AppShell extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(
-                      semanticsLabel: 'بازیابی نشست آزمایشی',
+                      semanticsLabel: AccountText.restoringSessionLabel,
                     ),
                     SizedBox(height: 16),
-                    Text('در حال بازیابی نشست آزمایشی…'),
+                    Text(AccountText.restoringSession),
                   ],
                 ),
               ),

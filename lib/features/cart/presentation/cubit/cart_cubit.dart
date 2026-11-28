@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/cart_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../../catalog/domain/entities/product.dart';
@@ -66,7 +68,7 @@ final class CartCubit extends Cubit<CartState> {
       emit(
         state.copyWith(
           status: const CartFailure(
-            'بازیابی سبد خرید انجام نشد. دوباره تلاش کنید.',
+            CartText.restoreFailed,
           ),
         ),
       );
@@ -130,7 +132,7 @@ final class CartCubit extends Cubit<CartState> {
           operationStatus: CartOperationFailure(
             operation,
             productId,
-            'انجام عملیات سبد خرید ممکن نشد. دوباره تلاش کنید.',
+            CartText.operationFailed,
           ),
         ),
       );
@@ -139,7 +141,7 @@ final class CartCubit extends Cubit<CartState> {
 
   Future<Product> _requireProduct(String productId) async {
     final product = await _productRepository.getProductById(productId);
-    if (product == null) throw const CartRuleViolation('محصول پیدا نشد.');
+    if (product == null) throw const CartRuleViolation(AppText.productNotFound);
     return product;
   }
 

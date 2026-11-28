@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../../../../core/localization/notification_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
 import '../../domain/services/system_notification_gateway.dart';
@@ -19,20 +21,20 @@ final class FlutterSystemNotificationGateway
   static const _channels = {
     DemoNotificationType.product: AndroidNotificationChannel(
       'shopflow_product_v1',
-      'محصولات',
-      description: 'اعلان‌های نمایشی محصول',
+      AppText.catalogTitle,
+      description: NotificationText.productChannelDescription,
       importance: Importance.high,
     ),
     DemoNotificationType.general: AndroidNotificationChannel(
       'shopflow_general_v1',
-      'پیام‌های عمومی',
-      description: 'پیام‌های عمومی نمایشی شاپ‌فلو',
+      NotificationText.generalChannel,
+      description: NotificationText.generalChannelDescription,
       importance: Importance.high,
     ),
     DemoNotificationType.account: AndroidNotificationChannel(
       'shopflow_account_v1',
-      'حساب کاربری',
-      description: 'اعلان‌های خصوصی نمایشی حساب',
+      AppText.accountTitle,
+      description: NotificationText.accountChannelDescription,
       importance: Importance.high,
     ),
   };
@@ -129,8 +131,8 @@ final class FlutterSystemNotificationGateway
     // a guest/other account only sees a generic sign-in prompt in the tray.
     await _plugin.show(
       systemId,
-      private ? 'پیام حساب کاربری ShopFlow' : notification.title,
-      private ? 'برای مشاهده، وارد حساب مرتبط شوید.' : notification.message,
+      private ? NotificationText.privateTitle : notification.title,
+      private ? NotificationText.privateMessage : notification.message,
       NotificationDetails(
         android: AndroidNotificationDetails(
           channel.id,

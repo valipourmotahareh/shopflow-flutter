@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/catalog_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/presentation/widgets/product_thumbnail.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/models/product_category.dart';
@@ -63,7 +65,7 @@ class ProductCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          product.isAvailable ? 'موجود' : 'ناموجود',
+                          product.isAvailable ? CatalogText.available : AppText.unavailable,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: product.isAvailable
                                 ? theme.colorScheme.primary

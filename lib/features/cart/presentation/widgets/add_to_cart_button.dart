@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/cart_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../catalog/domain/entities/product.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
@@ -122,16 +124,16 @@ class _AddToCartButtonState extends State<AddToCartButton> {
               ),
         label: Text(
           restoring
-              ? 'بازیابی سبد'
+              ? CartText.restoreShort
               : !widget.product.isAvailable
-              ? (widget.compact ? 'ناموجود' : 'افزودن ممکن نیست')
+              ? (widget.compact ? AppText.unavailable : CartText.cannotAdd)
               : atLimit
-              ? 'سقف موجودی'
+              ? CartText.stockLimit
               : quantity > 0
-              ? 'افزودن ($quantity)'
+              ? CartText.addQuantity(quantity)
               : widget.compact
-              ? 'افزودن'
-              : 'افزودن به سبد',
+              ? CartText.add
+              : CartText.addToCart,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

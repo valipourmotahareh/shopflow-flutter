@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/catalog_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_destination.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../cart/presentation/widgets/add_to_cart_button.dart';
@@ -24,7 +26,7 @@ class ProductDetailsScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
-            'جزئیات محصول',
+            CatalogText.detailsTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -53,11 +55,11 @@ class ProductDetailsScreen extends StatelessWidget {
               ProductDetailsInitial() ||
               ProductDetailsLoading() => const Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: 'بارگذاری جزئیات محصول',
+                  semanticsLabel: CatalogText.loadingDetails,
                 ),
               ),
               ProductDetailsNotFound() => const Center(
-                child: Text('محصول پیدا نشد.'),
+                child: Text(AppText.productNotFound),
               ),
               ProductDetailsFailure(:final message) => Center(
                 child: SingleChildScrollView(
@@ -70,7 +72,7 @@ class ProductDetailsScreen extends StatelessWidget {
                       FilledButton(
                         onPressed: () =>
                             context.read<ProductDetailsCubit>().load(productId),
-                        child: const Text('تلاش دوباره'),
+                        child: const Text(AppText.retry),
                       ),
                     ],
                   ),
@@ -108,8 +110,8 @@ class ProductDetailsScreen extends StatelessWidget {
                               ),
                               Text(
                                 details.product.isAvailable
-                                    ? 'موجودی: ${details.product.stock}'
-                                    : 'ناموجود',
+                                    ? CatalogText.stock(details.product.stock)
+                                    : AppText.unavailable,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: details.product.isAvailable
                                       ? theme.colorScheme.onSurfaceVariant
@@ -127,14 +129,14 @@ class ProductDetailsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 28),
-                          Text('توضیحات', style: theme.textTheme.titleMedium),
+                          Text(CatalogText.description, style: theme.textTheme.titleMedium),
                           const SizedBox(height: 8),
                           Text(
                             details.description,
                             style: theme.textTheme.bodyLarge,
                           ),
                           const SizedBox(height: 28),
-                          Text('مشخصات', style: theme.textTheme.titleMedium),
+                          Text(CatalogText.specifications, style: theme.textTheme.titleMedium),
                           const SizedBox(height: 8),
                           for (final specification
                               in details.specifications.entries)

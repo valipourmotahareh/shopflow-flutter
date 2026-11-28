@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/notification_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../../domain/entities/notification_tap.dart';
@@ -39,11 +41,11 @@ class NotificationsScreen extends StatelessWidget {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('اعلان‌های نمایشی'),
+        title: const Text(NotificationText.inboxTitle),
         actions: [
           IconButton(
             key: const ValueKey('notification-demo-controls'),
-            tooltip: 'ابزار اعلان نمایشی',
+            tooltip: NotificationText.demoControls,
             icon: const Icon(Icons.science_outlined),
             onPressed: () => showModalBottomSheet<void>(
               context: context,
@@ -70,7 +72,7 @@ class NotificationsScreen extends StatelessWidget {
                 state.items.isEmpty) {
               return const Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: 'بازیابی اعلان‌ها',
+                  semanticsLabel: NotificationText.restoring,
                 ),
               );
             }
@@ -82,7 +84,7 @@ class NotificationsScreen extends StatelessWidget {
                     actions: [
                       TextButton(
                         onPressed: cubit.restore,
-                        child: const Text('تلاش دوباره'),
+                        child: const Text(AppText.retry),
                       ),
                     ],
                   ),
@@ -102,7 +104,7 @@ class NotificationsScreen extends StatelessWidget {
                   const Padding(
                     padding: EdgeInsets.all(12),
                     child: Text(
-                      'مجوز اعلان دستگاه داده نشده؛ تاریخچه و دریافت داخل برنامه فعال است.',
+                      NotificationText.permissionHint,
                     ),
                   ),
                 if (state.platform case NotificationPlatformUnavailable(
@@ -120,7 +122,7 @@ class NotificationsScreen extends StatelessWidget {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      '${state.items.length} اعلان · ${state.unreadCount} خوانده‌نشده',
+                      NotificationText.summary(state.items.length, state.unreadCount),
                       key: const ValueKey('notification-unread-count'),
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
@@ -129,7 +131,7 @@ class NotificationsScreen extends StatelessWidget {
                 Expanded(
                   child: state.items.isEmpty
                       ? const Center(
-                          child: Text('اعلانی برای نمایش وجود ندارد.'),
+                          child: Text(NotificationText.empty),
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -157,13 +159,13 @@ class NotificationsScreen extends StatelessWidget {
                                 trailing: notification.isRead
                                     ? const Icon(
                                         Icons.done,
-                                        semanticLabel: 'خوانده‌شده',
+                                        semanticLabel: NotificationText.read,
                                       )
                                     : Icon(
                                         Icons.circle,
                                         size: 12,
                                         color: colors.primary,
-                                        semanticLabel: 'خوانده‌نشده',
+                                        semanticLabel: NotificationText.unread,
                                       ),
                                 title: Text(
                                   notification.title,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/localization/notification_text.dart';
 import '../core/navigation/app_destination.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
 import '../features/favorites/presentation/cubit/favorites_cubit.dart';
@@ -105,7 +106,7 @@ final class NotificationAction {
     if (tap.ownerId != null) {
       if (!await authenticate() || !isActive()) return;
       if (auth.state.user?.id != tap.ownerId) {
-        _showMessage('این اعلان در حساب فعلی در دسترس نیست.');
+        _showMessage(NotificationText.wrongOwner);
         return;
       }
     }
@@ -113,7 +114,7 @@ final class NotificationAction {
     final notification = await notifications.open(tap);
     if (!isActive()) return;
     if (notification == null) {
-      _showMessage('اعلان در دسترس نیست یا ثبت خواندن آن انجام نشد.');
+      _showMessage(NotificationText.openFailed);
       return;
     }
     await openDestination(notification.destination);

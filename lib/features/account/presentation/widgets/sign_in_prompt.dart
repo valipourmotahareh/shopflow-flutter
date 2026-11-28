@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/account_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../screens/login_screen.dart';
 
@@ -42,7 +43,7 @@ class SignInPrompt extends StatelessWidget {
                 }
               },
               icon: const Icon(Icons.login),
-              label: const Text('ورود به حساب'),
+              label: const Text(AccountText.signInToAccount),
             ),
           ],
         ),

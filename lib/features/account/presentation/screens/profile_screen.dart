@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/account_text.dart';
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -14,7 +15,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('پروفایل آزمایشی')),
+      appBar: AppBar(title: const Text(AccountText.profileTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<AuthCubit, AuthState>(
@@ -44,12 +45,12 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'شناسهٔ آزمایشی: ${user.id}',
+                        AccountText.profileId(user.id),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                        'این پروفایل ساختگی و مخصوص نمایش آفلاین برنامه است.',
+                        AccountText.demoProfileDescription,
                       ),
                       const SizedBox(height: 24),
                       if (failure is AuthOperationFailure) ...[
@@ -66,7 +67,7 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: busy
                             ? null
                             : context.read<AuthCubit>().logout,
-                        child: Text(busy ? 'در حال خروج…' : 'خروج از حساب'),
+                        child: Text(busy ? AccountText.signingOut : AccountText.signOut),
                       ),
                     ],
                   ),

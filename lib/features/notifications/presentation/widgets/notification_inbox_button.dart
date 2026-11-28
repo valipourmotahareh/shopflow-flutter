@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/notification_text.dart';
 import '../cubit/notifications_cubit.dart';
 import '../cubit/notifications_state.dart';
 
@@ -21,7 +22,7 @@ class NotificationInboxButton extends StatelessWidget {
 
   Widget _button(int count) => IconButton(
     key: const ValueKey('notifications-access'),
-    tooltip: count == 0 ? 'اعلان‌ها' : 'اعلان‌ها؛ $count خوانده‌نشده',
+    tooltip: count == 0 ? NotificationText.inbox : NotificationText.unreadCount(count),
     onPressed: onPressed,
     icon: Badge(
       isLabelVisible: count > 0,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/account_text.dart';
 import '../../domain/demo_account.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
@@ -54,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('ورود آزمایشی')),
+          appBar: AppBar(title: const Text(AccountText.loginTitle)),
           body: SafeArea(
             top: false,
             child: BlocBuilder<AuthCubit, AuthState>(
@@ -74,16 +75,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'حساب نمایشی ShopFlow',
+                                AccountText.demoAccountTitle,
                                 style: Theme.of(context).textTheme.titleLarge,
                               ),
                               const SizedBox(height: 12),
                               const Text(
-                                'این حساب ساختگی است و ورود به‌صورت آفلاین انجام می‌شود.',
+                                AccountText.demoAccountDescription,
                               ),
                               const SizedBox(height: 8),
                               const SelectableText(
-                                'ایمیل: $demoEmail\nرمز عبور: $demoPassword',
+                                AccountText.demoCredentials(demoEmail, demoPassword),
                                 textDirection: TextDirection.ltr,
                               ),
                               OutlinedButton.icon(
@@ -94,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         _password.text = demoPassword;
                                       },
                                 icon: const Icon(Icons.science_outlined),
-                                label: const Text('استفاده از حساب نمایشی'),
+                                label: const Text(AccountText.useDemoAccount),
                               ),
                               const SizedBox(height: 24),
                               TextFormField(
@@ -106,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.next,
                                 autocorrect: false,
                                 decoration: const InputDecoration(
-                                  labelText: 'ایمیل',
+                                  labelText: AccountText.email,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
@@ -124,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 textInputAction: TextInputAction.done,
                                 decoration: InputDecoration(
                                   suffixIcon: IconButton(
-                                    tooltip: 'نمایش یا پنهان کردن رمز',
+                                    tooltip: AccountText.togglePassword,
                                     onPressed: busy
                                         ? null
                                         : () => setState(
@@ -137,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           : Icons.visibility_off_outlined,
                                     ),
                                   ),
-                                  labelText: 'رمز عبور',
+                                  labelText: AccountText.password,
                                   border: OutlineInputBorder(),
                                 ),
                                 validator: (value) =>
@@ -157,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               FilledButton(
                                 key: const ValueKey('login-submit'),
                                 onPressed: busy ? null : _submit,
-                                child: Text(busy ? 'در حال ورود…' : 'ورود'),
+                                child: Text(busy ? AccountText.signingIn : AccountText.signIn),
                               ),
                             ],
                           ),

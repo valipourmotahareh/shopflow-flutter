@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/catalog_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../domain/models/product_query.dart';
@@ -56,7 +57,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
       emit(
         state.copyWith(
           status: const CatalogFailure(
-            'بارگذاری محصولات انجام نشد. دوباره تلاش کنید.',
+            CatalogText.loadFailed,
           ),
         ),
       );
@@ -97,7 +98,7 @@ final class CatalogCubit extends Cubit<CatalogState> {
       emit(
         state.copyWith(
           paginationStatus: const PaginationFailure(
-            'بارگذاری محصولات بیشتر انجام نشد. دوباره تلاش کنید.',
+            CatalogText.loadMoreFailed,
           ),
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/catalog_text.dart';
 import '../../domain/models/product_query.dart';
 import 'catalog_controls.dart';
 
@@ -72,7 +73,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'فیلتر و مرتب‌سازی',
+                  CatalogText.filterTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 16),
@@ -81,13 +82,13 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   initialValue: _category,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'دسته‌بندی',
+                    labelText: CatalogText.category,
                     border: OutlineInputBorder(),
                   ),
                   items: [
                     const DropdownMenuItem(
                       value: '',
-                      child: Text('همهٔ دسته‌ها'),
+                      child: Text(CatalogText.allCategories),
                     ),
                     for (final entry in catalogCategoryLabels.entries)
                       DropdownMenuItem(
@@ -111,7 +112,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
-                    labelText: 'حداقل قیمت (تومان)',
+                    labelText: CatalogText.minPrice,
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) => _priceError(value ?? ''),
@@ -124,7 +125,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                     decimal: true,
                   ),
                   decoration: const InputDecoration(
-                    labelText: 'حداکثر قیمت (تومان)',
+                    labelText: CatalogText.maxPrice,
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
@@ -135,7 +136,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                     return minimum != null &&
                             maximum != null &&
                             minimum > maximum
-                        ? 'حداکثر قیمت نباید کمتر از حداقل باشد.'
+                        ? CatalogText.invalidRange
                         : null;
                   },
                 ),
@@ -145,7 +146,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                   initialValue: _sort,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                    labelText: 'مرتب‌سازی',
+                    labelText: CatalogText.sort,
                     border: OutlineInputBorder(),
                   ),
                   items: [
@@ -163,7 +164,7 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
                 FilledButton(
                   key: const ValueKey('catalog-apply-filters'),
                   onPressed: _apply,
-                  child: const Text('اعمال فیلترها'),
+                  child: const Text(CatalogText.applyFilters),
                 ),
               ],
             ),
@@ -183,7 +184,7 @@ String _tomanInput(int? rials) => rials == null
 String? _priceError(String value) =>
     value.trim().isEmpty || _parseToman(value) != null
     ? null
-    : 'مبلغ نامنفی معتبر با حداکثر یک رقم اعشار وارد کنید.';
+    : CatalogText.invalidPrice;
 
 int? _parseToman(String value) {
   var normalized = value.trim();

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/account_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../domain/demo_account.dart';
@@ -55,7 +56,7 @@ final class AuthCubit extends Cubit<AuthState> {
         state.copyWith(
           operation: const AuthOperationFailure(
             AuthOperation.login,
-            'ذخیرهٔ نشست انجام نشد. دوباره تلاش کنید.',
+            AccountText.sessionSaveFailed,
           ),
         ),
       );
@@ -84,7 +85,7 @@ final class AuthCubit extends Cubit<AuthState> {
         state.copyWith(
           operation: const AuthOperationFailure(
             AuthOperation.logout,
-            'خروج از حساب ذخیره نشد. دوباره تلاش کنید.',
+            AccountText.logoutSaveFailed,
           ),
         ),
       );
@@ -124,7 +125,7 @@ final class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           session: const AuthRestoreFailure(
-            'بازیابی نشست آزمایشی انجام نشد. دوباره تلاش کنید.',
+            AccountText.sessionRestoreFailed,
           ),
         ),
       );

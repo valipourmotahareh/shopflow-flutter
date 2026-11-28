@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/notification_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../domain/entities/demo_notification.dart';
 import '../cubit/notifications_cubit.dart';
@@ -27,12 +28,12 @@ class NotificationDemoControls extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'ابزار اعلان نمایشی',
+                NotificationText.demoControls,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               const Text(
-                'هر دکمه یک دریافت محلی تازه ایجاد می‌کند؛ این ابزار push سرور نیست.',
+                NotificationText.demoHint,
               ),
               const SizedBox(height: 16),
               for (final type in DemoNotificationType.values)
@@ -53,9 +54,9 @@ class NotificationDemoControls extends StatelessWidget {
                       DemoNotificationType.account => Icons.person_outline,
                     }),
                     label: Text(switch (type) {
-                      DemoNotificationType.product => 'ارسال اعلان محصول',
-                      DemoNotificationType.general => 'ارسال اعلان عمومی',
-                      DemoNotificationType.account => 'ارسال اعلان حساب',
+                      DemoNotificationType.product => NotificationText.sendProduct,
+                      DemoNotificationType.general => NotificationText.sendGeneral,
+                      DemoNotificationType.account => NotificationText.sendAccount,
                     }),
                   ),
                 ),
@@ -64,13 +65,13 @@ class NotificationDemoControls extends StatelessWidget {
                   onPressed: busy
                       ? null
                       : () => AppNavigation.maybeOf(context)?.authenticate(),
-                  child: const Text('برای اعلان حساب وارد شوید'),
+                  child: const Text(NotificationText.accountSignIn),
                 ),
               TextButton.icon(
                 key: const ValueKey('notification-permission'),
                 onPressed: busy ? null : cubit.requestPermission,
                 icon: const Icon(Icons.notifications_active_outlined),
-                label: const Text('درخواست مجوز اعلان دستگاه'),
+                label: const Text(NotificationText.requestPermission),
               ),
               if (busy) const LinearProgressIndicator(),
               if (state.operation case NotificationOperationFailure(

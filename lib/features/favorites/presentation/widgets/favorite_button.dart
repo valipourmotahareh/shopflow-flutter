@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/favorites_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../cubit/favorites_cubit.dart';
 import '../cubit/favorites_state.dart';
@@ -48,7 +50,7 @@ class FavoriteButton extends StatelessWidget {
           SnackBar(
             content: Text(failure.message),
             action: SnackBarAction(
-              label: 'تلاش دوباره',
+              label: AppText.retry,
               onPressed: () => navigation != null
                   ? navigation.favorite(productId)
                   : cubit.retryOperation(failure.operation, productId),
@@ -79,10 +81,10 @@ class FavoriteButton extends StatelessWidget {
           tooltip: restoreFailure is FavoritesFailure
               ? restoreFailure.message
               : restoring
-              ? 'در حال بازیابی علاقه‌مندی‌ها'
+              ? FavoritesText.restoring
               : selected
-              ? 'حذف از علاقه‌مندی‌ها'
-              : 'افزودن به علاقه‌مندی‌ها',
+              ? FavoritesText.remove
+              : FavoritesText.add,
           onPressed:
               restoring ||
                   (operationFailure is FavoritesOperationLoading &&

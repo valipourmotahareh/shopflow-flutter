@@ -1,3 +1,4 @@
+import '../../localization/app_text.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ class ProductThumbnail extends StatelessWidget {
       child: Icon(
         Icons.image_outlined,
         color: colors.onSurfaceVariant,
-        semanticLabel: 'تصویر محصول در دسترس نیست',
+        semanticLabel: AppText.imageUnavailable,
       ),
     );
     return ColoredBox(

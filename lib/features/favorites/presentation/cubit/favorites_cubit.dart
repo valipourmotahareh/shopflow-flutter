@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/favorites_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../../catalog/domain/repositories/product_repository.dart';
@@ -119,7 +121,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
       emit(
         state.copyWith(
           status: const FavoritesFailure(
-            'بازیابی علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.',
+            FavoritesText.restoreFailed,
           ),
         ),
       );
@@ -139,7 +141,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
                   ? FavoritesOperation.remove
                   : FavoritesOperation.add,
               productId,
-              'برای علاقه‌مندی‌ها وارد حساب شوید.',
+              FavoritesText.signInRequired,
             ),
           ),
         );
@@ -171,7 +173,7 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
                 operationStatus: FavoritesOperationFailure(
                   operation,
                   productId,
-                  'محصول پیدا نشد.',
+                  AppText.productNotFound,
                 ),
               ),
             );
@@ -209,8 +211,8 @@ final class FavoritesCubit extends Cubit<FavoritesState> {
               operation,
               productId,
               persisting
-                  ? 'ذخیرهٔ علاقه‌مندی‌ها انجام نشد. دوباره تلاش کنید.'
-                  : 'دریافت اطلاعات محصول انجام نشد. دوباره تلاش کنید.',
+                  ? FavoritesText.saveFailed
+                  : FavoritesText.productLoadFailed,
             ),
           ),
         );

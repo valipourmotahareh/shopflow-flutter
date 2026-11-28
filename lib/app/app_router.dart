@@ -28,7 +28,8 @@ final class AppRouter extends WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
   }
 
-  final ProductDetailsCubit Function(String productId) createProductDetailsCubit;
+  final ProductDetailsCubit Function(String productId)
+  createProductDetailsCubit;
   final Future<void> restoration;
   final AppAuthentication authentication;
   final GlobalKey<NavigatorState> navigatorKey;

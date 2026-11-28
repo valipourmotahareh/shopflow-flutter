@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/localization/cart_text.dart';
 import '../../../catalog/domain/entities/product.dart';
 import 'cart_item.dart';
 
@@ -69,17 +70,17 @@ final class Cart extends Equatable {
 
   CartItem _requireItem(String productId) {
     final index = items.indexWhere((item) => item.product.id == productId);
-    if (index < 0) throw const CartRuleViolation('محصول در سبد خرید نیست.');
+    if (index < 0) throw const CartRuleViolation(CartText.notInCart);
     return items[index];
   }
 
   Cart _setQuantity(Product product, int quantity) {
     if (!product.isAvailable) {
-      throw const CartRuleViolation('این محصول موجود نیست.');
+      throw const CartRuleViolation(CartText.outOfStock);
     }
     if (quantity > product.stock) {
       throw const CartRuleViolation(
-        'تعداد درخواستی بیشتر از موجودی محصول است.',
+        CartText.quantityExceedsStock,
       );
     }
     final replacement = CartItem(product: product, quantity: quantity);

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/catalog_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../domain/models/product_query.dart';
 import '../../../../core/navigation/app_navigation.dart';
 import '../../../../core/navigation/app_destination.dart';
@@ -105,7 +107,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('محصولات'),
+        title: const Text(AppText.catalogTitle),
         actions: [
           NotificationInboxButton(
             onPressed: () {
@@ -183,10 +185,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 child: Text(
                                   state.status is CatalogSuccess ||
                                           state.status is CatalogEmpty
-                                      ? '${state.totalCount} نتیجه · ${state.products.length} نمایش داده شده'
+                                      ? CatalogText.resultCount(state.totalCount, state.products.length)
                                       : state.status is CatalogFailure
-                                      ? 'نتایج در دسترس نیست'
-                                      : 'در حال دریافت نتایج…',
+                                      ? CatalogText.resultsUnavailable
+                                      : CatalogText.loadingResults,
                                   key: const ValueKey('catalog-loaded-count'),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -247,7 +249,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                         PaginationLoading() => const Center(
                                           child: CircularProgressIndicator(
                                             semanticsLabel:
-                                                'بارگذاری محصولات بیشتر',
+                                                CatalogText.loadMore,
                                           ),
                                         ),
                                         PaginationFailure(:final message) =>
@@ -263,7 +265,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                     .read<CatalogCubit>()
                                                     .loadMore,
                                                 child: const Text(
-                                                  'تلاش دوباره برای محصولات بیشتر',
+                                                  CatalogText.retryMore,
                                                 ),
                                               ),
                                             ],
@@ -275,11 +277,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                       .read<CatalogCubit>()
                                                       .loadMore,
                                                   child: const Text(
-                                                    'بارگذاری محصولات بیشتر',
+                                                    CatalogText.loadMore,
                                                   ),
                                                 )
                                               : const Text(
-                                                  'همهٔ محصولات نمایش داده شد.',
+                                                  CatalogText.allLoaded,
                                                   textAlign: TextAlign.center,
                                                 ),
                                       },
@@ -295,10 +297,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               child: switch (state.status) {
                                 CatalogInitial() || CatalogLoading() =>
                                   const CircularProgressIndicator(
-                                    semanticsLabel: 'بارگذاری محصولات',
+                                    semanticsLabel: CatalogText.loadingProducts,
                                   ),
                                 CatalogEmpty() => const Text(
-                                  'محصولی پیدا نشد.',
+                                  CatalogText.empty,
                                 ),
                                 CatalogFailure(:final message) => Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -309,7 +311,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       onPressed: context
                                           .read<CatalogCubit>()
                                           .loadInitial,
-                                      child: const Text('تلاش دوباره'),
+                                      child: const Text(AppText.retry),
                                     ),
                                   ],
                                 ),

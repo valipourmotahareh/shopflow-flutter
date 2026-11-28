@@ -1,3 +1,5 @@
+import '../../../../core/localization/catalog_text.dart';
+
 String formatToman(int priceInRials) {
   final whole = (priceInRials ~/ 10).toString().replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
@@ -10,5 +12,5 @@ String formatToman(int priceInRials) {
     RegExp(r'\d'),
     (match) => persianDigits[int.parse(match[0] ?? '0')],
   );
-  return '$localized تومان';
+  return CatalogText.toman(localized);
 }

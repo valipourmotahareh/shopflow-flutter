@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/cart_text.dart';
+import '../../../../core/localization/app_text.dart';
 import '../../../catalog/presentation/formatters/format_toman.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
@@ -35,7 +37,7 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: const Text('سبد خرید')),
+      appBar: AppBar(title: const Text(AppText.cartTitle)),
       body: SafeArea(
         top: false,
         child: BlocBuilder<CartCubit, CartState>(
@@ -56,7 +58,7 @@ class _CartScreenState extends State<CartScreen> {
             if (loading && state.items.isEmpty) {
               return const Center(
                 child: CircularProgressIndicator(
-                  semanticsLabel: 'بازیابی سبد خرید',
+                  semanticsLabel: CartText.restore,
                 ),
               );
             }
@@ -69,7 +71,7 @@ class _CartScreenState extends State<CartScreen> {
                       height: 4,
                       child: busy
                           ? const LinearProgressIndicator(
-                              semanticsLabel: 'در حال ذخیرهٔ سبد خرید',
+                              semanticsLabel: CartText.saving,
                             )
                           : null,
                     ),
@@ -93,7 +95,7 @@ class _CartScreenState extends State<CartScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     const Text(
-                                      'برای بررسی آخرین وضعیت ذخیره‌شده، سبد را بازیابی کنید.',
+                                      CartText.restoreHint,
                                       textAlign: TextAlign.center,
                                     ),
                                     TextButton.icon(
@@ -104,7 +106,7 @@ class _CartScreenState extends State<CartScreen> {
                                               (cubit) => cubit.restore(),
                                             ),
                                       icon: const Icon(Icons.refresh),
-                                      label: const Text('بازیابی سبد خرید'),
+                                      label: const Text(CartText.restore),
                                     ),
                                   ],
                                 ),
@@ -124,7 +126,7 @@ class _CartScreenState extends State<CartScreen> {
                                         size: 64,
                                       ),
                                       SizedBox(height: 16),
-                                      Text('سبد خرید شما خالی است.'),
+                                      Text(CartText.empty),
                                     ],
                                   ),
                                 ),
@@ -174,10 +176,10 @@ class _CartScreenState extends State<CartScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('تعداد کل: ${state.totalItemCount}'),
+                            Text(CartText.totalCount(state.totalItemCount)),
                             const SizedBox(height: 8),
                             Text(
-                              'مبلغ کل: ${formatToman(state.totalAmount)}',
+                              CartText.totalAmount(formatToman(state.totalAmount)),
                               key: const ValueKey('cart-total'),
                               style: Theme.of(context).textTheme.titleMedium,
                             ),

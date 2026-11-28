@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/catalog_text.dart';
 import '../../../../core/telemetry/analytics.dart';
 
 import '../../domain/models/product_details.dart';
@@ -40,7 +41,7 @@ final class ProductDetailsCubit extends Cubit<ProductDetailsStatus> {
       if (isClosed || version != _requestVersion) return;
       emit(
         const ProductDetailsFailure(
-          'بارگذاری جزئیات محصول انجام نشد. دوباره تلاش کنید.',
+          CatalogText.detailsFailed,
         ),
       );
     }

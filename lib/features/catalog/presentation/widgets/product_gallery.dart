@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/catalog_text.dart';
 import '../../domain/models/product_details.dart';
 import 'fullscreen_product_gallery.dart';
 
@@ -63,7 +64,7 @@ class _ProductGalleryState extends State<ProductGallery> {
     if (widget.images.isEmpty) {
       return const SizedBox(
         height: 220,
-        child: Center(child: Text('تصویری در دسترس نیست.')),
+        child: Center(child: Text(CatalogText.emptyGallery)),
       );
     }
 
@@ -112,7 +113,7 @@ class _ProductGalleryState extends State<ProductGallery> {
                           onTap: _openFullscreen,
                           child: Semantics(
                             button: true,
-                            label: 'نمایش تمام‌صفحه ${reference.label}',
+                            label: CatalogText.fullscreenLabel(reference.label),
                             child: Image(
                               key: ValueKey(reference.id),
                               image: ResizeImage(
@@ -142,7 +143,7 @@ class _ProductGalleryState extends State<ProductGallery> {
                     end: 8,
                     bottom: 8,
                     child: IconButton.filledTonal(
-                      tooltip: 'نمایش تمام‌صفحه',
+                      tooltip: CatalogText.fullscreen,
                       onPressed: _openFullscreen,
                       icon: const Icon(Icons.open_in_full),
                     ),
@@ -155,7 +156,7 @@ class _ProductGalleryState extends State<ProductGallery> {
         const SizedBox(height: 8),
         Semantics(
           liveRegion: true,
-          label: 'تصویر ${_selectedIndex + 1} از ${widget.images.length}',
+          label: CatalogText.imagePosition(_selectedIndex + 1, widget.images.length),
           child: Text(
             '${_selectedIndex + 1} / ${widget.images.length}',
             style: Theme.of(context).textTheme.bodySmall,
