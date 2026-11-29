@@ -16,6 +16,7 @@ import 'package:shopflow/features/catalog/presentation/formatters/format_toman.d
 import 'package:shopflow/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/main.dart';
 
 import '../../../account/auth_test_fixtures.dart';
@@ -85,13 +86,16 @@ void main() {
   Widget app() => DefaultAssetBundle(
     bundle: MissingImages(),
     child: ShopFlowApp(
-      productRepository: products,
-      cartRepository: storage,
-      authRepository: SharedPreferencesAuthRepository(preferences: preferences),
-      favoritesRepository: SharedPreferencesFavoritesRepository(
-        userId: 'test-user',
-        preferences: preferences,
+      createCompositionRoot: (locale) => AppCompositionRoot(
+        locale: locale,
         productRepository: products,
+        cartRepository: storage,
+        authRepository: SharedPreferencesAuthRepository(preferences: preferences),
+        favoritesRepository: SharedPreferencesFavoritesRepository(
+          userId: 'test-user',
+          preferences: preferences,
+          productRepository: products,
+        ),
       ),
     ),
   );
@@ -410,15 +414,18 @@ void main() {
         DefaultAssetBundle(
           bundle: MissingImages(),
           child: ShopFlowApp(
-            productRepository: products,
-            cartRepository: repository,
-            authRepository: SharedPreferencesAuthRepository(
-              preferences: preferences,
-            ),
-            favoritesRepository: SharedPreferencesFavoritesRepository(
-              userId: 'test-user',
-              preferences: preferences,
+            createCompositionRoot: (locale) => AppCompositionRoot(
+              locale: locale,
               productRepository: products,
+              cartRepository: repository,
+              authRepository: SharedPreferencesAuthRepository(
+                preferences: preferences,
+              ),
+              favoritesRepository: SharedPreferencesFavoritesRepository(
+                userId: 'test-user',
+                preferences: preferences,
+                productRepository: products,
+              ),
             ),
           ),
         ),

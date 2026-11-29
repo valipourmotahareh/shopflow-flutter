@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app/shop_flow_app.dart';
+import 'core/di/app_composition_root.dart';
 import 'core/telemetry/error_reporting.dart';
 import 'core/telemetry/firebase_telemetry.dart';
 
@@ -12,5 +13,10 @@ Future<void> main() async {
   if (telemetry.crashReportingAvailable) {
     installErrorReporting(telemetry.errorReporter);
   }
-  runApp(ShopFlowApp(analytics: telemetry.analytics));
+  runApp(
+    ShopFlowApp(
+      createCompositionRoot: (locale) =>
+          AppCompositionRoot(analytics: telemetry.analytics, locale: locale),
+    ),
+  );
 }

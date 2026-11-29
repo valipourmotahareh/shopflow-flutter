@@ -21,6 +21,7 @@ import 'package:shopflow/features/catalog/presentation/screens/catalog_screen.da
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
 import 'package:shopflow/features/favorites/presentation/cubit/favorites_cubit.dart';
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/main.dart';
 import 'package:shopflow/core/telemetry/analytics.dart';
 import 'package:shopflow/features/notifications/data/sources/demo_notifications.dart';
@@ -92,21 +93,24 @@ void main() {
     );
   });
   Widget app() => ShopFlowApp(
-    notificationRepository: SharedPreferencesNotificationRepository(
-      preferences: preferences,
-    ),
-    notificationGateway: FakeSystemNotifications(),
-    analytics: Analytics(analytics),
-    productRepository: products,
-    authRepository: auth,
-    favoritesRepositoryForUser: (id) => SharedPreferencesFavoritesRepository(
-      userId: id,
-      preferences: preferences,
+    createCompositionRoot: (locale) => AppCompositionRoot(
+      locale: locale,
+      notificationRepository: SharedPreferencesNotificationRepository(
+        preferences: preferences,
+      ),
+      notificationGateway: FakeSystemNotifications(),
+      analytics: Analytics(analytics),
       productRepository: products,
-    ),
-    cartRepository: SharedPreferencesCartRepository(
-      preferences: preferences,
-      productRepository: products,
+      authRepository: auth,
+      favoritesRepositoryForUser: (id) => SharedPreferencesFavoritesRepository(
+        userId: id,
+        preferences: preferences,
+        productRepository: products,
+      ),
+      cartRepository: SharedPreferencesCartRepository(
+        preferences: preferences,
+        productRepository: products,
+      ),
     ),
   );
 

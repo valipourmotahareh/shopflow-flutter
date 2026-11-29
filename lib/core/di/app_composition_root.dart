@@ -1,6 +1,10 @@
 import 'package:get_it/get_it.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/app_actions.dart';
+import '../../app/app_router.dart';
+import '../../app/app_session.dart';
+
 import '../telemetry/analytics.dart';
 import '../../features/account/data/repositories/shared_preferences_auth_repository.dart';
 import '../../features/account/domain/demo_account.dart';
@@ -49,9 +53,16 @@ final class AppCompositionRoot {
       favoritesRepository: favoritesRepository,
       favoritesRepositoryForUser: favoritesRepositoryForUser,
     );
+    _registerAppServices();
   }
 
   final GetIt _container;
+  final navigatorKey = GlobalKey<NavigatorState>();
+  bool Function() _isMounted = () => false;
+  bool _started = false;
+  bool _disposed = false;
+
+  bool _isActive() => !_disposed && _isMounted();
 
   void _registerRepositories({
     required ProductRepository? productRepository,
@@ -135,6 +146,66 @@ final class AppCompositionRoot {
     );
   }
 
+  void _registerAppServices() {
+    _container.registerLazySingleton<AppSession>(
+      () => AppSession(
+        cart: cart,
+        catalog: catalog,
+        auth: auth,
+        favorites: favorites,
+        notifications: notifications,
+      ),
+      dispose: (session) => session.dispose(),
+    );
+    _container.registerLazySingleton<AppAuthentication>(
+      () => AppAuthentication(
+        auth: auth,
+        restoration: _container<AppSession>().restoration,
+        navigatorKey: navigatorKey,
+        isActive: _isActive,
+      ),
+    );
+    _container.registerLazySingleton<AppRouter>(
+      () => AppRouter(
+        createProductDetailsCubit: createProductDetailsCubit,
+        restoration: _container<AppSession>().restoration,
+        authentication: authentication,
+        navigatorKey: navigatorKey,
+        isActive: _isActive,
+      ),
+      dispose: (router) => router.dispose(),
+    );
+    _container.registerLazySingleton<FavoriteAction>(
+      () => FavoriteAction(
+        auth: auth,
+        favorites: favorites,
+        authenticate: authentication.authenticate,
+        isActive: _isActive,
+      ),
+    );
+    _container.registerLazySingleton<NotificationAction>(
+      () => NotificationAction(
+        auth: auth,
+        notifications: notifications,
+        restoration: _container<AppSession>().restoration,
+        authenticate: authentication.authenticate,
+        openDestination: router.open,
+        navigatorKey: navigatorKey,
+        isActive: _isActive,
+      ),
+    );
+  }
+
+  void start({required bool Function() isMounted}) {
+    if (_started || _disposed) {
+      throw StateError('App composition can only be started once.');
+    }
+    _started = true;
+    _isMounted = isMounted;
+    final session = _container<AppSession>()..start();
+    session.initializeNotifications(notificationAction.onSystemTap);
+  }
+
   FavoritesRepository _resolveFavoritesRepository(
     String userId, {
     required FavoritesRepository? favoritesRepository,
@@ -158,5 +229,13 @@ final class AppCompositionRoot {
   ProductDetailsCubit createProductDetailsCubit(String productId) =>
       _container<ProductDetailsCubit>(param1: productId);
 
-  Future<void> dispose() => _container.reset(dispose: true);
+  AppAuthentication get authentication => _container<AppAuthentication>();
+  AppRouter get router => _container<AppRouter>();
+  FavoriteAction get favoriteAction => _container<FavoriteAction>();
+  NotificationAction get notificationAction => _container<NotificationAction>();
+
+  Future<void> dispose() async {
+    _disposed = true;
+    await _container.reset(dispose: true);
+  }
 }

@@ -2,45 +2,55 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/di/app_composition_root.dart';
 import '../features/account/presentation/cubit/auth_cubit.dart';
 import '../features/account/presentation/screens/login_screen.dart';
+import '../features/cart/presentation/cubit/cart_cubit.dart';
+import '../features/catalog/presentation/cubit/catalog_cubit.dart';
+import '../features/favorites/presentation/cubit/favorites_cubit.dart';
+import '../features/notifications/presentation/cubit/notifications_cubit.dart';
 import '../features/notifications/domain/entities/notification_tap.dart';
 
 /// Owns app-scoped initialization and the account-scoped feature bindings.
 final class AppSession {
-  AppSession(this._compositionRoot);
+  AppSession({
+    required CartCubit cart,
+    required CatalogCubit catalog,
+    required AuthCubit auth,
+    required FavoritesCubit favorites,
+    required NotificationsCubit notifications,
+  }) : _cart = cart,
+       _catalog = catalog,
+       _auth = auth,
+       _favorites = favorites,
+       _notifications = notifications;
 
-  final AppCompositionRoot _compositionRoot;
+  final CartCubit _cart;
+  final CatalogCubit _catalog;
+  final AuthCubit _auth;
+  final FavoritesCubit _favorites;
+  final NotificationsCubit _notifications;
   StreamSubscription<String?>? _accountChanges;
   late final Future<void> restoration;
-  bool _disposed = false;
-
-  bool get isActive => !_disposed;
 
   void start() {
-    unawaited(_compositionRoot.cart.restore());
-    unawaited(_compositionRoot.catalog.loadInitial());
-    _accountChanges = _compositionRoot.auth.stream
+    unawaited(_cart.restore());
+    unawaited(_catalog.loadInitial());
+    _accountChanges = _auth.stream
         .map((state) => state.user?.id)
         .distinct()
         .listen((id) {
-          unawaited(_compositionRoot.favorites.setUser(id));
-          unawaited(_compositionRoot.notifications.setUser(id));
+          unawaited(_favorites.setUser(id));
+          unawaited(_notifications.setUser(id));
         });
-    restoration = _compositionRoot.auth.restore();
+    restoration = _auth.restore();
   }
 
   void initializeNotifications(void Function(NotificationTap) onTap) {
-    unawaited(_compositionRoot.notifications.initialize(onTap));
+    unawaited(_notifications.initialize(onTap));
   }
 
   Future<void> dispose() async {
-    _disposed = true;
-    final cancellation = _accountChanges?.cancel();
-    final disposal = _compositionRoot.dispose();
-    if (cancellation != null) await cancellation;
-    await disposal;
+    await _accountChanges?.cancel();
   }
 }
 

@@ -11,6 +11,7 @@ import 'package:shopflow/features/catalog/presentation/widgets/product_card.dart
 import 'package:shopflow/features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
 import 'package:shopflow/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:shopflow/features/favorites/presentation/screens/favorites_screen.dart';
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/main.dart';
 
 import '../favorites_test_fixtures.dart';
@@ -30,12 +31,15 @@ Widget app(MemoryPreferences preferences, MockProductRepository products) =>
     DefaultAssetBundle(
       bundle: NoImageAssets(),
       child: ShopFlowApp(
-        productRepository: products,
-        authRepository: SignedInDemoRepository(),
-        favoritesRepository: SharedPreferencesFavoritesRepository(
-          userId: 'demo-user-001',
-          preferences: preferences,
+        createCompositionRoot: (locale) => AppCompositionRoot(
+          locale: locale,
           productRepository: products,
+          authRepository: SignedInDemoRepository(),
+          favoritesRepository: SharedPreferencesFavoritesRepository(
+            userId: 'demo-user-001',
+            preferences: preferences,
+            productRepository: products,
+          ),
         ),
       ),
     );

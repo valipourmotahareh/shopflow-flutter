@@ -5,6 +5,7 @@ import 'package:shopflow/features/catalog/data/repositories/mock_product_reposit
 import 'package:shopflow/features/catalog/presentation/screens/catalog_screen.dart';
 import 'package:shopflow/features/catalog/presentation/screens/product_details_screen.dart';
 import 'package:shopflow/features/notifications/data/repositories/shared_preferences_notification_repository.dart';
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/main.dart';
 
 import '../../features/account/auth_test_fixtures.dart';
@@ -23,12 +24,15 @@ void main() {
         );
         final gateway = FakeSystemNotifications();
         Widget app() => ShopFlowApp(
-          analytics: Analytics(service),
-          productRepository: MockProductRepository(products: []),
-          favoritesRepository: MemoryFavorites(),
-          authRepository: MemoryAuth(),
-          notificationRepository: repository,
-          notificationGateway: gateway,
+          createCompositionRoot: (locale) => AppCompositionRoot(
+            locale: locale,
+            analytics: Analytics(service),
+            productRepository: MockProductRepository(products: []),
+            favoritesRepository: MemoryFavorites(),
+            authRepository: MemoryAuth(),
+            notificationRepository: repository,
+            notificationGateway: gateway,
+          ),
         );
         await tester.pumpWidget(app());
         await tester.pumpAndSettle();

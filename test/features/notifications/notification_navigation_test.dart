@@ -20,6 +20,7 @@ import 'package:shopflow/features/notifications/data/sources/demo_notifications.
 import 'package:shopflow/features/notifications/domain/entities/demo_notification.dart';
 import 'package:shopflow/features/notifications/presentation/screens/notifications_screen.dart';
 
+import 'package:shopflow/core/di/app_composition_root.dart';
 import 'package:shopflow/main.dart';
 import 'package:shopflow/features/account/data/repositories/shared_preferences_auth_repository.dart';
 import 'package:shopflow/features/favorites/data/repositories/shared_preferences_favorites_repository.dart';
@@ -43,17 +44,20 @@ Widget app(
 }) => DefaultAssetBundle(
   bundle: NoImages(),
   child: ShopFlowApp(
-    notificationRepository: SharedPreferencesNotificationRepository(
-      preferences: preferences,
-    ),
-    notificationGateway: gateway ?? FakeSystemNotifications(),
-    productRepository: products,
-    favoritesRepository: SharedPreferencesFavoritesRepository(
-      userId: 'test-user',
-      preferences: preferences,
+    createCompositionRoot: (locale) => AppCompositionRoot(
+      locale: locale,
+      notificationRepository: SharedPreferencesNotificationRepository(
+        preferences: preferences,
+      ),
+      notificationGateway: gateway ?? FakeSystemNotifications(),
       productRepository: products,
+      favoritesRepository: SharedPreferencesFavoritesRepository(
+        userId: 'test-user',
+        preferences: preferences,
+        productRepository: products,
+      ),
+      authRepository: SharedPreferencesAuthRepository(preferences: preferences),
     ),
-    authRepository: SharedPreferencesAuthRepository(preferences: preferences),
   ),
 );
 
