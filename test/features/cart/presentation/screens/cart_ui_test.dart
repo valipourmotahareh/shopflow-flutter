@@ -90,7 +90,9 @@ void main() {
         locale: locale,
         productRepository: products,
         cartRepository: storage,
-        authRepository: SharedPreferencesAuthRepository(preferences: preferences),
+        authRepository: SharedPreferencesAuthRepository(
+          preferences: preferences,
+        ),
         favoritesRepository: SharedPreferencesFavoritesRepository(
           userId: 'test-user',
           preferences: preferences,
