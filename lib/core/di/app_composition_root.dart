@@ -155,7 +155,6 @@ final class AppCompositionRoot {
         favorites: favorites,
         notifications: notifications,
       ),
-      dispose: (session) => session.dispose(),
     );
     _container.registerLazySingleton<AppAuthentication>(
       () => AppAuthentication(
@@ -173,7 +172,6 @@ final class AppCompositionRoot {
         navigatorKey: navigatorKey,
         isActive: _isActive,
       ),
-      dispose: (router) => router.dispose(),
     );
     _container.registerLazySingleton<FavoriteAction>(
       () => FavoriteAction(
@@ -236,6 +234,10 @@ final class AppCompositionRoot {
 
   Future<void> dispose() async {
     _disposed = true;
-    await _container.reset(dispose: true);
+    if (_started) router.dispose();
+    final cancellation = _started ? _container<AppSession>().dispose() : null;
+    final disposal = _container.reset(dispose: true);
+    if (cancellation != null) await cancellation;
+    await disposal;
   }
 }
